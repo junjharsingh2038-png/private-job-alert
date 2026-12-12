@@ -8,7 +8,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-BASE = "https://junjharsingh2038-png.github.io/private-job-alert"
+BASE = "https://privatejobalert.in"
 NS = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
 
 class HeadParser(HTMLParser):
