@@ -47,7 +47,16 @@ for page in PAGES:
         if src.startswith(("http://", "https://", "//", "data:")):
             continue
         local = src.split("?", 1)[0].split("#", 1)[0]
-        target = (path.parent / local).resolve()
+        if local.startswith("/"):
+            # GitHub Pages project sites use root-relative URLs such as
+            # /private-job-alert/analytics.js. Resolve these from the repo root.
+            local = local.lstrip("/")
+            repo_prefix = ROOT.name + "/"
+            if local.startswith(repo_prefix):
+                local = local[len(repo_prefix):]
+            target = (ROOT / local).resolve()
+        else:
+            target = (path.parent / local).resolve()
         if not target.is_file():
             errors.append(f"{page}: local script missing: {src}")
         else:
