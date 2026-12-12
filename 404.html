@@ -1,6 +1,34 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Page Not Found</title><style>body{font-family:Arial;text-align:center;padding:80px}a{display:inline-block;padding:12px 18px;background:#1264e8;color:#fff;text-decoration:none;border-radius:8px}</style><script defer src="/private-job-alert/analytics.js"></script>
-<link rel="stylesheet" href="style.css?v=home-master-20261118"><link rel="stylesheet" href="homepage-overrides.css?v=home-master-20261118"></head><body><header class="site-header">
-<a class="brand" href="index.html"><img class="brand-mark" src="pja-logo.svg" alt="Private Job Alert logo"><span class="brand-copy"><strong>Private<span>Job</span>Alert</strong><small>LATEST JOBS <i>•</i> RIGHT OPPORTUNITIES <i>•</i> BRIGHT FUTURE</small></span></a>
-<nav class="main-nav"><a href="index.html">⌂ <span>Home</span></a><a href="seeker.html">▣ <span>Job Seekers</span></a><a href="hr.html">♟ <span>HR Portal</span></a><a href="jobs/">▤ <span>Latest Jobs</span></a><a href="index.html#about">● <span>About Us</span></a><a href="index.html#contact">☎ <span>Contact</span></a></nav>
-<div class="header-actions"><a class="login-link" href="seeker.html">♙ Login</a><a class="register-link" href="seeker.html">♟ Register</a></div>
-</header><h1>404</h1><p>Page not found.</p><a href="/private-job-alert/">Go to Home</a></body></html>
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Finding Job | Private Job Alert</title>
+<meta name="robots" content="noindex,follow">
+<style>
+body{font-family:Arial,sans-serif;margin:0;background:#f4f7fb;color:#17243a}.wrap{max-width:760px;margin:12vh auto;padding:24px}.card{background:#fff;border:1px solid #dce5f0;border-radius:18px;padding:34px;text-align:center;box-shadow:0 10px 30px #10264a12}.brand{font-weight:800;color:#1264e8;text-decoration:none}.muted{color:#63728a;line-height:1.6}.btn{display:inline-block;margin:8px;padding:12px 18px;border-radius:9px;background:#1264e8;color:#fff;text-decoration:none;font-weight:700}.btn.secondary{background:#fff;color:#1264e8;border:1px solid #1264e8}#status{margin:22px 0}
+</style>
+</head>
+<body><main class="wrap"><section class="card">
+<a class="brand" href="/private-job-alert/">PRIVATE JOB ALERT</a>
+<h1 id="heading">Finding your job page…</h1>
+<p id="status" class="muted" role="status">Checking whether this is an older job link.</p>
+<div id="actions" hidden><a class="btn" href="/private-job-alert/jobs/">Browse Latest Jobs</a><a class="btn secondary" href="/private-job-alert/">Go to Home</a></div>
+</section></main>
+<script>
+(async function(){
+ const base="/private-job-alert/";
+ const path=decodeURIComponent(location.pathname);
+ const match=path.match(/-([a-f0-9]{8})\\/?$/i);
+ const status=document.getElementById("status"),heading=document.getElementById("heading"),actions=document.getElementById("actions");
+ if(match){
+  try{
+   const id=match[1];
+   const response=await fetch("https://rlidcatrwonemshwzafp.supabase.co/rest/v1/jobs?select=id&id=eq."+encodeURIComponent(id)+"&limit=1",{headers:{apikey:"sb_publishable_ocJhWyfPg9rVhYROn_Vj0Q_DSSgxeuE",Accept:"application/json"},cache:"no-store"});
+   if(response.ok){const rows=await response.json();if(rows.length&&rows[0].id){status.textContent="Job found. Opening the correct job details page…";location.replace(base+"jobs/view.html?id="+encodeURIComponent(rows[0].id)+"&share=1");return;}}
+  }catch(e){console.warn("Legacy job link lookup failed",e);}
+ }
+ heading.textContent="This page could not be found";
+ status.textContent="This link may be old or the vacancy may have been removed. You can browse the latest available jobs.";
+ actions.hidden=false;
+})();
+</script></body></html>
