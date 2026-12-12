@@ -9,6 +9,7 @@ from pathlib import Path
 
 BASE = 'https://junjharsingh2038-png.github.io/private-job-alert'
 # SEO sync: rebuild after correcting employer deadline metadata.
+# This generator runs automatically on the 15-minute schedule and on relevant pushes.
 SUPABASE_URL = 'https://rlidcatrwonemshwzafp.supabase.co'
 SUPABASE_KEY = 'sb_publishable_ocJhWyfPg9rVhYROn_Vj0Q_DSSgxeuE'
 ROOT = Path(__file__).resolve().parents[1]
