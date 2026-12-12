@@ -44,7 +44,7 @@ jobs:
           curl --fail-with-body --retry 3 --retry-delay 2 \
             -H 'apikey: sb_publishable_ocJhWyfPg9rVhYROn_Vj0Q_DSSgxeuE' \
             -H 'Authorization: Bearer sb_publishable_ocJhWyfPg9rVhYROn_Vj0Q_DSSgxeuE' \
-            'https://rlidcatrwonemshwzafp.supabase.co/rest/v1/jobs?select=id,title,company,location,qualification,salary,job_type,description,hr_email,created_at&is_active=eq.true&order=created_at.desc&limit=1000' \
+            'https://rlidcatrwonemshwzafp.supabase.co/rest/v1/jobs?select=id,title,company,location,city,state,qualification,experience,salary,lastdate,job_type,description,hr_email,created_at&is_active=eq.true&order=created_at.desc&limit=1000' \
             -o /tmp/jobs.json
           python - <<'PY'
           import json
