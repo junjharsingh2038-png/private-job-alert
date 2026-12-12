@@ -58,7 +58,7 @@ jobs:
           )
           session = AuthorizedSession(creds)
 
-          base = 'https://junjharsingh2038-png.github.io/private-job-alert'
+          base = 'https://privatejobalert.in'
           sitemap = pathlib.Path('sitemap.xml')
           if not sitemap.is_file():
               print('::error::sitemap.xml is missing.')
