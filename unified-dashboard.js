@@ -43,7 +43,42 @@ function openJobPoster(j){
  w.document.close();
 }
 
-async function hrPost(){panel('Post New Job','<form id="postForm" class="grid">'+field('title','Job Title')+field('company','Company Name','text',user.user_metadata?.company||'')+field('location','Job Location')+field('qualification','Qualification')+field('salary','Salary')+field('job_type','Job Type')+field('experience','Experience')+field('description','Job Description','textarea')+'<div class="full"><button>Publish Job</button><span id="formMsg" class="msg"></span></div></form>');$('postForm').onsubmit=async e=>{e.preventDefault();const row={hr_user_id:user.id,user_id:user.id,owner_id:user.id,hr_email:user.email,is_active:true};new FormData(e.target).forEach((v,k)=>row[k]=String(v).trim());row.company_name=row.company;row.type=row.job_type;const x=await sb.from('jobs').insert(row);$('formMsg').textContent=x.error?x.error.message:'Job published successfully.'};msg('');}
+async function hrPost(){
+const today=new Date().toISOString().slice(0,10);
+const html='<form id="postForm" class="grid">'+
+'<label class="field">Job Title *<input name="title" required maxlength="120" placeholder="e.g. MIS Executive"></label>'+
+'<label class="field">Company Name *<input name="company" required maxlength="160" value="'+esc(user.user_metadata?.company||'')+'" placeholder="Registered company / employer name"></label>'+
+'<label class="field">Job Type *<select name="job_type" required><option value="">Select job type</option><option>Full Time</option><option>Part Time</option><option>Contract</option><option>Internship</option><option>Work From Home</option></select></label>'+
+'<label class="field">Salary *<input name="salary" required maxlength="100" placeholder="₹15,000–₹20,000 per month / Not disclosed"></label>'+
+'<label class="field">Job Location / Area *<input name="location" required maxlength="180" placeholder="Office address, area or Remote / Work From Home"></label>'+
+'<label class="field">City *<input name="city" required maxlength="80" placeholder="e.g. Barmer / Jaipur / All India"></label>'+
+'<label class="field">State *<input name="state" required maxlength="80" placeholder="e.g. Rajasthan / All India"></label>'+
+'<label class="field">Qualification *<input name="qualification" required maxlength="120" placeholder="e.g. 12th Pass / Graduate / Any"></label>'+
+'<label class="field">Experience *<input name="experience" required maxlength="100" placeholder="Fresher / 0–2 Years / 2–5 Years"></label>'+
+'<label class="field">Last Date to Apply *<input name="lastdate" type="date" required min="'+today+'"></label>'+
+'<label class="field full">Complete Job Description *<textarea name="description" required minlength="120" placeholder="Write responsibilities, required skills, eligibility, work timings, benefits and how candidates should apply. Minimum 30 words." style="min-height:150px"></textarea><small class="muted">At least 30 words are required for an individual SEO job page. Aim for 80–150 useful words. Do not paste only a poster or a one-line description.</small></label>'+
+'<div class="full"><p class="muted">SEO title, meta description, canonical URL, JobPosting structured data and sitemap entry are generated automatically after publishing. Enter accurate vacancy details; Google decides whether and when to index the page.</p><button>Publish Job</button> <span id="formMsg" class="msg"></span></div></form>';
+panel('Post New Job',html);
+const form=$('postForm');
+form.onsubmit=async e=>{
+e.preventDefault();
+const f=new FormData(e.target),description=String(f.get('description')||'').trim(),words=description.split(/\s+/).filter(Boolean);
+const output=$('formMsg');
+if(words.length<30){output.textContent='Please write at least 30 words in the job description. Add responsibilities, eligibility and skills.';output.className='msg danger';return;}
+const lastdate=String(f.get('lastdate')||'');
+if(!lastdate||lastdate<today){output.textContent='Please select a valid future last date to apply.';output.className='msg danger';return;}
+const row={hr_user_id:user.id,user_id:user.id,owner_id:user.id,hr_email:user.email,is_active:true};
+new FormData(e.target).forEach((v,k)=>row[k]=String(v).trim());
+row.company_name=row.company;
+row.type=row.job_type;
+const x=await sb.from('jobs').insert(row);
+if(x.error){output.textContent='Could not publish job: '+x.error.message;output.className='msg danger';return;}
+output.textContent='Job published successfully. SEO page and sitemap will be generated automatically by the scheduled workflow.';
+output.className='msg';
+form.reset();
+};
+msg('');
+}
 async function hrPosted(){const r=await sb.from('jobs').select('*').eq('hr_user_id',user.id).order('created_at',{ascending:false});if(r.error)return msg(r.error.message,true);panel('My Posted Jobs','<div class="list">'+((r.data||[]).map(j=>'<article class="item"><h3>'+esc(j.title)+'</h3><p>'+esc(j.company||j.company_name||'')+' · '+esc(j.location||'')+'</p><span class="pill">'+(j.is_active===false?'Inactive':'Active')+'</span><div class="row"><button class="secondary" data-poster="'+esc(j.id)+'">Create / Download Poster</button><button class="secondary" data-toggle="'+esc(j.id)+'" data-active="'+(j.is_active===false?'false':'true')+'">'+(j.is_active===false?'Activate':'Deactivate')+'</button><button class="secondary" data-del="'+esc(j.id)+'">Delete</button></div></article>').join('')||'<div class="empty">No jobs posted yet.</div>')+'</div>');document.querySelectorAll('[data-poster]').forEach(b=>b.onclick=()=>{const j=(r.data||[]).find(x=>String(x.id)===b.dataset.poster);if(j)openJobPoster(j)});document.querySelectorAll('[data-toggle]').forEach(b=>b.onclick=async()=>{const x=await sb.from('jobs').update({is_active:b.dataset.active==='false'}).eq('id',b.dataset.toggle).eq('hr_user_id',user.id);msg(x.error?.message||'Job status updated.');hrPosted()});document.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(!confirm('Delete this job?'))return;const x=await sb.from('jobs').delete().eq('id',b.dataset.del).eq('hr_user_id',user.id);msg(x.error?.message||'Job deleted.');hrPosted()});msg('');}
 async function hrApplications(){const r=await sb.from('applications').select('*').eq('hr_email',user.email).order('created_at',{ascending:false});if(r.error)return msg(r.error.message,true);const ids=[...new Set((r.data||[]).map(a=>a.candidate_user_id).filter(Boolean))];let ps=[];if(ids.length){const p=await sb.from('job_seeker_profiles').select('*').in('id',ids);ps=p.data||[]}const map=Object.fromEntries(ps.map(p=>[p.id,p]));panel('Applications Received','<div class="list">'+((r.data||[]).map(a=>{const p=map[a.candidate_user_id]||{};return '<article class="item"><span class="pill">'+esc(a.status||'Received')+'</span><h3>'+esc(a.candidate_name||p.full_name||'Candidate')+'</h3><p>'+esc(a.candidate_email||'')+' · '+esc(a.candidate_mobile||p.mobile||'')+'</p><p>'+esc(p.location||a.candidate_location||'')+' · '+esc(p.qualification||a.qualification||'')+' · '+esc(p.experience||a.experience||'')+'</p><div class="row"><select data-status="'+esc(a.id)+'"><option>Received</option><option>Shortlisted</option><option>Interview</option><option>Selected</option><option>Rejected</option></select><button data-update="'+esc(a.id)+'">Update Status</button></div></article>'}).join('')||'<div class="empty">No applications received yet.</div>')+'</div>');document.querySelectorAll('[data-update]').forEach(b=>b.onclick=async()=>{const id=b.dataset.update,st=document.querySelector('[data-status="'+id+'"]').value;const x=await sb.from('applications').update({status:st}).eq('id',id).eq('hr_email',user.email);msg(x.error?.message||'Application status updated.');hrApplications()});msg('');}
 async function hrEmployees(){const r=await sb.from('job_seeker_profiles').select('id,full_name,mobile,location,qualification,experience,skills,resume_path').order('updated_at',{ascending:false});if(r.error)return msg(r.error.message,true);panel('Employee Profiles','<div class="list">'+((r.data||[]).map(p=>'<article class="item"><h3>'+esc(p.full_name||'Employee')+'</h3><p>'+esc(p.mobile||'')+' · '+esc(p.location||'')+'</p><p>'+esc(p.qualification||'')+' · '+esc(p.experience||'')+'</p><p>'+esc(p.skills||'')+'</p><button data-invite="'+esc(p.id)+'" data-name="'+esc(p.full_name||'Employee')+'">Invite for Job</button></article>').join('')||'<div class="empty">No employee profiles found.</div>')+'</div>');document.querySelectorAll('[data-invite]').forEach(b=>b.onclick=()=>inviteCandidate(b.dataset.invite,b.dataset.name));msg('');}
