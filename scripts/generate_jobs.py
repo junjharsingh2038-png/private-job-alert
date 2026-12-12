@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 JOBS_DIR = ROOT / 'jobs'
 JOBS_DIR.mkdir(exist_ok=True)
 
-params = urllib.parse.urlencode({'select': 'id,title,company,company_name,company_logo,location,city,state,qualification,salary,lastdate,job_type,type,description,hr_email,created_at','is_active': 'eq.true','order': 'created_at.desc','limit': '1000'})
+params = urllib.parse.urlencode({'select': 'id,title,company,company_name,company_logo,location,city,state,qualification,salary,lastdate,job_type,type,description,hr_email,created_at,experience','is_active': 'eq.true','order': 'created_at.desc','limit': '1000'})
 request = urllib.request.Request(f'{SUPABASE_URL}/rest/v1/jobs?{params}', headers={'apikey': SUPABASE_KEY, 'Authorization': f'Bearer {SUPABASE_KEY}'})
 with urllib.request.urlopen(request, timeout=30) as response:
     jobs = json.loads(response.read().decode('utf-8'))
@@ -102,6 +102,27 @@ def salary_schema(value):
         qv['value'] = values[0]
     return {'@type': 'MonetaryAmount', 'currency': 'INR', 'value': qv}
 
+
+def experience_schema(value):
+    """Return structured experience only when the employer supplied a clear value."""
+    raw = str(value or '').strip().lower().replace('–', '-').replace('—', '-')
+    if not raw:
+        return None
+    if any(term in raw for term in ('fresher', 'no experience', 'entry level', '0 year', '0-1 year', '0-2 year')):
+        return {'@type': 'OccupationalExperienceRequirements', 'monthsOfExperience': 0}
+    match = re.search(r'(\d+(?:\.\d+)?)\s*(?:-|to)\s*(\d+(?:\.\d+)?)\s*(year|yr|month|mo)', raw)
+    if match:
+        low, high, unit = float(match.group(1)), float(match.group(2)), match.group(3)
+        factor = 12 if unit.startswith('y') else 1
+        return {'@type': 'OccupationalExperienceRequirements', 'monthsOfExperience': {'@type': 'QuantitativeValue', 'minValue': int(low * factor), 'maxValue': int(high * factor)}}
+    match = re.search(r'(\d+(?:\.\d+)?)\s*\+?\s*(year|yr|month|mo)', raw)
+    if match:
+        amount, unit = float(match.group(1)), match.group(2)
+        factor = 12 if unit.startswith('y') else 1
+        months = int(amount * factor)
+        return {'@type': 'OccupationalExperienceRequirements', 'monthsOfExperience': months}
+    return None
+
 def clean_description(value):
     # Preserve paragraph and list boundaries from employer-entered HTML or plain text.
     text = str(value or '')
@@ -161,7 +182,7 @@ def page(job, related_links):
     raw_company = clean_text(job.get('company'), 'Employer')
     raw_location = clean_text(job.get('location'), 'India')
     raw_qualification = clean_text(job.get('qualification'), 'Graduate')
-    raw_experience = clean_text(job.get('experience'), '2–5 Years')
+    raw_experience = clean_text(job.get('experience'), 'Not specified')
     raw_salary = clean_text(job.get('salary'), 'As per company')
     raw_type = clean_text(job.get('job_type'), 'Full Time')
     raw_description = clean_description(job.get('description')) or f'Apply for {raw_title} at {raw_company} in {raw_location}.'
@@ -198,9 +219,12 @@ def page(job, related_links):
     description_context = clean_description(job.get('description')).lower()
     remote_terms = ('work from home', 'work-from-home', 'remote job', 'remote position', 'work remotely', 'telecommute', 'wfh')
     is_remote = any(term in location_context or term in description_context for term in remote_terms)
-    job_schema = {'@context': 'https://schema.org','@type': 'JobPosting','title': raw_title,'description': schema_description,'identifier': {'@type': 'PropertyValue','name': raw_company,'value': jid},'datePosted': date_posted,'hiringOrganization': {'@type': 'Organization','name': raw_company, **({'logo': logo_url} if logo_url else {})},**({'jobLocationType': 'TELECOMMUTE','applicantLocationRequirements': {'@type': 'Country','name': 'India'}} if is_remote else {'jobLocation': {'@type': 'Place','address': address}}),**({'employmentType': employment_type(raw_type)} if employment_type(raw_type) else {}),'directApply': True,'url': url,'experienceRequirements': {'@type': 'OccupationalExperienceRequirements', 'monthsOfExperience': 24}}
+    job_schema = {'@context': 'https://schema.org','@type': 'JobPosting','title': raw_title,'description': schema_description,'identifier': {'@type': 'PropertyValue','name': raw_company,'value': jid},'datePosted': date_posted,'hiringOrganization': {'@type': 'Organization','name': raw_company, **({'logo': logo_url} if logo_url else {})},**({'jobLocationType': 'TELECOMMUTE','applicantLocationRequirements': {'@type': 'Country','name': 'India'}} if is_remote else {'jobLocation': {'@type': 'Place','address': address}}),**({'employmentType': employment_type(raw_type)} if employment_type(raw_type) else {}),'directApply': True,'url': url}
     if valid_through:
         job_schema['validThrough'] = valid_through
+    experience_data = experience_schema(raw_experience)
+    if experience_data:
+        job_schema['experienceRequirements'] = experience_data
     salary_data = salary_schema(raw_salary)
     if salary_data:
         job_schema['baseSalary'] = salary_data
