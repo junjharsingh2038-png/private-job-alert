@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from html import escape, unescape
 from pathlib import Path
 
-BASE = 'https://junjharsingh2038-png.github.io/private-job-alert'
+BASE = 'https://privatejobalert.in'
 # SEO sync: rebuild after correcting employer deadline metadata.
 # This generator runs automatically on the 15-minute schedule and on relevant pushes.
 SUPABASE_URL = 'https://rlidcatrwonemshwzafp.supabase.co'
