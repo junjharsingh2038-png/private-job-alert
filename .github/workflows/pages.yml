@@ -1,6 +1,7 @@
 name: Deploy GitHub Pages
 
 on:
+  # Deploy the latest generated SEO snapshot after content synchronization.
   push:
     branches: [main]
   workflow_run:
