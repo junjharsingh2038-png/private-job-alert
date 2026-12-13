@@ -15,6 +15,8 @@ class HeadParser(HTMLParser):
     def __init__(self):
         super().__init__()
         self.canonicals = []
+        self.descriptions = []
+        self.h1_count = 0
         self.jsonld = []
         self._jsonld = False
         self._buffer = []
@@ -23,6 +25,10 @@ class HeadParser(HTMLParser):
         attrs = dict(attrs)
         if tag == "link" and attrs.get("rel", "").lower() == "canonical":
             self.canonicals.append(attrs.get("href", ""))
+        if tag == "meta" and attrs.get("name", "").lower() == "description":
+            self.descriptions.append(attrs.get("content", ""))
+        if tag == "h1":
+            self.h1_count += 1
         if tag == "script" and attrs.get("type", "").lower() == "application/ld+json":
             self._jsonld = True
             self._buffer = []
@@ -89,6 +95,12 @@ for page in job_pages:
     expected = f"{BASE}/jobs/{page.parent.name}/"
     if expected not in parser.canonicals:
         fail(f"{page.relative_to(ROOT)} has missing or incorrect canonical URL")
+    if any("github.io" in canonical for canonical in parser.canonicals):
+        fail(f"{page.relative_to(ROOT)} contains an obsolete GitHub Pages canonical URL")
+    if parser.h1_count != 1:
+        fail(f"{page.relative_to(ROOT)} must contain exactly one H1 heading")
+    if len(parser.descriptions) != 1 or not 70 <= len(parser.descriptions[0]) <= 160:
+        fail(f"{page.relative_to(ROOT)} must contain one meta description between 70 and 160 characters")
     schemas = []
     for raw in parser.jsonld:
         try:
