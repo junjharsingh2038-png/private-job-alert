@@ -352,6 +352,11 @@ MIN_CATEGORY_JOBS = 3
 for category_slug, category_name, predicate in category_rules:
     matches = [(job, link) for job, link in zip(jobs, job_links) if predicate(job)]
     if len(matches) < MIN_CATEGORY_JOBS:
+        # Remove stale landing pages when their live vacancy count falls below
+        # the publication threshold, so old links cannot point to closed jobs.
+        stale_folder = ROOT / 'categories' / category_slug
+        if stale_folder.exists():
+            shutil.rmtree(stale_folder)
         continue
     category_url = f'{BASE}/categories/{category_slug}/'
     category_nav.append((category_name, category_url))
@@ -368,11 +373,23 @@ for category_slug, category_name, predicate in category_rules:
         category_title_text = category_title_text[:57].rsplit(' ', 1)[0].rstrip(' -|') + '...'
     category_title = escape(category_title_text, quote=True)
     category_schema = json.dumps({'@context':'https://schema.org','@type':'ItemList','name':category_name,'numberOfItems':len(matches),'itemListElement':[{'@type':'ListItem','position':i,'url':link[0],'name':link[1]} for i, (job, link) in enumerate(matches, 1)]}, ensure_ascii=False).replace('</','<\\/')
-    category_html = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{category_title} | Private Job Alert</title><meta name="description" content="{category_desc}"><meta name="robots" content="index,follow,max-image-preview:large"><link rel="canonical" href="{category_url}"><script type="application/ld+json">{category_schema}</script><link rel="stylesheet" href="../../style.css"><script defer src="../../analytics.js"></script></head><body><header><a href="../../">Private Job Alert India</a><nav><a href="../../">Home</a><a href="../../jobs/">Latest Jobs</a><a href="../">Categories</a></nav></header><main><section><h1>{category_title}</h1><p>Explore {len(matches)} active vacancies selected from employer-posted listings on Private Job Alert. This page is updated automatically when active job records change. Each listing links to its own job page, where candidates can review the full description, employer, location, qualification and application details.</p><p>Use the matching category as a starting point, not as a guarantee of eligibility. Read every employer's requirements carefully because experience, education, shift timings and location can differ between vacancies.</p></section><section><h2>Current matching vacancies ({len(matches)})</h2>{listing_html}</section><section><h2>Employers currently listed</h2><p>{', '.join(sorted({link[2] for job, link in matches}))}</p><h2>How to apply safely</h2><ol><li>Open the individual vacancy and read the complete job description.</li><li>Confirm the company name, work location, qualification and salary details.</li><li>Use the Apply Now option on the job page and provide only the information needed for the application.</li><li>Do not pay registration, interview or placement fees to unverified contacts.</li></ol><p>Vacancies may close or change. Check the latest job page before submitting an application.</p><p><a href="../../jobs/">Browse all current private jobs in India →</a></p></section></main><footer>© 2026 Private Job Alert India</footer></body></html>'''
+    category_html = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{category_title}</title><meta name="description" content="{category_desc}"><meta name="robots" content="index,follow,max-image-preview:large"><link rel="canonical" href="{category_url}"><script type="application/ld+json">{category_schema}</script><link rel="stylesheet" href="../../style.css"><script defer src="../../analytics.js"></script></head><body><header><a href="../../">Private Job Alert India</a><nav><a href="../../">Home</a><a href="../../jobs/">Latest Jobs</a><a href="../">Categories</a></nav></header><main><section><h1>{category_title}</h1><p>Explore {len(matches)} active vacancies selected from employer-posted listings on Private Job Alert. This page is updated automatically when active job records change. Each listing links to its own job page, where candidates can review the full description, employer, location, qualification and application details.</p><p>Use the matching category as a starting point, not as a guarantee of eligibility. Read every employer's requirements carefully because experience, education, shift timings and location can differ between vacancies.</p></section><section><h2>Current matching vacancies ({len(matches)})</h2>{listing_html}</section><section><h2>Employers currently listed</h2><p>{', '.join(sorted({link[2] for job, link in matches}))}</p><h2>How to apply safely</h2><ol><li>Open the individual vacancy and read the complete job description.</li><li>Confirm the company name, work location, qualification and salary details.</li><li>Use the Apply Now option on the job page and provide only the information needed for the application.</li><li>Do not pay registration, interview or placement fees to unverified contacts.</li></ol><p>Vacancies may close or change. Check the latest job page before submitting an application.</p><p><a href="../../jobs/">Browse all current private jobs in India →</a></p></section></main><footer>© 2026 Private Job Alert India</footer></body></html>'''
     folder = ROOT / 'categories' / category_slug
     folder.mkdir(parents=True, exist_ok=True)
     (folder / 'index.html').write_text(category_html, encoding='utf-8')
     urls.append(category_url)
+
+# Keep the category hub in sync with pages that still meet the active-job threshold.
+# Remove links to stale category pages instead of sending users to empty or deleted pages.
+active_category_slugs = {slug for slug, _, _ in category_rules if any(name == slug for name, _url in [(s, u) for s, u in []])}
+active_category_slugs = {url.rsplit('/', 2)[-2] for _name, url in category_nav}
+hub_path = ROOT / 'categories' / 'index.html'
+if hub_path.is_file():
+    hub_html = hub_path.read_text(encoding='utf-8')
+    for category_slug, _category_name, _predicate in category_rules:
+        if category_slug not in active_category_slugs:
+            hub_html = re.sub(r'<a href="' + re.escape(category_slug) + r'/">[^<]*</a>(?:<br>)?', '', hub_html)
+    hub_path.write_text(hub_html, encoding='utf-8')
 
 # Add active-state landing pages only where at least three distinct current vacancies exist.
 state_groups = {}
