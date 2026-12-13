@@ -16,7 +16,7 @@
 <g fill="#ff8200"><circle cx="378" cy="276" r="9"/><circle cx="378" cy="315" r="9"/><circle cx="378" cy="354" r="9"/></g><g stroke="#8aa5c3" stroke-width="12" stroke-linecap="round"><path d="M400 276h75M400 315h75M400 354h65"/></g>
 <path d="M468 125q0-38 29-38t29 38v30h-58z" fill="url(#o)"/><path d="M460 156h74l-12 17h-50z" fill="#f15a00"/>
 <path d="M105 430q195 70 392 0" fill="none" stroke="url(#o)" stroke-width="18" stroke-linecap="round"/>
-<text x="300" y="490" font-family="Arial,sans-serif" font-size="62" font-weight="900" text-anchor="middle" fill="#082e60">PRIVATE JOB ALERT</text>
+<text x="300" y="490" font-family="Arial,sans-serif" font-size="44" font-weight="900" text-anchor="middle" textLength="520" lengthAdjust="spacingAndGlyphs" fill="#082e60">PRIVATE JOB ALERT</text>
 <text x="300" y="530" font-family="Arial,sans-serif" font-size="18" font-weight="700" letter-spacing="3" text-anchor="middle" fill="#082e60">LATEST JOBS • RIGHT OPPORTUNITIES</text>
 </svg>
 <text x="620" y="210" font-family="Arial,sans-serif" font-size="58" font-weight="800" fill="#ffffff">LATEST PRIVATE</text>
