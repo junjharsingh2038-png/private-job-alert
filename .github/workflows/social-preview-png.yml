@@ -25,7 +25,7 @@ jobs:
           PY
       - name: Commit PNG if changed
         run: |
-          if git diff --quiet -- pja-social-preview.png; then
+          if git ls-files --error-unmatch pja-social-preview.png >/dev/null 2>&1 && git diff --quiet -- pja-social-preview.png; then
             echo "PNG is already up to date"
             exit 0
           fi
