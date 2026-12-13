@@ -21,17 +21,17 @@ jobs:
           pip install cairosvg
           python - <<'PY'
           import cairosvg
-          cairosvg.svg2png(url='pja-social-preview.svg', write_to='pja-social-preview.png', output_width=1200, output_height=630)
+          cairosvg.svg2png(url='pja-social-preview.svg', write_to='pja-social-preview-v3.png', output_width=1200, output_height=630)
           PY
       - name: Commit PNG if changed
         run: |
-          if git ls-files --error-unmatch pja-social-preview.png >/dev/null 2>&1 && git diff --quiet -- pja-social-preview.png; then
+          if git ls-files --error-unmatch pja-social-preview-v3.png >/dev/null 2>&1 && git diff --quiet -- pja-social-preview-v3.png; then
             echo "PNG is already up to date"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add pja-social-preview.png
+          git add pja-social-preview-v3.png
           git commit -m "Generate PNG social preview"
           git pull --rebase origin main
           git push
