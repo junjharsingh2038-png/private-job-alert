@@ -381,7 +381,6 @@ for category_slug, category_name, predicate in category_rules:
 
 # Keep the category hub in sync with pages that still meet the active-job threshold.
 # Remove links to stale category pages instead of sending users to empty or deleted pages.
-active_category_slugs = {slug for slug, _, _ in category_rules if any(name == slug for name, _url in [(s, u) for s, u in []])}
 active_category_slugs = {url.rsplit('/', 2)[-2] for _name, url in category_nav}
 hub_path = ROOT / 'categories' / 'index.html'
 if hub_path.is_file():
