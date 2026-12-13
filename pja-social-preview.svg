@@ -3,7 +3,7 @@
 <rect width="1200" height="630" fill="url(#bg)"/>
 <path d="M0 0h330L0 190zM1200 630H860l340-190z" fill="#1264bd" opacity=".55"/>
 <rect x="38" y="38" width="1124" height="554" rx="34" fill="none" stroke="#ffffff" stroke-opacity=".15" stroke-width="2"/>
-<svg x="70" y="60" width="500" height="500" viewBox="0 0 600 600">
+<svg x="70" y="105" width="390" height="390" viewBox="0 0 600 600">
 <defs><linearGradient id="o" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff9d00"/><stop offset="1" stop-color="#f15a00"/></linearGradient><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#0c5caf"/><stop offset="1" stop-color="#06244d"/></linearGradient></defs>
 <circle cx="300" cy="300" r="284" fill="#fff" stroke="url(#o)" stroke-width="13"/><circle cx="300" cy="300" r="266" fill="none" stroke="#082e60" stroke-width="12"/>
 <circle cx="215" cy="210" r="118" fill="none" stroke="url(#o)" stroke-width="30"/>
