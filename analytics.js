@@ -1,7 +1,7 @@
 /* Private Job Alert - Google Analytics 4 */
 (function () {
   "use strict";
-  var measurementId = "G-8T5PNNFR89";
+  var measurementId = "G-XSDWS6SS0P";
   if (window.__PJA_GA4_INITIALIZED) return;
   window.__PJA_GA4_INITIALIZED = true;
 
