@@ -104,7 +104,7 @@ jobs:
           fresh_count = min(batch_size, len(all_urls))
           fresh_urls = [all_urls[(cursor + i) % len(all_urls)] for i in range(fresh_count)]
           cursor_path.parent.mkdir(parents=True, exist_ok=True)
-          cursor_path.write_text(str((cursor + fresh_count) % len(all_urls)) + '\\n')
+          cursor_path.write_text(str((cursor + fresh_count) % len(all_urls)) + '\n')
           # Retry previously missed URLs first, then use remaining daily capacity
           # for the next rotating set of sitemap URLs.
           urls = list(dict.fromkeys(retry_urls + fresh_urls))[:batch_size]
@@ -142,7 +142,7 @@ jobs:
                   failed_urls.append(url)
                   print(f'::warning::REQUEST FAILED {url}: {exc}')
 
-          retry_path.write_text(''.join(u + '\\n' for u in dict.fromkeys(failed_urls)))
+          retry_path.write_text(''.join(u + '\n' for u in dict.fromkeys(failed_urls)))
           print(f'Submission summary: {len(urls) - warnings} accepted, {warnings} warnings; {len(all_urls)} total eligible URLs in sitemap.')
           if warnings:
               print('Some URLs remain in the retry queue for the next run.');
