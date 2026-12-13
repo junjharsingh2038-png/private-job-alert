@@ -33,4 +33,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add pja-social-preview.png
           git commit -m "Generate PNG social preview"
+          git pull --rebase origin main
           git push
