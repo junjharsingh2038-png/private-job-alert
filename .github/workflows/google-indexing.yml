@@ -17,7 +17,7 @@ on:
     branches: [main]
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: google-job-indexing-main
@@ -82,24 +82,47 @@ jobs:
               if re.fullmatch(re.escape(base) + r'/jobs/[a-z0-9-]+/', loc):
                   entries.append((lastmod, loc))
           entries.sort(reverse=True)
-          urls = [url for _, url in entries[:150]]
-
-          print(f'Found {len(entries)} individual JobPosting URLs; checking newest {len(urls)} after deployment.')
-          if not urls:
-              print('::error::No jobs/*/index.html pages found; nothing was submitted.')
+          all_urls = [url for _, url in entries]
+          if not all_urls:
+              print('::error::No individual /jobs/ URLs found in sitemap.xml.')
               sys.exit(1)
 
-          failed = 0
+          # Google applies daily publishing quotas. Rotate through the complete
+          # sitemap in safe batches so older jobs are not permanently skipped.
+          cursor_path = pathlib.Path('.github/google-indexing-cursor.txt')
+          retry_path = pathlib.Path('.github/google-indexing-retry.txt')
+          try:
+              cursor = int(cursor_path.read_text().strip()) % len(all_urls)
+          except (FileNotFoundError, ValueError):
+              cursor = 0
+          try:
+              retry_urls = [u.strip() for u in retry_path.read_text().splitlines() if u.strip()]
+          except FileNotFoundError:
+              retry_urls = []
+
+          batch_size = 150
+          fresh_count = min(batch_size, len(all_urls))
+          fresh_urls = [all_urls[(cursor + i) % len(all_urls)] for i in range(fresh_count)]
+          cursor_path.parent.mkdir(parents=True, exist_ok=True)
+          cursor_path.write_text(str((cursor + fresh_count) % len(all_urls)) + '\n')
+          # Retry previously missed URLs first, then use remaining daily capacity
+          # for the next rotating set of sitemap URLs.
+          urls = list(dict.fromkeys(retry_urls + fresh_urls))[:batch_size]
+          print(f'Found {len(all_urls)} eligible JobPosting URLs; submitting {len(urls)} this run (rotating batch of {batch_size}).')
+
           warnings = 0
+          failed_urls = []
           for url in urls:
               try:
                   page = requests.get(url, timeout=30, headers={'User-Agent': 'PrivateJobAlert-SEO-Validator/1.0'})
                   if page.status_code != 200:
                       warnings += 1
+                      failed_urls.append(url)
                       print(f'::warning::PAGE NOT LIVE {page.status_code} {url}')
                       continue
                   if '"@type": "JobPosting"' not in page.text and '"@type":"JobPosting"' not in page.text:
                       warnings += 1
+                      failed_urls.append(url)
                       print(f'::warning::MISSING JOBPOSTING SCHEMA {url}')
                       continue
                   response = session.post(
@@ -111,13 +134,27 @@ jobs:
                       print(f'ACCEPTED {response.status_code} {url}')
                   else:
                       warnings += 1
+                      failed_urls.append(url)
                       print(f'::warning::REJECTED {response.status_code} {url}')
                       print(response.text[:2000])
               except Exception as exc:
                   warnings += 1
+                  failed_urls.append(url)
                   print(f'::warning::REQUEST FAILED {url}: {exc}')
 
-          print(f'Submission summary: {len(urls) - warnings} accepted, {warnings} warnings.')
+          retry_path.write_text(''.join(u + '\n' for u in dict.fromkeys(failed_urls)))
+          print(f'Submission summary: {len(urls) - warnings} accepted, {warnings} warnings; {len(all_urls)} total eligible URLs in sitemap.')
           if warnings:
-              print('Some URLs were not submitted; see warnings above. The workflow remains successful to avoid repeated failure notifications. Temporary Google API errors are retried automatically.')
+              print('Some URLs remain in the retry queue for the next run.');
           PY
+
+      - name: Save indexing cursor and retry queue
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .github/google-indexing-cursor.txt .github/google-indexing-retry.txt
+          if ! git diff --cached --quiet; then
+            git commit -m "Update Google indexing queue state"
+            git push
+          fi
