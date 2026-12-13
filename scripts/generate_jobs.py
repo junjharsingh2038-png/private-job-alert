@@ -215,16 +215,20 @@ def page(job, related_links):
         except ValueError:
             valid_through = ''
     title = escape(raw_title); company = escape(raw_company); location = escape(raw_location); qualification = escape(raw_qualification); experience = escape(raw_experience); salary = escape(raw_salary); job_type = escape(raw_type); description = escape(raw_description)
-    seo_title = f'{raw_title} at {raw_company}'
+    # Keep each vacancy title unique while consistently naming our own brand.
+    seo_title = f'{raw_title} at {raw_company} | Private Job Alert'
     if len(seo_title) > 60:
-        seo_title = seo_title[:57].rsplit(' ', 1)[0].rstrip(' -|') + '...'
+        compact_title = f'{raw_title} | Private Job Alert'
+        seo_title = compact_title if len(compact_title) <= 60 else compact_title[:57].rsplit(' ', 1)[0].rstrip(' -|') + '...'
     seo_title = escape(seo_title, quote=True)
     schema_description = html_description(raw_description)
     fresher_role = is_fresher_job(job)
-    # Use search phrases naturally and only call a vacancy a fresher job when supported by its details.
-    meta_text = f'{raw_title} at {raw_company} in {raw_location}. Qualification: {raw_qualification}. Find this latest private job on Free Job Alert. Apply online through Private Job Alert.'
+    # Describe the actual vacancy; do not insert another job site's brand name.
+    meta_text = f'{raw_title} at {raw_company} in {raw_location}. Qualification: {raw_qualification}. Experience: {raw_experience}. View details and apply on Private Job Alert.'
     if len(meta_text) > 155:
         meta_text = meta_text[:152].rsplit(' ', 1)[0].rstrip(' ,.;:-') + '...'
+    if len(meta_text) < 70:
+        meta_text += ' Check current vacancy details and apply online.'
     meta_description = escape(meta_text, quote=True)
     safe_url = escape(url, quote=True)
     safe_logo = escape(social_image_url, quote=True)
