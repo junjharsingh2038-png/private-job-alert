@@ -196,7 +196,10 @@ def page(job, related_links):
     raw_description = clean_description(job.get('description')) or f'Apply for {raw_title} at {raw_company} in {raw_location}.'
     jid = str(job.get('id'))
     url = f'{BASE}/jobs/{job_slug(job)}/'
-    logo_url = str(job.get('company_logo') or '').strip() or company_logo_url(raw_company)
+    # Use an employer logo in JobPosting only when the employer supplied a real logo URL.
+    # A generic domain favicon is not a reliable company logo for Google Jobs.
+    logo_url = str(job.get('company_logo') or '').strip()
+    social_image_url = logo_url or f'{BASE}/pja-logo.jpg'
     date_posted = str(job.get('created_at') or datetime.now(timezone.utc).date().isoformat())[:10]
     last_date = str(job.get('lastdate') or '').strip()[:10]
     city = clean_text(job.get('city'), '')
@@ -224,7 +227,7 @@ def page(job, related_links):
         meta_text = meta_text[:152].rsplit(' ', 1)[0].rstrip(' ,.;:-') + '...'
     meta_description = escape(meta_text, quote=True)
     safe_url = escape(url, quote=True)
-    safe_logo = escape(logo_url, quote=True)
+    safe_logo = escape(social_image_url, quote=True)
     location_context = ' '.join(str(job.get(k) or '') for k in ('job_type', 'type', 'location', 'city', 'state')).lower()
     description_context = clean_description(job.get('description')).lower()
     remote_terms = ('work from home', 'work-from-home', 'remote job', 'remote position', 'work remotely', 'telecommute', 'wfh')
@@ -266,7 +269,7 @@ if rajasthan_jobs:
         f'<article><h2><a href="{escape(url)}">{escape(title)}</a></h2><p><strong>{escape(company)}</strong> · {escape(location)} · {escape(qualification)}</p><p><a href="{escape(url)}">View job details and apply →</a></p></article>'
         for url, title, company, location, qualification in rajasthan_jobs
     )
-    rajasthan_html = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rajasthan Private Jobs 2026 | Latest Vacancies in Jaipur, Jodhpur & Barmer</title><meta name="description" content="Find current private jobs in Rajasthan. Browse verified active listings by company, city and qualification, including Jaipur, Jodhpur and Barmer where available."><meta name="robots" content="index,follow,max-image-preview:large"><link rel="canonical" href="{BASE}/categories/rajasthan-private-jobs/"><link rel="stylesheet" href="../../style.css"><script defer src="../../analytics.js"></script></head><body><header><a href="../../">Private Job Alert</a><nav><a href="../../">Home</a> <a href="../../jobs/">Latest Jobs</a> <a href="../">Categories</a></nav></header><main><section><h1>Latest Private Jobs in Rajasthan 2026</h1><p>Explore currently listed private-sector vacancies in Rajasthan. Review the employer, job location, qualification and application details on each vacancy page before applying. Listings are included here only when their location information identifies Rajasthan or a Rajasthan city.</p></section><section><h2>Current Rajasthan Vacancies</h2>{rajasthan_items}</section><section><h2>Job Search Tips</h2><p>Check the job location and eligibility carefully. Apply through the vacancy details page and verify the employer and application contact before sharing personal information.</p><p><a href="../../jobs/">Browse all latest private jobs in India →</a></p></section></main><footer>© 2026 Private Job Alert India</footer></body></html>'''
+    rajasthan_html = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rajasthan Private Jobs 2026 | Private Job Alert</title><meta name="description" content="Find active private jobs in Rajasthan. Check company, city, qualification and application details for current vacancies on Private Job Alert."><meta name="robots" content="index,follow,max-image-preview:large"><link rel="canonical" href="{BASE}/categories/rajasthan-private-jobs/"><link rel="stylesheet" href="../../style.css"><script defer src="../../analytics.js"></script></head><body><header><a href="../../">Private Job Alert</a><nav><a href="../../">Home</a> <a href="../../jobs/">Latest Jobs</a> <a href="../">Categories</a></nav></header><main><section><h1>Latest Private Jobs in Rajasthan 2026</h1><p>Explore currently listed private-sector vacancies in Rajasthan. Review the employer, job location, qualification and application details on each vacancy page before applying. Listings are included here only when their location information identifies Rajasthan or a Rajasthan city.</p></section><section><h2>Current Rajasthan Vacancies</h2>{rajasthan_items}</section><section><h2>Job Search Tips</h2><p>Check the job location and eligibility carefully. Apply through the vacancy details page and verify the employer and application contact before sharing personal information.</p><p><a href="../../jobs/">Browse all latest private jobs in India →</a></p></section></main><footer>© 2026 Private Job Alert India</footer></body></html>'''
     folder = ROOT / 'categories' / 'rajasthan-private-jobs'
     folder.mkdir(parents=True, exist_ok=True)
     (folder / 'index.html').write_text(rajasthan_html, encoding='utf-8')
@@ -356,8 +359,14 @@ for category_slug, category_name, predicate in category_rules:
         f'<article><h2><a href="{escape(link[0])}">{escape(link[1])}</a></h2><p><strong>{escape(link[2])}</strong> · {escape(link[3])} · {escape(link[4])}</p><p><a href="{escape(link[0])}">View job details and apply →</a></p></article>'
         for job, link in matches
     )
-    category_desc = escape(f'Browse {len(matches)} current active vacancies: {category_name.lower()}. Review each employer, eligibility, location and application details before applying.', quote=True)
-    category_title = escape(category_name, quote=True)
+    category_desc_text = f'Find {len(matches)} active {category_name.lower()} in India. Check employer, eligibility, location and application details before applying on Private Job Alert.'
+    if len(category_desc_text) > 155:
+        category_desc_text = category_desc_text[:152].rsplit(' ', 1)[0].rstrip(' ,.;:-') + '...'
+    category_desc = escape(category_desc_text, quote=True)
+    category_title_text = f'{category_name} | Private Job Alert'
+    if len(category_title_text) > 60:
+        category_title_text = category_title_text[:57].rsplit(' ', 1)[0].rstrip(' -|') + '...'
+    category_title = escape(category_title_text, quote=True)
     category_schema = json.dumps({'@context':'https://schema.org','@type':'ItemList','name':category_name,'numberOfItems':len(matches),'itemListElement':[{'@type':'ListItem','position':i,'url':link[0],'name':link[1]} for i, (job, link) in enumerate(matches, 1)]}, ensure_ascii=False).replace('</','<\\/')
     category_html = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{category_title} | Private Job Alert</title><meta name="description" content="{category_desc}"><meta name="robots" content="index,follow,max-image-preview:large"><link rel="canonical" href="{category_url}"><script type="application/ld+json">{category_schema}</script><link rel="stylesheet" href="../../style.css"><script defer src="../../analytics.js"></script></head><body><header><a href="../../">Private Job Alert India</a><nav><a href="../../">Home</a><a href="../../jobs/">Latest Jobs</a><a href="../">Categories</a></nav></header><main><section><h1>{category_title}</h1><p>Explore {len(matches)} active vacancies selected from employer-posted listings on Private Job Alert. This page is updated automatically when active job records change. Each listing links to its own job page, where candidates can review the full description, employer, location, qualification and application details.</p><p>Use the matching category as a starting point, not as a guarantee of eligibility. Read every employer's requirements carefully because experience, education, shift timings and location can differ between vacancies.</p></section><section><h2>Current matching vacancies ({len(matches)})</h2>{listing_html}</section><section><h2>Employers currently listed</h2><p>{', '.join(sorted({link[2] for job, link in matches}))}</p><h2>How to apply safely</h2><ol><li>Open the individual vacancy and read the complete job description.</li><li>Confirm the company name, work location, qualification and salary details.</li><li>Use the Apply Now option on the job page and provide only the information needed for the application.</li><li>Do not pay registration, interview or placement fees to unverified contacts.</li></ol><p>Vacancies may close or change. Check the latest job page before submitting an application.</p><p><a href="../../jobs/">Browse all current private jobs in India →</a></p></section></main><footer>© 2026 Private Job Alert India</footer></body></html>'''
     folder = ROOT / 'categories' / category_slug
