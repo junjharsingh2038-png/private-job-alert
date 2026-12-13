@@ -364,7 +364,7 @@ for category_slug, category_name, predicate in category_rules:
         f'<article><h2><a href="{escape(link[0])}">{escape(link[1])}</a></h2><p><strong>{escape(link[2])}</strong> · {escape(link[3])} · {escape(link[4])}</p><p><a href="{escape(link[0])}">View job details and apply →</a></p></article>'
         for job, link in matches
     )
-    category_desc_text = f'Find {len(matches)} active {category_name.lower()} in India. Check employer, eligibility, location and application details before applying on Private Job Alert.'
+    category_desc_text = f'Browse {len(matches)} active vacancies for {category_name.lower()}. Review employer, eligibility, location and application details on Private Job Alert.'
     if len(category_desc_text) > 155:
         category_desc_text = category_desc_text[:152].rsplit(' ', 1)[0].rstrip(' ,.;:-') + '...'
     category_desc = escape(category_desc_text, quote=True)
