@@ -240,9 +240,8 @@ def page(job, related_links):
     job_schema = {'@context': 'https://schema.org','@type': 'JobPosting','title': raw_title,'description': schema_description,'identifier': {'@type': 'PropertyValue','name': raw_company,'value': jid},'datePosted': date_posted,'hiringOrganization': {'@type': 'Organization','name': raw_company, **({'logo': logo_url} if logo_url else {})},**({'jobLocationType': 'TELECOMMUTE','applicantLocationRequirements': {'@type': 'Country','name': 'India'}} if is_remote else {'jobLocation': {'@type': 'Place','address': address}}),**({'employmentType': employment_type(raw_type)} if employment_type(raw_type) else {}),'directApply': True,'url': url}
     if valid_through:
         job_schema['validThrough'] = valid_through
-    experience_data = experience_schema(raw_experience)
-    if experience_data:
-        job_schema['experienceRequirements'] = experience_data
+    # Keep experience requirements in visible job text. The optional beta
+    # schema field has generated a Google Rich Results warning on indexed pages.
     salary_data = salary_schema(raw_salary)
     if salary_data:
         job_schema['baseSalary'] = salary_data
