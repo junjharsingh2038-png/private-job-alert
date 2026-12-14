@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Security Admin | Private Job Alert</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fb;color:#172b4d;font-family:Arial,sans-serif}.wrap{max-width:1180px;margin:auto;padding:22px 14px}.hero,.panel{background:#fff;border:1px solid #dce5f0;border-radius:16px;padding:20px;margin-bottom:16px}.hero{background:linear-gradient(135deg,#071d3a,#1264e8);color:#fff}.muted{color:#64748b}.hero .muted{color:#dbeafe}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.stat{background:#f7faff;border:1px solid #e1e9f3;padding:14px;border-radius:12px}.stat b{font-size:26px;display:block}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.tabs button,button{cursor:pointer;border:0;border-radius:9px;padding:10px 14px;font-weight:700;background:#1264e8;color:white}.tabs button.active{background:#082e60}.secondary{background:#eaf2ff;color:#1257a6}.danger{background:#b42318}.success{background:#087a36}.item{border:1px solid #e1e8f1;border-radius:12px;padding:14px;margin:10px 0;background:#fff}.item p{white-space:pre-wrap;overflow-wrap:anywhere}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.small{font-size:12px}.hide{display:none}.login{max-width:420px}.login input{width:100%;padding:12px;margin:7px 0 12px;border:1px solid #cbd5e1;border-radius:8px}.status{font-weight:800;color:#b42318}.ok{color:#087a36}@media(max-width:700px){.grid{grid-template-columns:repeat(2,1fr)}}
+</style></head><body><main class="wrap">
+<section id="login" class="panel login"><h2>Owner Admin Login</h2><label>Email</label><input id="email" type="email" value="junjharsingh740@gmail.com" autocomplete="username"><label>Password</label><input id="password" type="password" autocomplete="current-password"><button id="loginBtn">Secure Login</button><p id="loginMsg" class="status"></p></section>
+<div id="app" class="hide">
+<section class="hero"><div class="small">PRIVATE JOB ALERT · OWNER ONLY</div><h1>Security Control Center</h1><p class="muted">Social posts, reports, account suspensions and moderation history.</p><div class="actions"><button id="refresh" class="secondary">Refresh data</button><button id="logout" class="secondary">Logout</button><a href="admin.html" style="color:white;align-self:center">Main Admin Dashboard ↗</a></div></section>
+<section class="grid"><div class="stat"><b id="postsN">—</b>Posts</div><div class="stat"><b id="reportsN">—</b>Reports</div><div class="stat"><b id="suspendedN">—</b>Suspended accounts</div><div class="stat"><b id="eventsN">—</b>Security events</div></section>
+<nav class="tabs"><button data-tab="posts" class="active">Posts</button><button data-tab="reports">Reports</button><button data-tab="suspensions">Suspensions</button><button data-tab="events">Events</button></nav>
+<section id="posts" class="panel"><h2>Social Posts</h2><div id="postsList">Loading…</div></section>
+<section id="reports" class="panel hide"><h2>User Reports</h2><div id="reportsList">Loading…</div></section>
+<section id="suspensions" class="panel hide"><h2>Suspended Accounts</h2><div id="suspensionsList">Loading…</div></section>
+<section id="events" class="panel hide"><h2>Moderation History</h2><div id="eventsList">Loading…</div></section>
+<p id="msg" class="muted small"></p></div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+(()=>{'use strict';
+const URL='https://rlidcatrwonemshwzafp.supabase.co',KEY='sb_publishable_ocJhWyfPg9rVhYROn_Vj0Q_DSSgxeuE',ADMIN='junjharsingh740@gmail.com',db=supabase.createClient(URL,KEY);
+const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function msg(t){$('msg').textContent=t}
+async function guard(){const {data:{user}}=await db.auth.getUser();if(!user||String(user.email||'').toLowerCase()!==ADMIN){$('app').classList.add('hide');$('login').classList.remove('hide');return false}$('login').classList.add('hide');$('app').classList.remove('hide');return true}
+$('loginBtn').onclick=async()=>{ $('loginMsg').textContent='Checking…';const {error}=await db.auth.signInWithPassword({email:$('email').value.trim().toLowerCase(),password:$('password').value});if(error){$('loginMsg').textContent=error.message;return}if(await guard())load()};
+$('logout').onclick=async()=>{await db.auth.signOut();location.reload()};
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));['posts','reports','suspensions','events'].forEach(x=>$(x).classList.toggle('hide',x!==b.dataset.tab))});
+async function load(){if(!await guard())return;msg('Loading security data…');try{
+const [p,r,s,e]=await Promise.all([
+db.from('social_posts').select('id,author_id,content,image_url,created_at,moderation_status,moderation_reason').order('created_at',{ascending:false}).limit(100),
+db.from('social_post_reports').select('id,post_id,reporter_id,reason,created_at').order('created_at',{ascending:false}).limit(100),
+db.from('social_user_suspensions').select('user_id,suspended_until,is_permanent,reason,created_at').order('created_at',{ascending:false}).limit(100),
+db.from('social_moderation_events').select('id,user_id,post_id,comment_id,event_type,reason,created_at,email_sent_at').order('created_at',{ascending:false}).limit(100)
+]);
+for(const x of [p,r,s,e])if(x.error)throw x.error;
+$('postsN').textContent=p.data.length;$('reportsN').textContent=r.data.length;$('suspendedN').textContent=s.data.filter(x=>x.is_permanent||new Date(x.suspended_until)>new Date()).length;$('eventsN').textContent=e.data.length;
+$('postsList').innerHTML=p.data.length?p.data.map(x=>'<article class="item"><b>'+esc(x.moderation_status)+' · '+esc(x.id)+'</b><p>'+esc(x.content)+'</p>'+(x.image_url?'<p><a target="_blank" rel="noopener" href="'+esc(x.image_url)+'">Open media</a></p>':'')+'<div class="small muted">Author: '+esc(x.author_id)+' · '+esc(x.created_at)+'<br>Reason: '+esc(x.moderation_reason||'—')+'</div><div class="actions"><button class="success" data-post="'+esc(x.id)+'" data-status="approved">Approve</button><button class="danger" data-post="'+esc(x.id)+'" data-status="hidden">Hide post</button><button class="secondary" data-suspend="'+esc(x.author_id)+'">Suspend author 24h</button></div></article>').join(''):'No posts found.';
+$('reportsList').innerHTML=r.data.length?r.data.map(x=>'<article class="item"><b>Report · '+esc(x.post_id)+'</b><p>'+esc(x.reason)+'</p><div class="small muted">Reporter: '+esc(x.reporter_id)+' · '+esc(x.created_at)+'</div><div class="actions"><button data-openpost="'+esc(x.post_id)+'">Review post</button></div></article>').join(''):'No reports found.';
+$('suspensionsList').innerHTML=s.data.length?s.data.map(x=>'<article class="item"><b>'+esc(x.user_id)+'</b><p>'+esc(x.is_permanent?'Permanent block':'Until '+x.suspended_until)+' · '+esc(x.reason)+'</p><button class="success" data-release="'+esc(x.user_id)+'">Unblock account</button></article>').join(''):'No suspended accounts.';
+$('eventsList').innerHTML=e.data.length?e.data.map(x=>'<article class="item"><b>'+esc(x.event_type)+'</b><p>'+esc(x.reason)+'</p><div class="small muted">User: '+esc(x.user_id)+' · Post: '+esc(x.post_id)+' · '+esc(x.created_at)+'</div></article>').join(''):'No events recorded.';
+document.querySelectorAll('[data-status]').forEach(b=>b.onclick=()=>moderatePost(b.dataset.post,b.dataset.status));
+document.querySelectorAll('[data-suspend]').forEach(b=>b.onclick=()=>suspend(b.dataset.suspend));
+document.querySelectorAll('[data-release]').forEach(b=>b.onclick=()=>release(b.dataset.release));
+document.querySelectorAll('[data-openpost]').forEach(b=>b.onclick=()=>{document.querySelector('[data-tab="posts"]').click();const el=[...document.querySelectorAll('[data-post]')].find(x=>x.dataset.post===b.dataset.openpost);el?.scrollIntoView({behavior:'smooth',block:'center'})});
+msg('Security data updated.');}catch(x){msg('Load failed: '+x.message)}}
+async function moderatePost(id,status){const reason=prompt('Admin review note:',status==='hidden'?'Removed after admin review':'Approved after admin review');if(reason===null)return;const {error}=await db.rpc('admin_set_social_post_status',{p_post_id:id,p_status:status,p_reason:reason});if(error){msg(error.message);return}load()}
+async function suspend(id){const reason=prompt('Suspension reason:','Admin review');if(reason===null)return;const {error}=await db.rpc('admin_set_social_suspension',{p_user_id:id,p_hours:24,p_permanent:false,p_reason:reason});if(error){msg(error.message);return}load()}
+async function release(id){if(!confirm('Unblock this account?'))return;const {error}=await db.rpc('admin_release_social_suspension',{p_user_id:id});if(error){msg(error.message);return}load()}
+$('refresh').onclick=load;db.auth.getSession().then(async x=>{if(x.data.session){if(await guard())load()}});
+})();
+</script></body></html>
