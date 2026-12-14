@@ -116,7 +116,8 @@ def experience_schema(value):
     if match:
         low, high, unit = float(match.group(1)), float(match.group(2)), match.group(3)
         factor = 12 if unit.startswith('y') else 1
-        return {'@type': 'OccupationalExperienceRequirements', 'monthsOfExperience': {'@type': 'QuantitativeValue', 'minValue': int(low * factor), 'maxValue': int(high * factor)}}
+        # Google expects monthsOfExperience as the minimum required number of months (a number), not a QuantitativeValue range.
+        return {'@type': 'OccupationalExperienceRequirements', 'monthsOfExperience': int(low * factor)}
     match = re.search(r'(\d+(?:\.\d+)?)\s*\+?\s*(year|yr|month|mo)', raw)
     if match:
         amount, unit = float(match.group(1)), match.group(2)
