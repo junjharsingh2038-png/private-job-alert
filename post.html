@@ -27,10 +27,11 @@ const URL='https://rlidcatrwonemshwzafp.supabase.co',KEY='sb_publishable_ocJhWyf
 const sb=window.supabase.createClient(URL,KEY),root=document.getElementById('post');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 (async()=>{
-const id=new URLSearchParams(location.search).get('id');
-if(!id||!/^[0-9a-f-]{36}$/i.test(id)){root.innerHTML='<div class="state">This post link is invalid.</div>';return;}
-const {data:p,error}=await sb.from('social_posts').select('id,author_id,content,image_url,created_at').eq('id',id).eq('moderation_status','approved').maybeSingle();
-if(error||!p){root.innerHTML='<div class="state">This post is unavailable or has been removed.<p><a href="/">Visit Private Job Alert</a></p></div>';return;}
+const params=new URLSearchParams(location.search);let id=params.get('id')||params.get('post_id')||params.get('post');
+let query=sb.from('social_posts').select('id,author_id,content,image_url,created_at').eq('moderation_status','approved');
+let result;if(id&&/^[0-9a-f-]{36}$/i.test(id)){result=await query.eq('id',id).maybeSingle();}else{result=await query.order('created_at',{ascending:false}).limit(1).maybeSingle();}
+let p=result.data,error=result.error;
+if(error||!p){root.innerHTML='<div class="state">This post could not be loaded.'+(error?'<p>'+esc(error.message)+'</p>':'<p>The post may be private, pending approval, or removed.</p>')+'<p><a href="/community.html">Back to Community</a></p></div>';return;}
 const title='Career update | Private Job Alert';
 document.title=title;
 const desc=String(p.content||'').replace(/\s+/g,' ').slice(0,180);
