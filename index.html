@@ -280,4 +280,124 @@ header.site-header .header-actions{flex:0 0 auto!important}
  header.site-header .main-nav{display:flex!important;justify-content:space-between!important;gap:2px!important}
  header.site-header .main-nav a{flex:1 1 0!important;padding-left:3px!important;padding-right:3px!important}
 }
-</style><link rel="stylesheet" href="naukri-style.css?v=b689e7d4ce5b4511518eeb1265c154f4819b5b7a"><link rel="stylesheet" href="company-logo.css?v=b689e7d4ce5b4511518eeb1265c154f4819b5b7a"><link rel="stylesheet" href="professional-job-description.css?v=b689e7d4ce5b4511518eeb1265c154f4819b5b7a"><link rel="stylesheet" href="job-details.css?v=b689e7d4ce5b4511518eeb1265c154f4819b5b7a"><link rel="stylesheet" href="compact-filters.css?v=b689e7d4ce5b4511518eeb1265c154f4819b5b7a"><link rel="stylesheet" href="job-share.css?v=b689e7d4ce5b4511518eeb1265c154f4819b5b7a"><link rel="stylesheet" href="job-view.css?v=b689e7d4ce5b4511518eeb1265c154f4819b5b7a"><script src="company-logo.js?v=b689e7d4ce5b4511518eeb1265c154f4819b5b7a"></script><script src="job-details.js?v=b689e7d4ce5b4511518eeb1265c154f4819b5b7a"></script><script src="job-share.js?v=b689e7d4ce5b4511518eeb1265c154f4819b5b7a"></script><script src="job-view.js?v=b689e7d4ce5b4511518eeb1265c154f4819b5b7a"></script><script src="goatcounter.js?v=b689e7d4ce5b4511518eeb1265c154f4819b5b7a"></script><link rel="stylesheet" href="portal-design.css?v=b689e7d4ce5b4511518eeb1265c154f4819b5b7a"></body></html>
+</style><link rel="stylesheet" href="naukri-style.css?v=b689e7d4ce5b4511518eeb1265c154f4819b5b7a"><link rel="stylesheet" href="company-logo.css?v=b689e7d4ce5b4511518eeb1265c154f4819b5b7a"><link rel="stylesheet" href="professional-job-description.css?v=b689e7d4ce5b4511518eeb1265c154f4819b5b7a"><link rel="stylesheet" href="job-details.css?v=b689e7d4ce5b4511518eeb1265c154f4819b5b7a"><link rel="stylesheet" href="compact-filters.css?v=b689e7d4ce5b4511518eeb1265c154f4819b5b7a"><link rel="stylesheet" href="job-share.css?v=b689e7d4ce5b4511518eeb1265c154f4819b5b7a"><link rel="stylesheet" href="job-view.css?v=b689e7d4ce5b4511518eeb1265c154f4819b5b7a"><script src="company-logo.js?v=b689e7d4ce5b4511518eeb1265c154f4819b5b7a"></script><script src="job-details.js?v=b689e7d4ce5b4511518eeb1265c154f4819b5b7a"></script><script src="job-share.js?v=b689e7d4ce5b4511518eeb1265c154f4819b5b7a"></script><script src="job-view.js?v=b689e7d4ce5b4511518eeb1265c154f4819b5b7a"></script><script src="goatcounter.js?v=b689e7d4ce5b4511518eeb1265c154f4819b5b7a"></script><link rel="stylesheet" href="portal-design.css?v=b689e7d4ce5b4511518eeb1265c154f4819b5b7a">
+<style id="pja-jobs-posts-final-polish-20261214">
+/* Final card polish: selectors intentionally outrank legacy homepage overrides */
+body #jobsList{
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+ gap:20px!important;width:100%!important;margin:20px 0 0!important;
+}
+body #jobsList>.nk-job-card{
+ display:block!important;width:100%!important;max-width:none!important;min-width:0!important;
+ margin:0!important;padding:0!important;overflow:hidden!important;
+ border:1px solid #d7e3f1!important;border-left:6px solid #1768c5!important;
+ border-radius:18px!important;background:#fff!important;
+ box-shadow:0 8px 26px rgba(17,53,91,.10)!important;
+}
+body #jobsList>.nk-job-card:hover{
+ border-color:#9bbbe2!important;box-shadow:0 14px 34px rgba(17,53,91,.15)!important;
+}
+body #jobsList .nk-job-main{width:100%!important;max-width:none!important;padding:26px 30px 22px!important}
+body #jobsList .nk-job-top{display:flex!important;align-items:center!important;gap:16px!important}
+body #jobsList .nk-job-title-wrap{min-width:0!important;width:100%!important}
+body #jobsList .nk-job-card h3{
+ margin:0 0 12px!important;font-size:28px!important;line-height:1.25!important;
+ font-weight:900!important;color:#104f9b!important;letter-spacing:-.45px!important;
+}
+body #jobsList .nk-job-card .company{
+ display:flex!important;align-items:center!important;gap:11px!important;
+ font-size:21px!important;line-height:1.4!important;font-weight:850!important;color:#193451!important;
+}
+body #jobsList .nk-job-card .company-logo{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 54px!important;width:54px!important;height:54px!important;margin:0!important;border-radius:12px!important;background:#f1f6fc!important;overflow:hidden!important}
+body #jobsList .nk-job-card .company-logo img{width:100%!important;height:100%!important;object-fit:contain!important}
+body #jobsList .nk-job-card .nk-meta{
+ display:flex!important;flex-wrap:wrap!important;gap:10px!important;margin:20px 0 13px!important;
+ font-size:15px!important;line-height:1.5!important;color:#294765!important;
+}
+body #jobsList .nk-job-card .nk-meta span{
+ display:inline-flex!important;align-items:center!important;white-space:normal!important;
+ padding:8px 11px!important;border:1px solid #dce8f5!important;border-radius:9px!important;
+ background:#f2f7fd!important;font-weight:700!important;
+}
+body #jobsList .nk-job-card .nk-experience{
+ margin:10px 0!important;font-size:15px!important;line-height:1.6!important;
+ color:#344e69!important;font-weight:700!important;
+}
+body #jobsList .nk-job-card .nk-description{
+ display:block!important;overflow:visible!important;-webkit-line-clamp:unset!important;
+ max-width:100%!important;margin:14px 0 18px!important;
+ color:#465c75!important;font-size:15px!important;line-height:1.75!important;
+}
+body #jobsList .nk-job-card .nk-job-bottom{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ flex-wrap:wrap!important;gap:14px!important;padding-top:17px!important;
+ border-top:1px solid #e5edf6!important;
+}
+body #jobsList .nk-job-card .nk-job-bottom small{font-size:13px!important;color:#718198!important}
+body #jobsList .nk-job-card .nk-actions{display:flex!important;align-items:center!important;gap:9px!important;flex-wrap:wrap!important}
+body #jobsList .nk-job-card .nk-actions button{
+ min-height:44px!important;height:auto!important;padding:10px 17px!important;
+ border-radius:10px!important;font-size:14px!important;font-weight:800!important;
+}
+body .home-public-posts #pjaPublicPosts{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ align-items:start!important;gap:22px!important;width:100%!important;
+}
+body .pja-public-card{
+ display:flex!important;flex-direction:column!important;min-width:0!important;
+ padding:0!important;overflow:hidden!important;border:1px solid #d8e4f1!important;
+ border-radius:18px!important;background:#fff!important;
+ box-shadow:0 8px 25px rgba(17,53,91,.09)!important;
+}
+body .pja-public-meta{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ gap:12px!important;padding:18px 20px 10px!important;color:#163b63!important;
+ font-size:16px!important;font-weight:850!important;
+}
+body .pja-public-meta time{font-size:12px!important;color:#7a8ba0!important;white-space:nowrap!important}
+body .pja-public-content{
+ margin:0!important;padding:5px 20px 18px!important;
+ color:#263f5d!important;font-size:16px!important;line-height:1.8!important;
+ white-space:pre-wrap!important;overflow-wrap:anywhere!important;
+}
+body .pja-public-image{
+ display:block!important;width:100%!important;max-width:100%!important;
+ height:auto!important;max-height:none!important;object-fit:contain!important;
+ margin:0!important;padding:0!important;border-radius:0!important;
+ background:#edf3fa!important;
+}
+body .pja-social-actions{
+ display:flex!important;align-items:center!important;gap:9px!important;flex-wrap:wrap!important;
+ margin:0!important;padding:14px 20px!important;border-top:1px solid #e8eef6!important;
+}
+body .pja-social-actions button,body .pja-social-actions a{
+ min-height:40px!important;padding:10px 15px!important;border-radius:9px!important;
+ font-size:14px!important;font-weight:800!important;
+}
+body .pja-public-comments{padding:0 20px 12px!important;font-size:14px!important;line-height:1.6!important}
+body .pja-public-comments p{margin:7px 0!important;padding:9px 11px!important;background:#f4f7fb!important;border-radius:8px!important}
+body .pja-home-comment{display:flex!important;gap:9px!important;padding:0 20px 16px!important;margin:0!important}
+body .pja-home-comment input{min-width:0!important;min-height:42px!important;border-radius:9px!important}
+body .pja-home-comment button{min-height:42px!important;padding:9px 15px!important;border-radius:9px!important;font-weight:800!important}
+body .pja-public-link{display:block!important;margin:0 20px 18px!important;font-weight:800!important}
+@media(max-width:760px){
+ body #jobsList{grid-template-columns:minmax(0,1fr)!important;gap:14px!important}
+ body #jobsList .nk-job-main{padding:20px 17px 17px!important}
+ body #jobsList .nk-job-card h3{font-size:23px!important}
+ body #jobsList .nk-job-card .company{font-size:18px!important}
+ body #jobsList .nk-job-card .company-logo{flex-basis:46px!important;width:46px!important;height:46px!important}
+ body #jobsList .nk-job-card .nk-meta{gap:7px!important;margin:14px 0 10px!important;font-size:13px!important}
+ body #jobsList .nk-job-card .nk-meta span{padding:6px 8px!important}
+ body #jobsList .nk-job-card .nk-description{font-size:14px!important}
+ body #jobsList .nk-job-card .nk-job-bottom{align-items:flex-start!important;flex-direction:column!important}
+ body #jobsList .nk-job-card .nk-actions{width:100%!important;justify-content:flex-start!important}
+ body #jobsList .nk-job-card .nk-actions button{flex:1 1 auto!important;min-height:40px!important;font-size:12px!important;padding:9px 11px!important}
+ body .home-public-posts #pjaPublicPosts{grid-template-columns:minmax(0,1fr)!important;gap:15px!important}
+ body .pja-public-meta{padding:15px 16px 9px!important}
+ body .pja-public-content{padding:4px 16px 14px!important;font-size:15px!important}
+ body .pja-social-actions{padding:12px 16px!important}
+ body .pja-public-comments{padding:0 16px 10px!important}
+ body .pja-home-comment{padding:0 16px 14px!important}
+ body .pja-public-link{margin:0 16px 16px!important}
+}
+</style></body></html>
