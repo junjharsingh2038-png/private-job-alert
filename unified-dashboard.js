@@ -71,9 +71,18 @@ const row={hr_user_id:user.id,user_id:user.id,owner_id:user.id,hr_email:user.ema
 new FormData(e.target).forEach((v,k)=>row[k]=String(v).trim());
 row.company_name=row.company;
 row.type=row.job_type;
-const x=await sb.from('jobs').insert(row);
+const x=await sb.from('jobs').insert(row).select('id').single();
 if(x.error){output.textContent='Could not publish job: '+x.error.message;output.className='msg danger';return;}
-output.textContent='Job published successfully. SEO page and sitemap will be generated automatically by the scheduled workflow.';
+let notificationNote=' Job alert emails are being processed.';
+try{
+  const session=await sb.auth.getSession();
+  const token=session.data.session?.access_token;
+  if(token&&x.data?.id){
+    const n=await sb.functions.invoke('notify-new-job',{body:{job_id:x.data.id},headers:{Authorization:'Bearer '+token}});
+    if(n.error||n.data?.error) notificationNote=' Job posted, but email notification could not be sent: '+(n.data?.error||n.error?.message||'Unknown error');
+  }else notificationNote=' Job posted. Email notification was not triggered because the login session was unavailable.';
+}catch(err){notificationNote=' Job posted, but email notification could not be sent: '+(err?.message||'Unknown error');}
+output.textContent='Job published successfully. SEO page and sitemap will be generated automatically by the scheduled workflow.'+notificationNote;
 output.className='msg';
 form.reset();
 };
