@@ -29,7 +29,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 (async()=>{
 const id=new URLSearchParams(location.search).get('id');
 if(!id||!/^[0-9a-f-]{36}$/i.test(id)){root.innerHTML='<div class="state">This post link is invalid.</div>';return;}
-const {data:p,error}=await sb.from('social_posts').select('id,content,image_url,created_at').eq('id',id).maybeSingle();
+const {data:p,error}=await sb.from('social_posts').select('id,author_id,content,image_url,created_at').eq('id',id).eq('moderation_status','approved').maybeSingle();
 if(error||!p){root.innerHTML='<div class="state">This post is unavailable or has been removed.<p><a href="/">Visit Private Job Alert</a></p></div>';return;}
 const title='Career update | Private Job Alert';
 document.title=title;
@@ -38,7 +38,7 @@ document.querySelector('meta[name="description"]').content=desc;
 document.querySelector('meta[property="og:title"]').content=title;
 document.querySelector('meta[property="og:description"]').content=desc;
 if(p.image_url){let m=document.createElement('meta');m.setAttribute('property','og:image');m.content=p.image_url;document.head.appendChild(m);}
-root.innerHTML='<div class="brand">PUBLIC COMMUNITY POST</div><div class="author">Private Job Alert member</div><div class="date">'+esc(new Date(p.created_at).toLocaleString())+'</div><div class="content">'+esc(p.content)+'</div>'+(p.image_url?'<img class="post-img" src="'+esc(p.image_url)+'" alt="Post image">':'')+'<div class="actions"><a href="https://privatejobalert.in/">Visit Private Job Alert</a><a class="alt" href="https://privatejobalert.in/account.html">Join the community</a></div>';
+const {data:author}=await sb.from('social_public_profiles').select('id,display_name,headline,photo_url').eq('id',p.author_id).maybeSingle();const {data:sessionData}=await sb.auth.getSession();const current=sessionData.data.session?.user;let follow='';if(current&&current.id!==p.author_id){const rel=await sb.from('social_follows').select('status').eq('follower_id',current.id).eq('following_id',p.author_id).maybeSingle();const st=rel.data?.status;follow='<button id="followAuthor" '+(st?'disabled':'')+'>'+(st==='accepted'?'Following':st==='pending'?'Requested':'Follow Member')+'</button>';setTimeout(()=>{const b=document.getElementById('followAuthor');if(b)b.onclick=async()=>{const x=await sb.from('social_follows').insert({follower_id:current.id,following_id:p.author_id,status:'pending'});if(x.error){alert(x.error.message);return;}b.disabled=true;b.textContent='Requested';};},0);}root.innerHTML='<div class="brand">PUBLIC COMMUNITY POST</div><div class="author">'+esc(author?.display_name||'Private Job Alert member')+'</div><div class="date">'+esc(new Date(p.created_at).toLocaleString())+'</div><div class="content">'+esc(p.content)+'</div>'+(p.image_url?'<img class="post-img" src="'+esc(p.image_url)+'" alt="Post image">':'')+'<div class="actions">'+follow+'<a href="community.html">Community</a><a class="alt" href="account.html?role=employee">Join / Login</a></div>';
 })();
 })();
 </script>
