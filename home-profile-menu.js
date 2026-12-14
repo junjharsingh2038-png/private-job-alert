@@ -15,6 +15,6 @@ function draw(user,p,hrp){
  document.addEventListener('click',e=>{if(!host.contains(e.target)){m.hidden=true;t.setAttribute('aria-expanded','false')}});
  document.getElementById('pjaAccountLogout').onclick=async()=>{await sb.auth.signOut();draw(null,null,null);location.href='index.html'};
 }
-async function refresh(session){const u=session?.user;if(!u){draw(null,null,null);return}const hr=isHR(u);const [p,h]=await Promise.all([hr?Promise.resolve({data:null}):sb.from('job_seeker_profiles').select('full_name,profile_photo_url').eq('id',u.id).maybeSingle(),hr?sb.from('hr_profiles').select('hr_full_name,contact_name,hr_profile_photo_url,logo_url').eq('id',u.id).maybeSingle():Promise.resolve({data:null})]);draw(u,p.data,h.data)}
+async function refresh(session){const u=session?.user;if(!u){draw(null,null,null);return}let hr=isHR(u);let hrResult=null;if(!hr){hrResult=await sb.from('hr_profiles').select('id,hr_full_name,contact_name,hr_profile_photo_url,logo_url').eq('id',u.id).maybeSingle();if(hrResult.data)hr=true;}const [p,h]=await Promise.all([hr?Promise.resolve({data:null}):sb.from('job_seeker_profiles').select('full_name,profile_photo_url').eq('id',u.id).maybeSingle(),hr?(hrResult?.data?Promise.resolve(hrResult):sb.from('hr_profiles').select('hr_full_name,contact_name,hr_profile_photo_url,logo_url').eq('id',u.id).maybeSingle()):Promise.resolve({data:null})]);draw(u,p.data,h.data)}
 sb.auth.getSession().then(({data})=>refresh(data.session));sb.auth.onAuthStateChange((_e,s)=>setTimeout(()=>refresh(s),0));
 })();
