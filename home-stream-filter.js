@@ -1,0 +1,1 @@
+(()=>{'use strict';const select=document.getElementById('homeContentFilter');if(!select)return;const apply=()=>{const mode=select.value,jobs=document.getElementById('jobs'),posts=document.getElementById('public-posts');if(jobs)jobs.hidden=mode==='posts';if(posts)posts.hidden=mode==='jobs';};select.addEventListener('change',apply);apply();})();
