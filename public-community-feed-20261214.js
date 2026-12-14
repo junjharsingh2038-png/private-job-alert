@@ -1,17 +1,23 @@
 (()=>{'use strict';
-const root=document.getElementById('pjaPublicPosts');
-if(!root||!window.supabase)return;
-const URL='https://rlidcatrwonemshwzafp.supabase.co';
-const KEY='sb_publishable_ocJhWyfPg9rVhYROn_Vj0Q_DSSgxeuE';
-const sb=window.supabase.createClient(URL,KEY);
+const root=document.getElementById('pjaPublicPosts');if(!root||!window.supabase)return;
+const sb=window.supabase.createClient('https://rlidcatrwonemshwzafp.supabase.co','sb_publishable_ocJhWyfPg9rVhYROn_Vj0Q_DSSgxeuE');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const date=v=>{const d=new Date(v);return Number.isNaN(d.getTime())?'':d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});};
+let user=null;
 async function load(){
+ const ss=await sb.auth.getSession();user=ss.data.session?.user||null;
  root.innerHTML='<div class="pja-public-loading">Loading community posts…</div>';
- const {data,error}=await sb.from('social_posts').select('id,content,image_url,created_at').eq('moderation_status','approved').order('created_at',{ascending:false}).limit(6);
- if(error){root.innerHTML='<div class="pja-public-empty">Community posts are temporarily unavailable. Please try again later.</div>';return;}
- if(!data?.length){root.innerHTML='<div class="pja-public-empty">No public posts yet. Be the first to share an update from your account.</div>';return;}
- root.innerHTML=data.map(p=>'<article class="pja-public-card"><div class="pja-public-meta"><span>PUBLIC COMMUNITY POST</span><time>'+esc(date(p.created_at))+'</time></div><p class="pja-public-content">'+esc(p.content)+'</p>'+(p.image_url?'<img class="pja-public-image" loading="lazy" src="'+esc(p.image_url)+'" alt="Community post image">':'')+'<a class="pja-public-link" href="post.html?id='+encodeURIComponent(p.id)+'">View full post →</a></article>').join('');
+ const q=await sb.from('social_posts').select('id,author_id,content,image_url,created_at').eq('moderation_status','approved').order('created_at',{ascending:false}).limit(6);
+ if(q.error){root.innerHTML='<div class="pja-public-empty">Community posts are temporarily unavailable.</div>';return;}
+ if(!q.data?.length){root.innerHTML='<div class="pja-public-empty">No public posts yet. Be the first to share an update.</div>';return;}
+ const ids=[...new Set(q.data.map(p=>p.author_id))],pids=q.data.map(p=>p.id);let profiles={},likes={},mine={},comments=[],names={};
+ const pr=await sb.from('social_public_profiles').select('id,display_name').in('id',ids);(pr.data||[]).forEach(x=>profiles[x.id]=x.display_name);
+ const lr=await sb.from('social_post_likes').select('post_id,user_id').in('post_id',pids);(lr.data||[]).forEach(x=>{likes[x.post_id]=(likes[x.post_id]||0)+1;if(user&&x.user_id===user.id)mine[x.post_id]=true;});
+ const cr=await sb.from('social_post_comments').select('id,post_id,user_id,content,created_at').in('post_id',pids).eq('moderation_status','approved').order('created_at');comments=cr.data||[];
+ const cids=[...new Set(comments.map(x=>x.user_id))];if(cids.length){const cp=await sb.from('social_public_profiles').select('id,display_name').in('id',cids);(cp.data||[]).forEach(x=>names[x.id]=x.display_name);}
+ root.innerHTML=q.data.map(p=>'<article class="pja-public-card"><div class="pja-public-meta"><b>'+esc(profiles[p.author_id]||'Member')+'</b><time>'+esc(new Date(p.created_at).toLocaleDateString('en-IN'))+'</time></div><p class="pja-public-content">'+esc(p.content)+'</p>'+(p.image_url?'<img class="pja-public-image" loading="lazy" src="'+esc(p.image_url)+'" alt="Community post image">':'')+'<div class="pja-social-actions"><button type="button" data-like="'+p.id+'">'+(mine[p.id]?'♥ Liked':'♡ Like')+' ('+(likes[p.id]||0)+')</button><a href="/post.html?id='+encodeURIComponent(p.id)+'#comments">Comment ('+comments.filter(c=>c.post_id===p.id).length+')</a><button type="button" data-share="'+p.id+'">↗ Share</button></div><div class="pja-public-comments">'+comments.filter(c=>c.post_id===p.id).slice(-3).map(c=>'<p><b>'+esc(names[c.user_id]||'Member')+':</b> '+esc(c.content)+'</p>').join('')+'</div><form class="pja-home-comment" data-comment="'+p.id+'"><input name="comment" maxlength="1000" placeholder="'+(user?'Write a comment…':'Login to comment')+'" '+(!user?'disabled':'')+' required><button type="submit" '+(!user?'disabled':'')+'>Post</button></form><a class="pja-public-link" href="/post.html?id='+encodeURIComponent(p.id)+'">View full post →</a></article>').join('');
+ root.querySelectorAll('[data-like]').forEach(b=>b.onclick=async()=>{if(!user){location.href='/account.html?role=employee';return;}const id=b.dataset.like,r=mine[id]?await sb.from('social_post_likes').delete().eq('post_id',id).eq('user_id',user.id):await sb.from('social_post_likes').insert({post_id:id,user_id:user.id});if(r.error){alert(r.error.message);return;}load();});
+ root.querySelectorAll('[data-share]').forEach(b=>b.onclick=async()=>{const url=location.origin+'/post.html?id='+encodeURIComponent(b.dataset.share);try{if(navigator.share)await navigator.share({title:'Private Job Alert Post',url});else{await navigator.clipboard.writeText(url);alert('Post link copied.');}}catch(e){if(e.name!=='AbortError')alert(url);}});
+ root.querySelectorAll('[data-comment]').forEach(form=>form.onsubmit=async e=>{e.preventDefault();if(!user){location.href='/account.html?role=employee';return;}const content=form.elements.comment.value.trim();if(!content)return;const b=form.querySelector('button');b.disabled=true;const r=await sb.from('social_post_comments').insert({post_id:form.dataset.comment,user_id:user.id,content});if(r.error){alert(r.error.message);b.disabled=false;return;}alert('Comment submitted. It will appear after moderation approval.');form.reset();b.disabled=false;});
 }
-load();
+load();sb.auth.onAuthStateChange(()=>setTimeout(load,0));
 })();
