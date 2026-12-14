@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Post | Private Job Alert</title>
+<meta name="description" content="View a public career update on Private Job Alert.">
+<meta property="og:site_name" content="Private Job Alert">
+<meta property="og:title" content="Career update | Private Job Alert">
+<meta property="og:description" content="View this public post on Private Job Alert.">
+<meta name="theme-color" content="#123c70">
+<link rel="canonical" href="https://privatejobalert.in/post.html">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fb;color:#172b45;font:16px Arial,sans-serif}.top{background:#123c70;color:white;padding:18px max(18px,calc((100% - 760px)/2));font-weight:800}.wrap{max-width:760px;margin:28px auto;padding:0 16px}.card{background:#fff;border:1px solid #e1e8f0;border-radius:16px;padding:22px;box-shadow:0 8px 28px #10264a0d}.brand{font-size:13px;color:#52708f;font-weight:700}.author{font-weight:700;margin-top:12px}.date{color:#718198;font-size:13px;margin-top:5px}.content{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;margin:22px 0}.post-img{width:100%;max-height:620px;object-fit:contain;border-radius:12px;background:#f4f6f8}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}.actions a{display:inline-block;text-decoration:none;background:#1255a0;color:#fff;padding:11px 16px;border-radius:9px;font-weight:700}.actions a.alt{background:#eaf1f8;color:#17436f}.state{padding:30px;text-align:center;color:#63758b}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<header class="top">Private Job Alert</header>
+<main class="wrap"><article class="card" id="post"><div class="state">Loading public post…</div></article></main>
+<script>
+(()=>{'use strict';
+const URL='https://rlidcatrwonemshwzafp.supabase.co',KEY='sb_publishable_ocJhWyfPg9rVhYROn_Vj0Q_DSSgxeE';
+const sb=window.supabase.createClient(URL,KEY),root=document.getElementById('post');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+(async()=>{
+const id=new URLSearchParams(location.search).get('id');
+if(!id||!/^[0-9a-f-]{36}$/i.test(id)){root.innerHTML='<div class="state">This post link is invalid.</div>';return;}
+const {data:p,error}=await sb.from('social_posts').select('id,content,image_url,created_at').eq('id',id).maybeSingle();
+if(error||!p){root.innerHTML='<div class="state">This post is unavailable or has been removed.<p><a href="/">Visit Private Job Alert</a></p></div>';return;}
+const title='Career update | Private Job Alert';
+document.title=title;
+const desc=String(p.content||'').replace(/\s+/g,' ').slice(0,180);
+document.querySelector('meta[name="description"]').content=desc;
+document.querySelector('meta[property="og:title"]').content=title;
+document.querySelector('meta[property="og:description"]').content=desc;
+if(p.image_url){let m=document.createElement('meta');m.setAttribute('property','og:image');m.content=p.image_url;document.head.appendChild(m);}
+root.innerHTML='<div class="brand">PUBLIC COMMUNITY POST</div><div class="author">Private Job Alert member</div><div class="date">'+esc(new Date(p.created_at).toLocaleString())+'</div><div class="content">'+esc(p.content)+'</div>'+(p.image_url?'<img class="post-img" src="'+esc(p.image_url)+'" alt="Post image">':'')+'<div class="actions"><a href="https://privatejobalert.in/">Visit Private Job Alert</a><a class="alt" href="https://privatejobalert.in/account.html">Join the community</a></div>';
+})();
+})();
+</script>
+</body></html>
