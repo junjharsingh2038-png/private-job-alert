@@ -94,7 +94,85 @@ footer{padding:26px 4%!important}
 .pja-account-menu>a,.pja-account-menu>.pja-logout{display:flex;align-items:center;gap:13px;width:100%;padding:12px 18px;border:0;border-bottom:1px solid #edf1f6;background:#fff;color:#14233a;text-decoration:none;font-size:16px;text-align:left;cursor:pointer}.pja-account-menu>a:hover,.pja-account-menu>.pja-logout:hover{background:#f2f7fd}.pja-account-menu .pja-logout{color:#d52b20;border-bottom:0}
 @media(max-width:760px){#pjaHomeAccount{gap:4px}.pja-account-trigger{min-width:0;padding:3px;gap:6px}.pja-account-avatar{width:38px;height:38px;flex-basis:38px}.pja-account-label b{font-size:12px;max-width:86px}.pja-account-label small{font-size:10px}.pja-account-chevron{font-size:16px}.pja-account-menu{position:fixed;right:10px;top:72px;width:min(292px,calc(100vw - 20px))}}
 #home-stream{max-width:1260px;margin:18px auto 0;padding:0 24px;display:flex;align-items:center;gap:12px}#home-stream label{font-weight:700;color:#173a62}#homeContentFilter{padding:11px 14px;border:1px solid #cbd8e7;border-radius:10px;background:#fff;color:#173a62;font:inherit}.home-notification-bell{position:relative;border:1px solid #d5e1ee;background:#fff;color:#164a87;border-radius:10px;padding:9px 12px;font-size:18px;cursor:pointer}.home-notification-bell span{font-size:11px;background:#ff6500;color:#fff;border-radius:20px;padding:2px 6px}.home-public-posts #pjaPublicPosts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.pja-public-card{background:#fff;border:1px solid #e0e8f1;border-radius:14px;padding:17px;min-width:0}.pja-public-meta{display:flex;justify-content:space-between;gap:10px;color:#173a62}.pja-public-meta time{font-size:12px;color:#718198}.pja-public-content{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}.pja-public-image{max-width:100%;width:100%;max-height:340px;object-fit:contain;background:#f4f6f9;border-radius:10px}.pja-social-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.pja-social-actions button,.pja-social-actions a,.pja-home-comment button{border:0;border-radius:8px;padding:9px 12px;background:#1264e8;color:#fff;text-decoration:none;font-weight:700;cursor:pointer}.pja-home-comment{display:flex;gap:8px;margin-top:10px}.pja-home-comment input{flex:1;min-width:0;padding:10px;border:1px solid #d2deeb;border-radius:8px}.pja-public-comments{font-size:13px;color:#5d6f85}.pja-public-link{display:inline-block;margin-top:8px;color:#1264e8;font-weight:700;text-decoration:none}@media(max-width:650px){#home-stream{padding:0 14px;align-items:stretch;flex-direction:column}.home-public-posts #pjaPublicPosts{grid-template-columns:1fr}.home-notification-bell{padding:7px 9px}.pja-home-comment{flex-direction:column}}\n</style>  <script defer src="/analytics.js"></script>
-<link rel="stylesheet" href="homepage-overrides.css?v=mobile-responsive-fix-20261214"></head><body><header class="site-header">
+<link rel="stylesheet" href="homepage-overrides.css?v=mobile-responsive-fix-20261214">
+<style id="pja-final-visual-refresh-20261214">
+/* Loaded last on purpose: overrides legacy and responsive styles */
+header.site-header{
+ min-height:124px!important;padding:18px 34px!important;gap:28px!important;
+ background:linear-gradient(105deg,#071f43 0%,#0b376b 55%,#1257a5 100%)!important;
+ border-bottom:4px solid #f2b544!important;box-shadow:0 5px 22px rgba(5,28,58,.22)!important;
+}
+header.site-header .brand{gap:17px!important;min-width:270px!important}
+header.site-header .brand-mark{width:100px!important;height:100px!important;flex:0 0 100px!important;border:3px solid rgba(255,255,255,.8)!important;border-radius:18px!important;background:#fff!important;padding:5px!important;box-shadow:0 4px 14px rgba(0,0,0,.2)!important}
+header.site-header .brand-copy strong{font-size:38px!important;line-height:1.08!important;font-weight:900!important;letter-spacing:-.8px!important;color:#fff!important;text-shadow:0 2px 5px rgba(0,0,0,.18)!important}
+header.site-header .brand-copy strong span{color:#ffc857!important}
+header.site-header .brand-copy small{display:block!important;margin-top:7px!important;font-size:10px!important;font-weight:800!important;letter-spacing:1.1px!important;color:#dcecff!important}
+header.site-header .main-nav{gap:8px!important}
+header.site-header .main-nav a{font-size:15px!important;font-weight:800!important;color:#fff!important;padding:11px 12px!important;border-radius:9px!important}
+header.site-header .main-nav a:hover{background:rgba(255,255,255,.14)!important}
+header.site-header .header-actions a{font-size:15px!important;font-weight:800!important;padding:13px 18px!important;border-radius:10px!important}
+header.site-header .header-actions .login-link{background:rgba(255,255,255,.12)!important;color:#fff!important;border:1px solid rgba(255,255,255,.55)!important}
+header.site-header .header-actions .register-link{background:#ffc857!important;color:#102c50!important;border:1px solid #ffc857!important}
+#jobs{max-width:1180px!important;margin:0 auto!important}
+#jobsList{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:20px!important;width:100%!important}
+#jobsList>.nk-job-card{display:block!important;width:100%!important;max-width:none!important;min-width:0!important;padding:0!important;overflow:hidden!important;border:1px solid #d4e1f0!important;border-left:6px solid #1768c5!important;border-radius:18px!important;background:linear-gradient(110deg,#f4f8ff 0%,#fff 42%)!important;box-shadow:0 7px 24px rgba(16,55,99,.10)!important;transition:transform .18s ease,box-shadow .18s ease!important}
+#jobsList>.nk-job-card:hover{transform:translateY(-2px)!important;box-shadow:0 13px 30px rgba(16,55,99,.16)!important;border-color:#9dbde5!important}
+#jobsList .nk-job-main{width:100%!important;max-width:none!important;padding:25px 30px 22px!important}
+#jobsList .nk-job-card h3{font-size:27px!important;line-height:1.25!important;font-weight:900!important;color:#104f9b!important;margin:0 0 12px!important}
+#jobsList .nk-job-card .company{font-size:21px!important;line-height:1.4!important;font-weight:850!important;color:#142f50!important}
+#jobsList .nk-job-card .company-logo,#jobsList .nk-job-card .company-logo img{width:54px!important;height:54px!important;object-fit:contain!important}
+#jobsList .nk-job-card .nk-meta{font-size:15px!important;line-height:1.8!important;gap:9px 22px!important;margin:17px 0 12px!important;color:#304c6b!important}
+#jobsList .nk-job-card .nk-meta span{background:#edf4fd!important;border:1px solid #dce8f6!important;border-radius:7px!important;padding:5px 9px!important;white-space:normal!important}
+#jobsList .nk-job-card .nk-experience{font-size:15px!important;font-weight:700!important;color:#344e6b!important;margin:10px 0!important}
+#jobsList .nk-job-card .nk-description{display:block!important;-webkit-line-clamp:unset!important;overflow:visible!important;max-width:100%!important;font-size:15px!important;line-height:1.75!important;margin:14px 0 18px!important;color:#425873!important}
+#jobsList .nk-job-card .nk-job-bottom{padding-top:16px!important;border-top:1px solid #e3ebf5!important;gap:14px!important}
+#jobsList .nk-job-card .nk-actions button{height:44px!important;padding:0 19px!important;font-size:14px!important;font-weight:800!important;border-radius:10px!important}
+.home-public-posts #pjaPublicPosts{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:20px!important}
+.pja-public-card{position:relative!important;padding:0!important;overflow:hidden!important;border:1px solid #d7e3f1!important;border-radius:18px!important;background:linear-gradient(145deg,#f5f9ff,#fff 55%)!important;box-shadow:0 7px 22px rgba(18,55,95,.09)!important}
+.pja-public-meta{padding:17px 19px 10px!important;align-items:center!important;font-size:15px!important;font-weight:800!important}
+.pja-public-meta time{font-size:12px!important}
+.pja-public-content{padding:0 19px 16px!important;font-size:16px!important;line-height:1.75!important;color:#263d59!important}
+.pja-public-image{display:block!important;width:100%!important;max-width:100%!important;max-height:none!important;height:auto!important;object-fit:contain!important;background:#eaf1f9!important;border-radius:0!important;margin:0!important}
+.pja-social-actions{padding:12px 19px 16px!important;margin:0!important;border-top:1px solid #e8eef6!important}
+.pja-social-actions button,.pja-social-actions a,.pja-home-comment button{font-size:14px!important;font-weight:800!important;padding:10px 15px!important;border-radius:9px!important}
+.pja-home-comment{padding:0 19px 18px!important}
+.pja-public-comments{padding:0 19px 15px!important}
+@media(max-width:900px){
+ header.site-header{min-height:104px!important;padding:12px 16px!important;gap:12px!important;flex-wrap:wrap!important}
+ header.site-header .brand{min-width:0!important;gap:10px!important}
+ header.site-header .brand-mark{width:76px!important;height:76px!important;flex-basis:76px!important}
+ header.site-header .brand-copy strong{font-size:29px!important}
+ header.site-header .main-nav{gap:3px!important}
+ header.site-header .main-nav a{font-size:13px!important;padding:8px!important}
+ header.site-header .header-actions a{font-size:13px!important;padding:10px 12px!important}
+}
+@media(max-width:650px){
+ header.site-header{min-height:96px!important;padding:10px 12px!important;gap:8px!important}
+ header.site-header .brand{gap:9px!important}
+ header.site-header .brand-mark{width:66px!important;height:66px!important;flex:0 0 66px!important;border-radius:13px!important}
+ header.site-header .brand-copy strong{font-size:25px!important}
+ header.site-header .brand-copy small{font-size:7px!important;letter-spacing:.45px!important;white-space:nowrap!important}
+ header.site-header .main-nav{width:100%!important;justify-content:space-between!important;overflow-x:auto!important}
+ header.site-header .main-nav a{font-size:11px!important;padding:7px 6px!important;white-space:nowrap!important}
+ header.site-header .header-actions{margin-left:auto!important}
+ header.site-header .header-actions a{font-size:11px!important;padding:8px 9px!important}
+ #jobsList{grid-template-columns:minmax(0,1fr)!important;gap:14px!important}
+ #jobsList .nk-job-main{padding:19px 17px 16px!important}
+ #jobsList .nk-job-card h3{font-size:22px!important}
+ #jobsList .nk-job-card .company{font-size:18px!important}
+ #jobsList .nk-job-card .company-logo,#jobsList .nk-job-card .company-logo img{width:44px!important;height:44px!important}
+ #jobsList .nk-job-card .nk-meta{font-size:13px!important;gap:7px!important}
+ #jobsList .nk-job-card .nk-description{font-size:14px!important}
+ #jobsList .nk-job-card .nk-job-bottom{align-items:flex-start!important;flex-direction:column!important}
+ #jobsList .nk-job-card .nk-actions{width:100%!important}
+ #jobsList .nk-job-card .nk-actions button{height:40px!important;padding:0 12px!important;font-size:12px!important}
+ .home-public-posts #pjaPublicPosts{grid-template-columns:1fr!important;gap:14px!important}
+ .pja-public-meta{padding:14px 15px 8px!important}
+ .pja-public-content{padding:0 15px 13px!important;font-size:15px!important}
+ .pja-social-actions{padding:10px 15px 14px!important}
+ .pja-home-comment{padding:0 15px 15px!important}
+}
+</style></head><body><header class="site-header">
 <a class="brand" href="index.html"><img class="brand-mark" src="data:image/webp;base64,UklGRpQJAABXRUJQVlA4IIgJAAAQJgCdASpgAGAAPulipk6pJaOiNVtdUSAdCWwAw+dwFTWmjCzy/3PyAKr/EnnKfO99P/WepPbieYD9ovW59Hn/C30L0APOk9X//Lb//m2f47wf8kILfX1qL9y+G3eT8H9Qi3R2XQAPzX+6+fH8v5ufXjXAqA36V9GDRi9cewmx31m5/ESZhdoH/jtEpqKTDJq88Lf/J6holwXto/Q0EhZI2ErHpSJoFkBHxConxD7SaTiZfD0bk4wuZe9/nPtawDZydP4LJKIt6f07sqlBhOkFVwviElgboqZ7S7De/CVKh+ssNdvZzzPo+92hOInqt+cK9UYTY94/x87GcITbH28fFzJllpVkpfO2KUYWFIc+75yFUN1sa1ZAOTvVaodVw1pwgsmj+JWxNR8dUuGqZIaMq9rh2dtfImuAAP799wL54xcvdrr6DSeYNCQOXzrXjRvBuTyEm4WZCVd8/P75ZEm+XC8HJq886xE0ZqO/JXdwOuPwT1Gmdj1b5VTwvAOjFfeGQ0GW7BAmqIfWH5J2laP8sm0+dCLq7thpuUAHO0B8nme2UtzQ2sNgcaDMk+HG+pVp4/yU1Q1lXoe5OmXucPVhB3jk20ahv7l3wUJvna8+lQlWev+4Gyd4ifckSL+PznEbMHCtf/ZtIsdI+z6psYHBkDVHUpJihnuAeGrWzJkSrGanlTuD29Wa2mKEW7pNpIc1R3DgQ1c2v6I9lc38khUm1wyXtjLR15omhWo2pxBa+J7GwDgM8GKND9yQmhEuI94P1ZmWgBVV+kWnmWEk3FZ/MvUm35gREgCnJhZk4lyLJLSQzuq/kaiIclAJTtVaEAzAc1idLfRxz2pQ2DnZwR6NibXEVoAqsFejBKY4tFkM7YFpYDiiqi6nag27RLAna/RM55v7xuQeq+RbGZqvFMrMMo/mXkKsTOC8dHcrLh81XSuDvGkdXEsjZHPrReLkLV1cDqOc+M701OlVaa3jKqGys6iOVu98K1ogrvyJhEkpMBB2Ud/MzKQdsoW0tP+tE+yTS6xpBhe9XHNNuMMZ/PucmQ8/Oae5M24vOa0qu3S2eYLBcpyaUbPipDCMfBgrv42dsc2TECgW94mg4NQT5RIjtpmJlZOnZ0360kozz/7G9P7vSnKxAuybSkDCZaMmmz6B9i+FILobOixphuRUKabrq8R1spQrt+GK7KaM2apdG4WKgMZoCPq4IpurpD3i+BPD2xvFaX3+xOT2eTbSXCGPuWn33QXJkzecJ4JoJGiV2BN2/f/8/xdiWQ0B7+srhm6GLlSSVqqFMoVeqExDmeBUJduHG1yT9uXWU8D3dH6XKeriqE67ai7B3pMV5Vvu7o25Hy0wgVdVhZ7na4ha7cP0/nojbVlFajkXun7WaFbQnwHQno8q3TDt+j7pTe54odg4rJMho3KZf6gM1ORnMVh2TkQv0gTBryicHK2jUAI+Cst/oGFLd587hE3q27KFL8uy54iY77/NrkHOIw0LOL5cGf6GvkzgX32CBJ7HsTrw7xe+XKtvP5UkOE6PZP8+MdNvdU+p7fmgbPp7BPUQGdLzSVeHTW0X2uWp86hZUtD5sxHEBM0hpkwlHzl6xdofeSVFXRAtJTqYgWM3KyMR93ttFRCrrsI8XKz35quNCk1vAX2iVw4HQsDqZvBA5wT58aKXtHLB6okJZRazw5Ce8a38PwzsViPSkLMFsZKtb6LLh55Wt7KDT11YannZ0BQ48i+c1XAa5gfIgz3tv/Xj5sk8dWO89nx4gtNjcjanFie52GwjcThaxR8k1jSaPbCsNd6dAhZD/CaR0lV0J6yFR6FDiS7zHYuwyKfwPC549x1xw4xaaTOw9wS/w7kPzCjky8m7xO6aRb+Lmb+ZpPl684DUFdOiYYxbPYaE9NLqcwq/6Lva3pv8WlZ8vSpF4veEgnYLwi/MGLDlX4buVeDv8V3n/GQ71zQGiGaY7WrwGKWQH0A/k0ZXEt9MhscSThBavDWXebpcEFgoAT0ZNNH+v34xOOK0t3Ify61I+OPY72smm0jZwXG0x+Ve093rnbyYoZXJS2Kn9ao0OFza5zj0n9I1KvW7+5GBB5TtLmjrurUic3Nlr5pg3cvC2bNQg/qlfmGqgVf700+llh45WY4s5tAP5phc+nSvhJUwcaKqWgT0vILlqaMeM4E98L5qa85vurBYnhEbpISdpxWaf1F6rZmd78dThw85uE994EhuE3Oxz6rs5SGDbVZ6x7Xl/+qA7NCEez0TpjdhHGbVDd3upzZm+/QK1aQqEkU1zln3qOLJ659JCjoLz72N6cZ97VqHt5iMcRWcm4r7eYDpukxnfyrdlJvyANdRE0GZKp3J/vzqKCS0kA0iQcAWtYx7h0LYWi8a8rwUrTc2b/sX7k0/dL3ukL32JjCFDXlCoO1rx8Bkm2i83qWxYQ1oAC4gClD3xEwxnkdJJ4eNH6Pi47MjoW5G0iIwq3yQsUL0HG6r68fq6njgLplopK9+ulOa7YBJ3cizZ7iSGkHBVzRNOAqtGcl6UfbUgecN0+qNLJD5uMDB0rQBMJzbgGQRZBnKPSZWLYILu3QrPdi9Q163Htv8Zo8VNP5jLxiYVf6V7mcybYHUPkjdVIpEefgTYFpgzuIzIV5aKT+ix6xOH2A5DwCPrnS8zBOw8Y05eS2kMywCO2V+ff7+pp4aNTNIPLqyLKxqO8nycfwsk7/N0SYbRqMs1ntCnr8TxNttTC7vWzk5MLfHO47YHaGZPEZdguVE1f0eKIrt4hqBmyklrZz8briv49REB5+9YfszjzS5aeQI4P4fCbr3dOc67MfobNPchvgOLfc+uk/5J/0oE5eBTXPC+N614Y/rPyxwCyymGfCern7t7baJrS2ewee6NTN5IFOIy+H2Iad9hxRvBUM2HdJyhGYKEyk7Mk4M9VLeRRE0OglJ06i4CyZIp1GXJrglk3/utIwBw7JIgkKlkr1E2r7huGUWgiqjVcbuLDUtobuw7Q/tFO2yOlvIrpAiO1xrm7ioDcpj65usyq+hF+drD8gw+3ZmKokLg7w6omK6kmz57qait8e0+x3iQYDmxstU6r7/rLrlBRN8Uy2o0oqBPeUAyZLA10f/zussRZhXt3vaIQY9w1POXZ3jt0t350Wj0X4zmh/QHHWEdR5/7mfCN9t2MC7HsjdspfnGieQ1YvepFuuT/flTUOWDGV5P4gbZI1I9k3DrGBWIPtuNMfIVlZ87lHR/dAAokLpnBF+jqNdArRCfJobgAAc2AAAA" alt="Private Job Alert logo" style="width:48px;height:48px;object-fit:contain;border-radius:50%"><span class="brand-copy"><strong>Private<span>Job</span>Alert</strong><small>LATEST JOBS <i>•</i> RIGHT OPPORTUNITIES <i>•</i> BRIGHT FUTURE</small></span></a>
 <nav class="main-nav"><a class="active" href="index.html">⌂ <span>Home</span></a><a href="#jobs">▤ <span>Latest Jobs</span></a><a href="categories/">▦ <span>Job Categories</span></a><a href="#about" onclick="openAbout(event)">● <span>About Us</span></a><a href="#contact">☎ <span>Contact</span></a></nav>
 <div class="header-actions"><div id="pjaHomeAccount"><a class="login-link" href="account.html?role=employee">♙ Login</a><a class="register-link" href="account.html?role=employee&mode=register">♟ Register</a></div><button type="button" id="homeNotificationBell" class="home-notification-bell" aria-label="Notifications">♧ <span id="homeNotificationCount">0</span></button><a class="register-link" id="pjaHomeCreatePost" href="unified-dashboard.html?section=social&compose=1">＋ New Post</a></div>
