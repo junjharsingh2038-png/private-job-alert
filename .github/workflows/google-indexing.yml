@@ -100,7 +100,7 @@ jobs:
           except FileNotFoundError:
               retry_urls = []
 
-          batch_size = 150
+          batch_size = 200
           fresh_count = min(batch_size, len(all_urls))
           fresh_urls = [all_urls[(cursor + i) % len(all_urls)] for i in range(fresh_count)]
           cursor_path.parent.mkdir(parents=True, exist_ok=True)
@@ -108,7 +108,7 @@ jobs:
           # Retry previously missed URLs first, then use remaining daily capacity
           # for the next rotating set of sitemap URLs.
           urls = list(dict.fromkeys(retry_urls + fresh_urls))[:batch_size]
-          print(f'Found {len(all_urls)} eligible JobPosting URLs; submitting {len(urls)} this run (rotating batch of {batch_size}).')
+          print(f'Found {len(all_urls)} eligible JobPosting URLs; submitting {len(urls)} this run (daily quota-safe batch of {batch_size}).')
 
           warnings = 0
           failed_urls = []
