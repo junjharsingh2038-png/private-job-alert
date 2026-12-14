@@ -96,3 +96,32 @@ main>section:not(.hero){scroll-margin-top:95px}footer{background:linear-gradient
 button,a,.button{ -webkit-tap-highlight-color:transparent}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #9cc4ff!important;outline-offset:2px!important}
 @media(max-width:650px){.site-header{box-shadow:0 5px 18px rgba(9,43,82,.06)!important}.site-header .header-actions a{border-radius:8px!important}.hero-modern .hero-inner{padding-top:14px!important}.hero-modern h1{letter-spacing:-1.5px!important}.feature-row article{border-radius:13px!important}.account-card{border-radius:14px!important}.jobs-section>.section-head{align-items:flex-start!important}.job{padding:15px!important}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
+
+/* Responsive layout guard: avoid desktop four-column cards on tablet/mobile */
+@media (max-width:1100px){
+ body #jobsList{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+ body .site-header{flex-wrap:wrap!important}
+ body .site-header .main-nav{order:3!important;flex:1 1 100%!important;justify-content:flex-start!important;overflow-x:auto!important}
+ body .jobs-section{padding-left:14px!important;padding-right:14px!important}
+}
+@media (max-width:760px){
+ body #jobsList{grid-template-columns:minmax(0,1fr)!important;gap:11px!important}
+ body .site-header{align-items:center!important;gap:7px!important}
+ body .site-header .brand{flex:1 1 auto!important;min-width:0!important}
+ body .site-header .brand-copy strong{font-size:19px!important}
+ body .site-header .main-nav{display:none!important}
+ body .site-header .header-actions{flex:0 0 auto!important}
+ body .hero-modern .hero-inner{width:92%!important}
+ body .search-modern{display:grid!important;grid-template-columns:1fr 1fr!important;overflow:visible!important}
+ body .search-modern input{grid-column:1/-1!important;min-width:0!important}
+ body .search-modern select{min-width:0!important;width:100%!important}
+ body .search-modern button{grid-column:1/-1!important;width:100%!important}
+ body .feature-row{grid-template-columns:repeat(2,minmax(0,1fr))!important;padding-left:12px!important;padding-right:12px!important}
+ body #home-stream{padding:0 14px!important;flex-wrap:wrap!important}
+ body .jobs-section{padding:18px 12px!important}
+ body .jobs-section>.section-head{gap:10px!important;flex-wrap:wrap!important}
+ body .job.nk-job-card{width:100%!important;min-width:0!important}
+ body .nk-job-bottom{display:block!important}
+ body .nk-actions{justify-content:flex-start!important;flex-wrap:wrap!important}
+}
+@media(max-width:420px){body .feature-row{grid-template-columns:1fr 1fr!important}body .site-header .brand-copy small{font-size:5px!important}body .header-actions a{font-size:10px!important;padding:6px 7px!important}}
