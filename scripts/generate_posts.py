@@ -155,7 +155,7 @@ footer{{text-align:center;color:#718198;padding:24px}}
 <main><article><p><a href="/community.html">Community</a> › Public Post</p><h1>{escape(title.split(" | Private Job Alert")[0])}</h1>
 <div class="post-content">{body}</div>{image_html}{summary_html}
 <div class="actions"><a href="/community.html">Explore Community</a><a href="/post.html?id={escape(urllib.parse.quote(pid), quote=True)}">Like / Comment</a><a href="/">Visit Private Job Alert</a></div>
-</article></main><footer>© {datetime.now(timezone.utc).year} Private Job Alert</footer><script defer src="/site-auth-header.js?v=global-auth-20261215"></script></body></html>'''
+</article></main><footer>© {datetime.now(timezone.utc).year} Private Job Alert</footer><script defer src="/site-auth-header.js?v=global-auth-20261215b"></script></body></html>'''
 
 active = set()
 urls = []
