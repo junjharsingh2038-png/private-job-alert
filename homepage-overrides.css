@@ -125,3 +125,18 @@ button,a,.button{ -webkit-tap-highlight-color:transparent}button:focus-visible,a
  body .nk-actions{justify-content:flex-start!important;flex-wrap:wrap!important}
 }
 @media(max-width:420px){body .feature-row{grid-template-columns:1fr 1fr!important}body .site-header .brand-copy small{font-size:5px!important}body .header-actions a{font-size:10px!important;padding:6px 7px!important}}
+
+
+/* 2026-12-15 mobile viewport and overflow safety */
+html,body{max-width:100%;min-width:0}
+@media(max-width:760px){
+ html,body{width:100%;overflow-x:clip}
+ *,*::before,*::after{box-sizing:border-box}
+ img,video,iframe{max-width:100%}
+ main,section,header,footer,.container,.hero,.hero-inner,.jobs-section,#jobsList{min-width:0;max-width:100%}
+ #jobsList{grid-template-columns:minmax(0,1fr)!important}
+ .nk-job-card,.nk-job-main,.nk-job-bottom,.nk-actions{min-width:0;max-width:100%}
+ .nk-description{display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:5!important;overflow:hidden!important;max-height:9em!important;overflow-wrap:anywhere!important}
+ .site-header{width:100%;max-width:100%;min-width:0;flex-wrap:wrap;overflow:hidden}
+ .site-header .header-actions{max-width:100%;min-width:0;flex-wrap:wrap}
+}
