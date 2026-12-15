@@ -46,12 +46,21 @@
           justify-content:flex-start !important; align-items:center !important; gap:8px !important;
           margin:0 !important; padding:0 !important; box-sizing:border-box !important;
         }
-        header.site-header .header-actions > * {
+        header.site-header .header-actions #pjaHomeAccount {
+          display:flex !important; position:static !important; flex:1 1 100% !important;
+          width:100% !important; max-width:100% !important; min-width:0 !important;
+          flex-wrap:wrap !important; gap:8px !important; margin:0 !important;
+        }
+        header.site-header .header-actions #pjaHomeAccount a,
+        header.site-header .header-actions > a,
+        header.site-header .header-actions > button {
           display:inline-flex !important; position:static !important; float:none !important;
           flex:0 1 auto !important; width:auto !important; min-width:0 !important;
-          max-width:100% !important; margin:0 !important; white-space:nowrap !important;
-          box-sizing:border-box !important;
+          max-width:100% !important; min-height:42px !important; margin:0 !important;
+          padding:9px 13px !important; white-space:nowrap !important;
+          box-sizing:border-box !important; font-size:13px !important;
         }
+        header.site-header .header-actions #pjaHomeAccount a { flex:0 1 auto !important; }
         #jobsList .nk-job-card .nk-description {
           display:-webkit-box !important; -webkit-box-orient:vertical !important;
           -webkit-line-clamp:5 !important; overflow:hidden !important; max-height:9em !important;
@@ -61,7 +70,6 @@
     `;
     document.head.appendChild(style);
   }
-
   function applyHeaderState() {
     ensureMobileHeaderStyles();
     document.body.classList.toggle('pja-user-signed-in', signedIn);
