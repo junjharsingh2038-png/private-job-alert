@@ -443,3 +443,8 @@ for url in urls:
 lines.append('</urlset>')
 (ROOT / 'sitemap.xml').write_text('\n'.join(lines) + '\n', encoding='utf-8')
 print(f'Generated {len(jobs)} job pages, latest-jobs index and {len(urls)} sitemap URLs.')
+
+
+# Also generate crawlable SEO pages for every approved public community post.
+import runpy
+runpy.run_path(str(ROOT / 'scripts' / 'generate_posts.py'), run_name='__main__')
