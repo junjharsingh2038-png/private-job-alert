@@ -22,6 +22,8 @@ button,.btn{display:inline-block;border:0;background:#1264e8;color:#fff;padding:
 .success{color:#087a36}.danger{color:#b00020}.muted{color:#63728a}
 .hidden{display:none!important}
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+/* Never show Login/Register on the apply page when a Supabase session exists. */
+body.pja-authenticated #authHeaderActions{display:none!important;visibility:hidden!important;pointer-events:none!important}
 </style>
 <link rel="stylesheet" href="portal-design.css?v=unified-master-20261118"><script defer src="/analytics.js"></script>
 <link rel="stylesheet" href="style.css?v=home-master-20261118"><link rel="stylesheet" href="homepage-overrides.css?v=home-master-20261118"></head>
@@ -73,8 +75,13 @@ const SB=window.supabase.createClient(
 );
 const jobId=new URLSearchParams(location.search).get('job');
 function syncAuthHeader(){
-  const actions=$('authHeaderActions');
-  if(actions) actions.classList.toggle('hidden',!!user);
+  const actions=document.getElementById('authHeaderActions');
+  const signedIn=!!user;
+  document.body.classList.toggle('pja-authenticated',signedIn);
+  if(actions){
+    actions.style.setProperty('display',signedIn?'none':'','important');
+    actions.setAttribute('aria-hidden',signedIn?'true':'false');
+  }
 }
 
 let job=null,user=null;
