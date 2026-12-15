@@ -1,0 +1,18 @@
+{
+  "id": "/",
+  "name": "Private Job Alert",
+  "short_name": "PrivateJobAlert",
+  "description": "Find the latest private jobs in India by role, company, location and qualification.",
+  "lang": "en-IN",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#082b55",
+  "categories": ["business", "education"],
+  "icons": [
+    {"src": "/pja-logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"},
+    {"src": "/pja-logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable"}
+  ]
+}
