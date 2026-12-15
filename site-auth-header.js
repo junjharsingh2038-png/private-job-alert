@@ -21,13 +21,8 @@
 
   function applyHeaderState() {
     document.body.classList.toggle('pja-user-signed-in', signedIn);
-    const headers = document.querySelectorAll('header, .site-header, .header-actions, #pjaHomeAccount');
+    const headers = document.querySelectorAll('header, .site-header, #pjaHomeAccount');
     headers.forEach(header => {
-      if (header.matches('.header-actions')) {
-        header.style.setProperty('display', signedIn ? 'none' : '', 'important');
-        header.setAttribute('aria-hidden', signedIn ? 'true' : 'false');
-        return;
-      }
       header.querySelectorAll('a.login-link, a.register-link, a[href*="login"], a[href*="register"]').forEach(link => {
         const label = (link.textContent || '').trim().toLowerCase();
         const isAuthLink = link.classList.contains('login-link') ||
