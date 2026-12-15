@@ -28,7 +28,7 @@ button,.btn{display:inline-block;border:0;background:#1264e8;color:#fff;padding:
 <body><header class="site-header">
 <a class="brand" href="index.html"><img class="brand-mark" src="pja-logo.svg" alt="Private Job Alert logo"><span class="brand-copy"><strong>Private<span>Job</span>Alert</strong><small>LATEST JOBS <i>•</i> RIGHT OPPORTUNITIES <i>•</i> BRIGHT FUTURE</small></span></a>
 <nav class="main-nav"><a href="index.html">⌂ <span>Home</span></a><a href="seeker.html">▣ <span>Job Seekers</span></a><a href="hr.html">♟ <span>HR Portal</span></a><a href="jobs/">▤ <span>Latest Jobs</span></a><a href="index.html#about">● <span>About Us</span></a><a href="index.html#contact">☎ <span>Contact</span></a></nav>
-<div class="header-actions"><a class="login-link" href="seeker.html">♙ Login</a><a class="register-link" href="seeker.html">♟ Register</a></div>
+<div class="header-actions" id="authHeaderActions"><a class="login-link" href="seeker.html">♙ Login</a><a class="register-link" href="seeker.html">♟ Register</a></div>
 </header>
 <div class="wrap">
 <div class="card">
@@ -72,6 +72,11 @@ const SB=window.supabase.createClient(
   'sb_publishable_ocJhWyfPg9rVhYROn_Vj0Q_DSSgxeuE'
 );
 const jobId=new URLSearchParams(location.search).get('job');
+function syncAuthHeader(){
+  const actions=$('authHeaderActions');
+  if(actions) actions.classList.toggle('hidden',!!user);
+}
+
 let job=null,user=null;
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -88,7 +93,8 @@ async function start(){
   const jr=await SB.from('jobs').select('*').eq('id',jobId).eq('is_active',true).single();
   if(jr.error||!jr.data){$('loading').textContent='This job is no longer available.';return}
   job=jr.data;fillJob();
-  const ur=await SB.auth.getUser();user=ur.data?.user||null;
+  const ur=await SB.auth.getUser();user=ur.data?.user||null;syncAuthHeader();
+  SB.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;syncAuthHeader();});
   if(!user){
     $('loginBox').classList.remove('hidden');
     $('loginBtn').href='seeker.html?apply='+encodeURIComponent(jobId);
