@@ -186,10 +186,29 @@ def is_fresher_job(job):
     return any(term in context for term in ('fresher', 'freshers', 'no experience', '0 year', '0-1 year', '0-2 year', 'entry level', 'entry-level'))
 
 
+def location_details(job):
+    raw = clean_text(job.get('location'), 'India')
+    low = raw.lower().replace('.', '').strip()
+    known = {
+        'tiruppur tamil nadu': ('Tiruppur, Tamil Nadu', 'Tiruppur', 'Tamil Nadu', 'IN'),
+        'ahmedabad': ('Ahmedabad, Gujarat', 'Ahmedabad', 'Gujarat', 'IN'),
+        'gurgaon': ('Gurugram, Haryana', 'Gurugram', 'Haryana', 'IN'),
+        'hyderbad': ('Hyderabad, Telangana', 'Hyderabad', 'Telangana', 'IN'),
+        'hyderabad': ('Hyderabad, Telangana', 'Hyderabad', 'Telangana', 'IN'),
+        'barmer': ('Barmer, Rajasthan', 'Barmer', 'Rajasthan', 'IN'),
+        'bhubaneswar, patia': ('Bhubaneswar, Patia, Odisha', 'Bhubaneswar', 'Odisha', 'IN'),
+        'gazipura27,tongi gazipur': ('Tongi, Gazipur, Bangladesh', 'Tongi', 'Gazipur', 'BD'),
+    }
+    display, inferred_city, inferred_region, country = known.get(low, (raw, '', '', 'IN'))
+    city = clean_text(job.get('city'), inferred_city)
+    region = clean_text(job.get('state'), inferred_region)
+    return display, city, region, country
+
+
 def page(job, related_links):
     raw_title = clean_text(job.get('title'), 'Private Job')
     raw_company = clean_text(job.get('company'), 'Employer')
-    raw_location = clean_text(job.get('location'), 'India')
+    raw_location, inferred_city, inferred_region, country_code = location_details(job)
     raw_qualification = clean_text(job.get('qualification'), 'Graduate')
     raw_experience = clean_text(job.get('experience'), 'Not specified')
     raw_salary = clean_text(job.get('salary'), 'As per company')
@@ -203,9 +222,9 @@ def page(job, related_links):
     social_image_url = logo_url or f'{BASE}/pja-logo.jpg'
     date_posted = str(job.get('created_at') or datetime.now(timezone.utc).date().isoformat())[:10]
     last_date = str(job.get('lastdate') or '').strip()[:10]
-    city = clean_text(job.get('city'), '')
-    region = clean_text(job.get('state'), '')
-    address = {'@type': 'PostalAddress', 'addressLocality': city or raw_location, 'addressCountry': 'IN'}
+    city = inferred_city
+    region = inferred_region
+    address = {'@type': 'PostalAddress', 'addressLocality': city or raw_location, 'addressCountry': country_code}
     if region:
         address['addressRegion'] = region
     valid_through = ''
@@ -255,7 +274,7 @@ def page(job, related_links):
 urls = [f'{BASE}/', f'{BASE}/categories/', f'{BASE}/jobs/']
 active = set(); job_links = []
 for job in jobs:
-    name = job_slug(job); active.add(name); url = f'{BASE}/jobs/{name}/'; job_links.append((url, clean_text(job.get('title'), 'Private Job'), clean_text(job.get('company'), 'Employer'), clean_text(job.get('location'), 'India'), clean_text(job.get('qualification'), 'Any qualification')))
+    name = job_slug(job); active.add(name); url = f'{BASE}/jobs/{name}/'; job_links.append((url, clean_text(job.get('title'), 'Private Job'), clean_text(job.get('company'), 'Employer'), location_details(job)[0], clean_text(job.get('qualification'), 'Any qualification')))
 for job in jobs:
     name = job_slug(job); url = f'{BASE}/jobs/{name}/'; folder = JOBS_DIR / name; folder.mkdir(parents=True, exist_ok=True); (folder / 'index.html').write_text(page(job, job_links[:6]), encoding='utf-8'); urls.append(url)
 for folder in JOBS_DIR.iterdir():
