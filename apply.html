@@ -145,6 +145,7 @@ $('applyForm').addEventListener('submit',async e=>{
       if(ins.error.code==='23505'){showMsg('You have already applied for this job.','danger');return}
       throw new Error(ins.error.message);
     }
+    if (typeof window.pjaTrackEvent === 'function') window.pjaTrackEvent('application_submitted');
     showMsg('Application submitted successfully. You can track it in Applied Jobs.','success');
     e.target.reset();
     // Email and in-app notifications are sent by the database insert trigger.
