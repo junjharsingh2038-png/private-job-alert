@@ -24,11 +24,12 @@
     const headers = document.querySelectorAll('header, .site-header, #pjaHomeAccount');
     headers.forEach(header => {
       header.querySelectorAll('a.login-link, a.register-link, a[href*="login"], a[href*="register"]').forEach(link => {
+        if (link.id === 'pjaHomeCreatePost') return;
         const label = (link.textContent || '').trim().toLowerCase();
         const isAuthLink = link.classList.contains('login-link') ||
           link.classList.contains('register-link') ||
           /^(login|log in|register|sign up|signup)\b/.test(label);
-        if (isAuthLink) {
+        if (isAuthLink && link.id !== 'pjaHomeCreatePost') {
           link.style.setProperty('display', signedIn ? 'none' : '', 'important');
           link.setAttribute('aria-hidden', signedIn ? 'true' : 'false');
         }
