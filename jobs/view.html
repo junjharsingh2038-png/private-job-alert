@@ -64,11 +64,11 @@
   };
   const canonicalPath=staticPaths[String(j.id)]?"/jobs/"+staticPaths[String(j.id)]+"/":"/jobs/view.html?id="+encodeURIComponent(String(j.id));
   const canonicalUrl=location.origin+canonicalPath;
-  const rawDescription=String(j.description||"").replace(/\\s+/g," ").trim();
+  const rawDescription=String(j.description||"").replace(/\s+/g," ").trim();
   const isCandidatePost=/looking for a job opportunity|open to work|preferred role/i.test(rawDescription);
   const indexable=rawDescription.length>=60&&!isCandidatePost&&j.is_active!==false;
   const metaSource=rawDescription||[title,"at",company,"in",loc,j.qualification||""].join(" ");
-  const metaDescription=metaSource.length>155?metaSource.slice(0,152).replace(/\\s+\\S*$/,"")+"…":metaSource;
+  const metaDescription=metaSource.length>155?metaSource.slice(0,152).replace(/\s+\S*$/,"")+"…":metaSource;
   const pageTitle=title+" Jobs in "+loc+" | "+company;
   document.title=pageTitle;
   document.querySelector('meta[name="description"]').content=metaDescription;
@@ -91,7 +91,7 @@
   if(j.lastdate)posting.validThrough=String(j.lastdate).slice(0,10)+"T23:59:59+05:30";
   if(j.experience)posting.experienceRequirements=String(j.experience);
   if(j.qualification)posting.educationRequirements=String(j.qualification);
-  const salaryMatch=String(j.salary||"").match(/₹\\s*([\\d,]+)/);
+  const salaryMatch=String(j.salary||"").match(/₹\s*([\d,]+)/);
   if(salaryMatch)posting.baseSalary={"@type":"MonetaryAmount","currency":"INR","value":{"@type":"QuantitativeValue","value":Number(salaryMatch[1].replace(/,/g,"")),"unitText":"MONTH"}};
   if(employment.includes("work from home")){posting.jobLocationType="TELECOMMUTE";posting.applicantLocationRequirements={"@type":"Country","name":"India"};}
   const schemaNode=document.createElement("script");schemaNode.type="application/ld+json";schemaNode.id="pjaDynamicJobSchema";schemaNode.textContent=JSON.stringify(posting);document.head.appendChild(schemaNode);
