@@ -1,7 +1,7 @@
 (()=>{'use strict';
 const root=document.getElementById('pjaPublicPosts');if(!root||!window.supabase)return;
 const sb=window.supabase.createClient('https://rlidcatrwonemshwzafp.supabase.co','sb_publishable_ocJhWyfPg9rVhYROn_Vj0Q_DSSgxeuE');
-const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const staticPostIds=new Set(["a051c365-de9f-496e-a385-e33033da5e20","01dc29ba-b70f-483c-99cb-120ac8be435b","24bfdd23-7836-4c66-9562-49ad90fb2081","f6258c44-fbaa-4449-8642-845b820d2997"]);const postUrl=id=>staticPostIds.has(id)?'/posts/'+encodeURIComponent(id)+'/':'/post.html?id='+encodeURIComponent(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const staticPostIds=new Set(["01dc29ba-b70f-483c-99cb-120ac8be435b","24bfdd23-7836-4c66-9562-49ad90fb2081","a051c365-de9f-496e-a385-e33033da5e20","f6258c44-fbaa-4449-8642-845b820d2997"]);const postUrl=id=>staticPostIds.has(id)?'/posts/'+encodeURIComponent(id)+'/':'/post.html?id='+encodeURIComponent(id);
 let user=null;
 async function load(){
  const ss=await sb.auth.getSession();user=ss.data.session?.user||null;
