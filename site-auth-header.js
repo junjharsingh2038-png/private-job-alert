@@ -23,8 +23,7 @@
     document.body.classList.toggle('pja-user-signed-in', signedIn);
     const headers = document.querySelectorAll('header, .site-header, #pjaHomeAccount');
     headers.forEach(header => {
-      header.querySelectorAll('a.login-link, a.register-link, a[href*="login"], a[href*="register"]').forEach(link => {
-        if (link.id === 'pjaHomeCreatePost') return;
+      header.querySelectorAll('a.login-link, a.register-link').forEach(link => {
         const label = (link.textContent || '').trim().toLowerCase();
         const isAuthLink = link.classList.contains('login-link') ||
           link.classList.contains('register-link') ||
