@@ -6,7 +6,7 @@ on:
       - 'package.json'
       - 'package-lock.json'
       - 'capacitor.config.json'
-      - 'www/**'
+      - 'app-web/**'
       - '.github/workflows/android-apk.yml'
 jobs:
   build:
