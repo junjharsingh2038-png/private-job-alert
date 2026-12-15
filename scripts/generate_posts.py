@@ -48,13 +48,21 @@ def plain_text(value):
 
 def make_title(content):
     lines = [re.sub(r"\s+", " ", x).strip() for x in str(content or "").splitlines() if x.strip()]
-    first = lines[0] if lines else "Public Career Update"
-    first = re.sub(r"^[^\w]+", "", first, flags=re.UNICODE).strip()
-    # Skip generic social openers when a more descriptive line follows.
+    first = re.sub(r"^[^\w]+", "", lines[0] if lines else "Public Career Update", flags=re.UNICODE).strip()
+    # Prefer the actual role or vacancy phrase over promotional opening copy.
+    for line in lines[:15]:
+        candidate = re.sub(r"^[^\w]+", "", line, flags=re.UNICODE).strip()
+        hiring_prefix = re.match(r"(?i)^we\s+are\s+hiring\s*[|:–-]+\s*(.+)$", candidate)
+        if hiring_prefix and hiring_prefix.group(1).strip():
+            first = hiring_prefix.group(1).strip()
+            break
+        if re.search(r"(?i)\bCFD\s+ENGINEER\b", candidate) and re.search(r"(?i)INTERNSHIP", candidate):
+            first = candidate
+            break
     generic = {"we are hiring", "we're hiring", "hiring", "job update", "public post"}
     if first.lower().rstrip("!:.") in generic and len(lines) > 1:
         first = re.sub(r"^[^\w]+", "", lines[1], flags=re.UNICODE).strip()
-    first = re.sub(r"\s+", " ", first)
+    first = re.sub(r"\s+", " ", first).strip(" |:-")
     if len(first) > 58:
         first = first[:55].rsplit(" ", 1)[0].rstrip(" -|,:;") + "..."
     return (first or "Public Career Update") + " | Private Job Alert"
