@@ -2,6 +2,8 @@
 """Generate crawlable, per-post SEO pages for approved public community posts."""
 import json
 import re
+import os
+import subprocess
 import shutil
 import urllib.parse
 import urllib.request
@@ -180,3 +182,7 @@ if FEED.is_file():
     if count:
         FEED.write_text(updated, encoding="utf-8")
 print(f"Generated {len(posts)} public post pages and synchronized sitemap.xml.")
+
+# Stage generated post assets inside the scheduled GitHub Actions SEO commit.
+if os.environ.get('GITHUB_ACTIONS') == 'true':
+    subprocess.run(['git', 'add', '-A', 'posts/', 'public-community-feed-20261214.js'], cwd=ROOT, check=True)
