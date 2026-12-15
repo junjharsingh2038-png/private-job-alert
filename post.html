@@ -44,6 +44,7 @@ document.querySelector('link[rel="canonical"]').href=canonicalUrl;
 document.querySelector('meta[property="og:title"]').content=title;
 document.querySelector('meta[property="og:description"]').content=desc;
 document.querySelector('meta[property="og:url"]').content=canonicalUrl;
+document.querySelector('meta[name="twitter:card"]').content=p.image_url?'summary_large_image':'summary';
 document.querySelector('meta[name="twitter:title"]').content=title;
 document.querySelector('meta[name="twitter:description"]').content=desc;
 if(p.image_url){let m=document.querySelector('meta[property="og:image"]');if(!m){m=document.createElement('meta');m.setAttribute('property','og:image');document.head.appendChild(m);}m.content=p.image_url;let t=document.querySelector('meta[name="twitter:image"]');if(!t){t=document.createElement('meta');t.setAttribute('name','twitter:image');document.head.appendChild(t);}t.content=p.image_url;}
