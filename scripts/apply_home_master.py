@@ -3,6 +3,7 @@ import re
 
 ROOT = Path(__file__).resolve().parents[1]
 SKIP = {"mark-attendance.html", "admin-login.html"}
+SKIP_DIRS = {"android-client", "mobile-app", "www"}
 
 def rel_prefix(path: Path) -> str:
     return "../" * len(path.relative_to(ROOT).parent.parts)
@@ -16,7 +17,7 @@ def shared_header(prefix: str) -> str:
 </header>"""
 
 def transform(path: Path):
-    if path.name in SKIP or (path.name == "index.html" and path.parent == ROOT):
+    if path.name in SKIP or any(part in SKIP_DIRS for part in path.relative_to(ROOT).parts[:-1]) or (path.name == "index.html" and path.parent == ROOT):
         return False
     try:
         html = path.read_text(encoding="utf-8")
