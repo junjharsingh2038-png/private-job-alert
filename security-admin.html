@@ -48,4 +48,4 @@ async function suspend(id){const reason=prompt('Suspension reason:','Admin revie
 async function release(id){if(!confirm('Unblock this account?'))return;const {error}=await db.rpc('admin_release_social_suspension',{p_user_id:id});if(error){msg(error.message);return}load()}
 $('refresh').onclick=load;db.auth.getSession().then(async x=>{if(x.data.session){if(await guard())load()}});
 })();
-</script></body></html>
+</script><script defer src="/site-auth-header.js?v=global-auth-20261215"></script></body></html>
