@@ -15,6 +15,11 @@
   tag.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(measurementId);
   document.head.appendChild(tag);
 
+  // Small event helper: never send candidate names, phone numbers, email addresses or resume data.
+  window.pjaTrackEvent = function (eventName, parameters) {
+    if (typeof window.gtag === "function") window.gtag("event", eventName, parameters || {});
+  };
+
   // Track Apply Now interactions without collecting form values or personal information.
   document.addEventListener("click", function (event) {
     var el = event.target && event.target.closest ? event.target.closest("a,button,[role='button']") : null;
