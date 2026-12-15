@@ -94,10 +94,18 @@ async function start(){
     $('loginBtn').href='seeker.html?apply='+encodeURIComponent(jobId);
     return;
   }
-  if((user.user_metadata||{}).role!=='employee'){
+  const accountRole=String((user.user_metadata||{}).role||'').toLowerCase();
+  // Older employee accounts may not have role metadata even though their seeker profile exists.
+  let employeeAccount=accountRole==='employee'||accountRole==='job_seeker'||accountRole==='candidate';
+  if(!employeeAccount && accountRole!=='hr' && accountRole!=='employer'){
+    const profile=await SB.from('job_seeker_profiles').select('id').eq('id',user.id).maybeSingle();
+    employeeAccount=!!profile.data;
+  }
+  if(!employeeAccount){
     $('loginBox').classList.remove('hidden');
     $('loginBox').querySelector('h2').textContent='Employee Account Required';
-    $('loginBox').querySelector('p').textContent='Please use an Employee account to apply for jobs.';
+    $('loginBox').querySelector('p').textContent='You are signed in, but this account is not linked to an Employee profile. Please sign in with your Job Seeker account.';
+    $('loginBtn').textContent='Open Job Seeker Account';
     $('loginBtn').href='seeker.html?apply='+encodeURIComponent(jobId);
     return;
   }
