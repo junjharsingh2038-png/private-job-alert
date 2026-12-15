@@ -1,13 +1,11 @@
 {
   "appId": "in.privatejobalert.app",
   "appName": "Private Job Alert",
-  "webDir": "app-web",
+  "webDir": "mobile-app",
   "server": {
-    "url": "https://privatejobalert.in/app-web/",
+    "url": "https://privatejobalert.in/mobile-app/",
     "cleartext": false,
     "allowNavigation": ["privatejobalert.in"]
   },
-  "android": {
-    "allowMixedContent": false
-  }
+  "android": { "allowMixedContent": false }
 }
