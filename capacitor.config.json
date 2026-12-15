@@ -1,7 +1,7 @@
 {
   "appId": "in.privatejobalert.app",
   "appName": "Private Job Alert",
-  "webDir": "www",
+  "webDir": "app-web",
   "android": {
     "allowMixedContent": false
   }
