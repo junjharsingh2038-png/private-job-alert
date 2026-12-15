@@ -19,7 +19,51 @@
     return client;
   }
 
+
+  function ensureMobileHeaderStyles() {
+    if (document.getElementById('pja-mobile-header-runtime-fix')) return;
+    const style = document.createElement('style');
+    style.id = 'pja-mobile-header-runtime-fix';
+    style.textContent = `
+      @media (max-width: 760px) {
+        html, body { width:100% !important; max-width:100% !important; overflow-x:hidden !important; }
+        header.site-header {
+          display:flex !important; flex-direction:column !important; align-items:stretch !important;
+          width:100% !important; max-width:100% !important; min-width:0 !important;
+          height:auto !important; min-height:0 !important; box-sizing:border-box !important;
+          padding:10px 14px !important; gap:8px !important; overflow:visible !important;
+        }
+        header.site-header .brand { display:flex !important; width:100% !important; max-width:100% !important; min-width:0 !important; flex:0 0 auto !important; }
+        header.site-header .brand-mark { width:54px !important; height:54px !important; flex:0 0 54px !important; }
+        header.site-header .brand-copy { min-width:0 !important; flex:1 1 auto !important; }
+        header.site-header .brand-copy strong { font-size:clamp(19px,5vw,25px) !important; white-space:nowrap !important; }
+        header.site-header .brand-copy small { font-size:clamp(6px,1.7vw,8px) !important; white-space:normal !important; }
+        header.site-header .main-nav { display:none !important; }
+        header.site-header .header-actions {
+          display:flex !important; position:static !important; inset:auto !important; transform:none !important;
+          width:100% !important; max-width:100% !important; min-width:0 !important; height:auto !important;
+          flex:0 0 auto !important; flex-direction:row !important; flex-wrap:wrap !important;
+          justify-content:flex-start !important; align-items:center !important; gap:8px !important;
+          margin:0 !important; padding:0 !important; box-sizing:border-box !important;
+        }
+        header.site-header .header-actions > * {
+          display:inline-flex !important; position:static !important; float:none !important;
+          flex:0 1 auto !important; width:auto !important; min-width:0 !important;
+          max-width:100% !important; margin:0 !important; white-space:nowrap !important;
+          box-sizing:border-box !important;
+        }
+        #jobsList .nk-job-card .nk-description {
+          display:-webkit-box !important; -webkit-box-orient:vertical !important;
+          -webkit-line-clamp:5 !important; overflow:hidden !important; max-height:9em !important;
+          text-overflow:ellipsis !important; overflow-wrap:anywhere !important;
+        }
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
   function applyHeaderState() {
+    ensureMobileHeaderStyles();
     document.body.classList.toggle('pja-user-signed-in', signedIn);
     const headers = document.querySelectorAll('header, .site-header, #pjaHomeAccount');
     headers.forEach(header => {
