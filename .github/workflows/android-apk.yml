@@ -32,7 +32,8 @@ jobs:
           from pathlib import Path
           p = Path('android/build.gradle')
           s = p.read_text()
-          mirror = "maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }\\n        "
+          mirror = """maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }
+                  """
           s = s.replace('mavenCentral()', mirror + 'mavenCentral()')
           p.write_text(s)
           PY
