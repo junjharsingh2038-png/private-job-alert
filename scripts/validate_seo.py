@@ -117,4 +117,35 @@ for page in job_pages:
     if posting["url"] != expected:
         fail(f"{page.relative_to(ROOT)} JobPosting URL does not match its canonical URL")
 
-print(f"SEO validation passed: {len(job_pages)} job pages, {len(locations)} unique sitemap URLs.")
+post_pages = sorted((ROOT / "posts").glob("*/index.html")) if (ROOT / "posts").exists() else []
+post_urls = {f"{BASE}/posts/{page.parent.name}/" for page in post_pages}
+if not post_urls.issubset(set(locations)):
+    fail("One or more generated public post pages are missing from sitemap.xml")
+
+for page in post_pages:
+    html = page.read_text(encoding="utf-8")
+    parser = HeadParser()
+    parser.feed(html)
+    expected = f"{BASE}/posts/{page.parent.name}/"
+    if expected not in parser.canonicals:
+        fail(f"{page.relative_to(ROOT)} has missing or incorrect canonical URL")
+    if parser.h1_count != 1:
+        fail(f"{page.relative_to(ROOT)} must contain exactly one H1 heading")
+    if len(parser.descriptions) != 1 or not 70 <= len(parser.descriptions[0]) <= 160:
+        fail(f"{page.relative_to(ROOT)} must contain one meta description between 70 and 160 characters")
+    schemas = []
+    for raw in parser.jsonld:
+        try:
+            schemas.append(json.loads(raw))
+        except json.JSONDecodeError as exc:
+            fail(f"{page.relative_to(ROOT)} has invalid JSON-LD: {exc}")
+    social = [s for s in schemas if s.get("@type") == "SocialMediaPosting"]
+    if len(social) != 1:
+        fail(f"{page.relative_to(ROOT)} must contain exactly one SocialMediaPosting schema")
+    for field in ("headline", "articleBody", "datePublished", "publisher", "mainEntityOfPage"):
+        if not social[0].get(field):
+            fail(f"{page.relative_to(ROOT)} SocialMediaPosting is missing {field}")
+    if social[0]["mainEntityOfPage"] != expected:
+        fail(f"{page.relative_to(ROOT)} SocialMediaPosting URL does not match its canonical URL")
+
+print(f"SEO validation passed: {len(job_pages)} job pages, {len(post_pages)} public post pages, {len(locations)} unique sitemap URLs.")
