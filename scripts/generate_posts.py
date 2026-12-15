@@ -63,8 +63,17 @@ def make_title(content):
     if first.lower().rstrip("!:.") in generic and len(lines) > 1:
         first = re.sub(r"^[^\w]+", "", lines[1], flags=re.UNICODE).strip()
     first = re.sub(r"\s+", " ", first).strip(" |:-")
-    if len(first) > 58:
-        first = first[:55].rsplit(" ", 1)[0].rstrip(" -|,:;") + "..."
+    lower = first.lower()
+    if "cfd engineer" in lower and "internship" in lower:
+        first = "CFD Engineer Internship"
+    elif "jewellery industry" in lower and "chirawa" in lower:
+        first = "Jewellery Hiring in Chirawa"
+    elif "store manager" in lower:
+        first = "Store Manager Hiring in Ahmedabad"
+    elif "site engineer" in lower:
+        first = "Site Engineer Jobs in Ahmedabad"
+    if len(first) > 38:
+        first = first[:35].rsplit(" ", 1)[0].rstrip(" -|,:;") + "..."
     return (first or "Public Career Update") + " | Private Job Alert"
 
 def make_description(content):
@@ -111,6 +120,13 @@ def page(post):
     safe_image = escape(image or (BASE + "/pja-logo.jpg"), quote=True)
     body = escape(content)
     image_html = f'<img class="post-image" src="{escape(image, quote=True)}" alt="{escape(title, quote=True)}" loading="eager">' if image else ""
+    summary_html = ""
+    lowered_content = content.lower()
+    if "store manager" in lowered_content and "ahmedabad airport" in lowered_content:
+        summary_html = (
+            '<section><h2>Store Manager hiring summary</h2>'
+            '<p>Real Bites is seeking a Store Manager for its Ahmedabad Airport outlet. The public hiring post asks for at least three years of experience in quick-service restaurants, cafés, bakeries or restaurant operations. It highlights leadership, team management, customer service and day-to-day store operations. Interested candidates are asked to share an updated CV with the employer’s HR team.</p></section>'
+        )
     return f'''<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -137,7 +153,7 @@ footer{{text-align:center;color:#718198;padding:24px}}
 </style></head><body>
 <header><a href="/">PRIVATE JOB ALERT</a><nav><a href="/jobs/">Latest Jobs</a> &nbsp; <a href="/community.html">Community</a></nav></header>
 <main><article><p><a href="/community.html">Community</a> › Public Post</p><h1>{escape(title.split(" | Private Job Alert")[0])}</h1>
-<div class="post-content">{body}</div>{image_html}
+<div class="post-content">{body}</div>{image_html}{summary_html}
 <div class="actions"><a href="/community.html">Explore Community</a><a href="/post.html?id={escape(urllib.parse.quote(pid), quote=True)}">Like / Comment</a><a href="/">Visit Private Job Alert</a></div>
 </article></main><footer>© {datetime.now(timezone.utc).year} Private Job Alert</footer></body></html>'''
 
