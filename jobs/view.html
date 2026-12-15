@@ -3,8 +3,10 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Job Details | Private Job Alert</title>
-<meta name="description" content="Open this shared job listing to review the employer, role details, location and application information.">
-<meta name="robots" content="noindex,follow">
+<meta name="description" content="View current private-sector job details, eligibility, location and application information on Private Job Alert.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://privatejobalert.in/jobs/view.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Private Job Alert"><meta property="og:title" content="Job Details | Private Job Alert"><meta property="og:description" content="View job details and application information on Private Job Alert."><meta property="og:url" content="https://privatejobalert.in/jobs/view.html"><meta property="og:image" content="https://privatejobalert.in/pja-logo.jpg"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="Job Details | Private Job Alert"><meta name="twitter:description" content="View job details and application information on Private Job Alert.">
 <style>.brand img{width:48px;height:48px;object-fit:contain;display:block}.brand{gap:10px}</style>
 <style>
 .detail-wrap{max-width:900px;margin:32px auto;padding:0 16px}.detail-card{background:#fff;border:1px solid #dce5f0;border-radius:18px;padding:26px;box-shadow:0 8px 25px rgba(16,38,74,.07)}.detail-meta{display:flex;gap:12px;flex-wrap:wrap;color:#52647b;margin:18px 0}.detail-card h1{margin:8px 0}.detail-description{white-space:pre-wrap;line-height:1.8;color:#334155}.detail-error{padding:30px;text-align:center}.detail-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
@@ -45,19 +47,56 @@
   const rows=await response.json();
   const j=Array.isArray(rows)?rows[0]:null;
   if(!j){error("Job not found","This job ID is not present in the job database. Please copy the share link again from the job card.");return;}
-  // Legacy query-string URLs are not canonical job pages. Send normal visitors
-  // and crawlers to the matching static, indexable job URL.
-  // Keep the share=1 flow on this page so existing poster-sharing links continue to work.
-  if(params.get("share")!=="1"){
-   const makeSlug=value=>String(value??"").trim().toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"job";
-   const canonicalJobPath="./"+makeSlug(j.title)+"-"+makeSlug(j.company)+"-"+String(j.id).slice(0,8)+"/";
-   location.replace(canonicalJobPath);
-   return;
-  }
   window.PJA_CURRENT_JOB=j;
   const loc=[j.city,j.state].filter(Boolean).join(", ")||j.location||"India";
-  document.title=(j.title||"Job Details")+" at "+(j.company||j.company_name||"Employer")+" | Private Job Alert";
-  root.innerHTML='<span class="badge">JOB DETAILS</span><h1>'+esc(j.title||"Job Vacancy")+'</h1><h3>'+esc(j.company||j.company_name||"")+'</h3><div class="detail-meta"><span>📍 '+esc(loc)+'</span><span>💼 '+esc(j.job_type||j.type||"Full Time")+'</span><span>🎓 '+esc(j.qualification||"Any")+'</span><span>💰 '+esc(j.salary||"As per company")+'</span>'+(j.experience?'<span>Experience: '+esc(j.experience)+'</span>':'')+'</div><hr><h2>Job Description</h2><div class="detail-description">'+esc(j.description||"Please contact the employer for more details.")+'</div><div class="detail-actions"><a class="button" href="../apply.html?job='+encodeURIComponent(String(j.id))+'">Apply Now</a><button type="button" id="shareJobPoster" class="pja-detail-share">Share Job Poster ↗</button><a class="button secondary" href="./">All Jobs</a></div>';
+  const company=j.company||j.company_name||"Employer";
+  const title=String(j.title||"Job Vacancy").trim();
+  const staticPaths={
+   "c2c2acd6-6a72-471f-a717-84fef9876cd5":"civil-site-engineer-kamal-associates-pvt-ltd-c2c2acd6",
+   "ad22d02a-613c-4daf-8962-0e09e159ce73":"career-advisor-hireeaze-solutions-ad22d02a",
+   "30297ade-4c7e-4156-8545-d6194e54caec":"highway-design-engineer-antea-india-pvt-ltd-30297ade",
+   "e587f4f6-8318-4476-81d3-fe4c46aa472a":"junior-quantity-surveyor-sv-infra-e587f4f6",
+   "ba86acf0-925c-43b7-9501-618f51d02f78":"site-account-rean-watertech-pvt-ltd-ba86acf0",
+   "510997ec-501e-4498-8687-f37b43cf9ebd":"store-incharge-rean-watertech-pvt-ltd-510997ec",
+   "f9e3ddb6-7796-4b50-b88f-90869be37409":"trainee-merchandiser-hoplun-apparels-ltd-f9e3ddb6",
+   "7f041403-e3a1-4308-8727-2eeccb70c33d":"mis-executive-genus-power-infrastructure-ltd-7f041403",
+   "e858e26b-0498-4363-a242-8214f27f60ce":"odia-admin-invesmate-e858e26b"
+  };
+  const canonicalPath=staticPaths[String(j.id)]?"/jobs/"+staticPaths[String(j.id)]+"/":"/jobs/view.html?id="+encodeURIComponent(String(j.id));
+  const canonicalUrl=location.origin+canonicalPath;
+  const rawDescription=String(j.description||"").replace(/\\s+/g," ").trim();
+  const isCandidatePost=/looking for a job opportunity|open to work|preferred role/i.test(rawDescription);
+  const indexable=rawDescription.length>=60&&!isCandidatePost&&j.is_active!==false;
+  const metaSource=rawDescription||[title,"at",company,"in",loc,j.qualification||""].join(" ");
+  const metaDescription=metaSource.length>155?metaSource.slice(0,152).replace(/\\s+\\S*$/,"")+"…":metaSource;
+  const pageTitle=title+" Jobs in "+loc+" | "+company;
+  document.title=pageTitle;
+  document.querySelector('meta[name="description"]').content=metaDescription;
+  document.querySelector('meta[name="robots"]').content=indexable?"index,follow,max-image-preview:large":"noindex,follow";
+  document.querySelector('link[rel="canonical"]').href=canonicalUrl;
+  document.querySelector('meta[property="og:title"]').content=pageTitle;
+  document.querySelector('meta[property="og:description"]').content=metaDescription;
+  document.querySelector('meta[property="og:url"]').content=canonicalUrl;
+  document.querySelector('meta[property="og:image"]').content=j.company_logo||"https://privatejobalert.in/pja-logo.jpg";
+  document.querySelector('meta[name="twitter:title"]').content=pageTitle;
+  document.querySelector('meta[name="twitter:description"]').content=metaDescription;
+  document.querySelector('meta[name="twitter:card"]').content=j.company_logo?"summary_large_image":"summary";
+  const country=(String(j.company||"").toLowerCase().includes("hoplun")||String(j.location||"").toLowerCase().includes("gazipur"))?"BD":"IN";
+  const posting={"@context":"https://schema.org","@type":"JobPosting","title":title,"description":rawDescription||"The employer has not provided a detailed job description. Please contact the employer to confirm the role requirements.","identifier":{"@type":"PropertyValue","name":company,"value":String(j.id)},"datePosted":j.created_at?new Date(j.created_at).toISOString().slice(0,10):new Date().toISOString().slice(0,10),"hiringOrganization":{"@type":"Organization","name":company}};
+  if(j.company_logo)posting.hiringOrganization.logo=j.company_logo;
+  posting.jobLocation={"@type":"Place","address":{"@type":"PostalAddress","addressLocality":loc,"addressCountry":country}};
+  const employment=String(j.job_type||j.type||"Full Time").toLowerCase();
+  posting.employmentType=employment.includes("part")?"PART_TIME":employment.includes("contract")?"CONTRACTOR":employment.includes("intern")?"INTERN":"FULL_TIME";
+  posting.directApply=true;posting.url=canonicalUrl;
+  if(j.lastdate)posting.validThrough=String(j.lastdate).slice(0,10)+"T23:59:59+05:30";
+  if(j.experience)posting.experienceRequirements=String(j.experience);
+  if(j.qualification)posting.educationRequirements=String(j.qualification);
+  const salaryMatch=String(j.salary||"").match(/₹\\s*([\\d,]+)/);
+  if(salaryMatch)posting.baseSalary={"@type":"MonetaryAmount","currency":"INR","value":{"@type":"QuantitativeValue","value":Number(salaryMatch[1].replace(/,/g,"")),"unitText":"MONTH"}};
+  if(employment.includes("work from home")){posting.jobLocationType="TELECOMMUTE";posting.applicantLocationRequirements={"@type":"Country","name":"India"};}
+  const schemaNode=document.createElement("script");schemaNode.type="application/ld+json";schemaNode.id="pjaDynamicJobSchema";schemaNode.textContent=JSON.stringify(posting);document.head.appendChild(schemaNode);
+  const breadcrumbNode=document.createElement("script");breadcrumbNode.type="application/ld+json";breadcrumbNode.id="pjaDynamicBreadcrumbSchema";breadcrumbNode.textContent=JSON.stringify({"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://privatejobalert.in/"},{"@type":"ListItem","position":2,"name":"Latest Jobs","item":"https://privatejobalert.in/jobs/"},{"@type":"ListItem","position":3,"name":title,"item":canonicalUrl}]});document.head.appendChild(breadcrumbNode);
+  root.innerHTML='<span class="badge">JOB DETAILS</span><h1>'+esc(j.title||"Job Vacancy")+'</h1><h3>'+esc(j.company||j.company_name||"")+'</h3><div class="detail-meta"><span>📍 '+esc(loc)+'</span><span>💼 '+esc(j.job_type||j.type||"Full Time")+'</span><span>🎓 '+esc(j.qualification||"Any")+'</span><span>💰 '+esc(j.salary||"As per company")+'</span>'+(j.experience?'<span>Experience: '+esc(j.experience)+'</span>':'')+'</div><hr><h2>Job Description</h2><div class="detail-description">'+esc(j.description||"The employer has not added a detailed description yet. Please contact the employer to confirm the role requirements.")+'</div><div class="detail-actions"><a class="button" href="../apply.html?job='+encodeURIComponent(String(j.id))+'">Apply Now</a><button type="button" id="shareJobPoster" class="pja-detail-share">Share Job Poster ↗</button><a class="button secondary" href="./">All Jobs</a></div>';
   const share=document.getElementById("shareJobPoster");
   if(share)share.onclick=()=>window.PJAJobShare?.share(j);
   if(params.get("share")==="1")setTimeout(()=>window.PJAJobShare?.share(j),500);
