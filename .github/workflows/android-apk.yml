@@ -26,6 +26,16 @@ jobs:
         run: npx cap add android
       - name: Sync Capacitor Android project
         run: npx cap sync android
+      - name: Add Maven Central mirror to avoid rate limits
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('android/build.gradle')
+          s = p.read_text()
+          mirror = "maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }\\n        "
+          s = s.replace('mavenCentral()', mirror + 'mavenCentral()')
+          p.write_text(s)
+          PY
       - name: Build debug APK
         run: |
           cd android
