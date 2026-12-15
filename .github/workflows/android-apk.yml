@@ -8,6 +8,7 @@ on:
       - 'capacitor.config.json'
       - 'app-web/**'
       - 'mobile-app/**'
+      - 'android-client/**'
       - '.github/workflows/android-apk.yml'
 jobs:
   build:
