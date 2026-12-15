@@ -23,6 +23,8 @@ jobs:
         run: npm install
       - name: Create Android project
         run: npx cap add android
+      - name: Sync Capacitor Android project
+        run: npx cap sync android
       - name: Build debug APK
         run: |
           cd android
