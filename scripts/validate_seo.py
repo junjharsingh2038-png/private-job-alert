@@ -16,6 +16,9 @@ class HeadParser(HTMLParser):
         super().__init__()
         self.canonicals = []
         self.descriptions = []
+        self.titles = []
+        self._title = False
+        self._title_buffer = []
         self.h1_count = 0
         self.jsonld = []
         self._jsonld = False
@@ -27,6 +30,9 @@ class HeadParser(HTMLParser):
             self.canonicals.append(attrs.get("href", ""))
         if tag == "meta" and attrs.get("name", "").lower() == "description":
             self.descriptions.append(attrs.get("content", ""))
+        if tag == "title":
+            self._title = True
+            self._title_buffer = []
         if tag == "h1":
             self.h1_count += 1
         if tag == "script" and attrs.get("type", "").lower() == "application/ld+json":
@@ -34,10 +40,16 @@ class HeadParser(HTMLParser):
             self._buffer = []
 
     def handle_data(self, data):
+        if self._title:
+            self._title_buffer.append(data)
         if self._jsonld:
             self._buffer.append(data)
 
     def handle_endtag(self, tag):
+        if tag == "title" and self._title:
+            self.titles.append("".join(self._title_buffer).strip())
+            self._title = False
+            self._title_buffer = []
         if tag == "script" and self._jsonld:
             self.jsonld.append("".join(self._buffer))
             self._jsonld = False
@@ -72,6 +84,17 @@ for url in locations:
         target = ROOT / "index.html"
     if not target.is_file():
         fail(f"sitemap URL has no matching published file: {url}")
+
+home_parser = HeadParser()
+home_parser.feed((ROOT / "index.html").read_text(encoding="utf-8"))
+jobs_index_parser = HeadParser()
+jobs_index_parser.feed((ROOT / "jobs" / "index.html").read_text(encoding="utf-8"))
+if len(home_parser.titles) != 1 or len(jobs_index_parser.titles) != 1:
+    fail("Homepage and jobs index must each have exactly one title")
+if home_parser.titles[0] == jobs_index_parser.titles[0]:
+    fail("Homepage and jobs index must have unique title tags")
+if len(jobs_index_parser.descriptions) != 1 or not 70 <= len(jobs_index_parser.descriptions[0]) <= 160:
+    fail("jobs/index.html must have one meta description between 70 and 160 characters")
 
 job_pages = sorted(p for p in (ROOT / "jobs").glob("*/index.html") if p.parent != ROOT / "jobs")
 if not job_pages:
