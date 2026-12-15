@@ -100,7 +100,7 @@ async function start(){
   const jr=await SB.from('jobs').select('*').eq('id',jobId).eq('is_active',true).single();
   if(jr.error||!jr.data){$('loading').textContent='This job is no longer available.';return}
   job=jr.data;fillJob();
-  const ur=await SB.auth.getUser();user=ur.data?.user||null;syncAuthHeader();
+  const sr=await SB.auth.getSession();user=sr.data?.session?.user||null;if(!user){const ur=await SB.auth.getUser();user=ur.data?.user||null;}syncAuthHeader();
   SB.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;syncAuthHeader();});
   if(!user){
     $('loginBox').classList.remove('hidden');
@@ -109,7 +109,7 @@ async function start(){
   }
   // Any authenticated account (Employee or HR) may apply for a job.
   // The application is always linked to the currently signed-in user.
-  const existing=await SB.from('applications').select('id').eq('job_id',jobId).eq('candidate_user_id',user.id).maybeSingle();
+  const existing=await SB.from('applications').select('id').eq('job_id',jobId).eq('candidate_email',user.email).maybeSingle();
   if(existing.error){$('loginBox').classList.remove('hidden');$('loginBox').querySelector('h2').textContent='Unable to check application';$('loginBox').querySelector('p').textContent=existing.error.message;return}
   if(existing.data){
     $('applyBox').classList.remove('hidden');
@@ -134,7 +134,7 @@ $('applyForm').addEventListener('submit',async e=>{
   if(!job.hr_email){showMsg('This job has no HR email configured.','danger');return}
   showMsg('Checking application...');
   try{
-    const existing=await SB.from('applications').select('id').eq('job_id',job.id).eq('candidate_user_id',user.id).maybeSingle();
+    const existing=await SB.from('applications').select('id').eq('job_id',job.id).eq('candidate_email',user.email).maybeSingle();
     if(existing.error)throw new Error(existing.error.message);
     if(existing.data){showMsg('You have already applied for this job. One employee can apply only once for each job.','danger');return}
     showMsg('Uploading resume...');
@@ -143,7 +143,7 @@ $('applyForm').addEventListener('submit',async e=>{
     if(up.error)throw new Error(up.error.message);
     showMsg('Submitting application...');
     const ins=await SB.from('applications').insert({
-      job_id:job.id,hr_email:job.hr_email,candidate_user_id:user.id,
+      job_id:job.id,hr_email:job.hr_email,
       candidate_name:f.get('name'),candidate_mobile:f.get('mobile'),
       candidate_email:user.email,candidate_location:f.get('location'),
       qualification:f.get('qualification'),experience:f.get('experience')||'',
