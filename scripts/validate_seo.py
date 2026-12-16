@@ -30,6 +30,9 @@ class HeadParser(HTMLParser):
             self.canonicals.append(attrs.get("href", ""))
         if tag == "meta" and attrs.get("name", "").lower() == "description":
             self.descriptions.append(attrs.get("content", ""))
+        if tag == "meta" and attrs.get("name", "").lower() == "robots":
+            self.robots = getattr(self, "robots", [])
+            self.robots.append(attrs.get("content", ""))
         if tag == "title":
             self._title = True
             self._title_buffer = []
@@ -95,6 +98,17 @@ if home_parser.titles[0] == jobs_index_parser.titles[0]:
     fail("Homepage and jobs index must have unique title tags")
 if len(jobs_index_parser.descriptions) != 1 or not 70 <= len(jobs_index_parser.descriptions[0]) <= 160:
     fail("jobs/index.html must have one meta description between 70 and 160 characters")
+
+# The dynamic share endpoint must not start with noindex: Google may inspect
+# its initial HTML before the job data request and client-side metadata update.
+share_page = ROOT / "jobs" / "view.html"
+if share_page.is_file():
+    share_html = share_page.read_text(encoding="utf-8")
+    share_parser = HeadParser()
+    share_parser.feed(share_html)
+    robots = getattr(share_parser, "robots", [])
+    if not robots or any("noindex" in value.lower() for value in robots):
+        fail("jobs/view.html must not ship an initial noindex directive; valid active jobs set noindex only after data validation")
 
 job_pages = sorted(p for p in (ROOT / "jobs").glob("*/index.html") if p.parent != ROOT / "jobs")
 if not job_pages:
