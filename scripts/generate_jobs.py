@@ -16,10 +16,39 @@ ROOT = Path(__file__).resolve().parents[1]
 JOBS_DIR = ROOT / 'jobs'
 JOBS_DIR.mkdir(exist_ok=True)
 
-params = urllib.parse.urlencode({'select': 'id,title,company,company_name,company_logo,location,city,state,qualification,salary,lastdate,job_type,type,description,hr_email,created_at,experience','is_active': 'eq.true','order': 'created_at.desc','limit': '1000'})
-request = urllib.request.Request(f'{SUPABASE_URL}/rest/v1/jobs?{params}', headers={'apikey': SUPABASE_KEY, 'Authorization': f'Bearer {SUPABASE_KEY}'})
-with urllib.request.urlopen(request, timeout=30) as response:
-    jobs = json.loads(response.read().decode('utf-8'))
+def fetch_all_rows(table, params, page_size=1000):
+    """Read every matching Supabase row in stable, bounded pages (never silently stop at 1,000)."""
+    rows = []
+    offset = 0
+    while True:
+        page_params = dict(params)
+        page_params['limit'] = str(page_size)
+        query = urllib.parse.urlencode(page_params)
+        request = urllib.request.Request(
+            f'{SUPABASE_URL}/rest/v1/{table}?{query}',
+            headers={
+                'apikey': SUPABASE_KEY,
+                'Authorization': f'Bearer {SUPABASE_KEY}',
+                'Range-Unit': 'items',
+                'Range': f'{offset}-{offset + page_size - 1}',
+            },
+        )
+        with urllib.request.urlopen(request, timeout=45) as response:
+            batch = json.loads(response.read().decode('utf-8'))
+        if not isinstance(batch, list):
+            raise RuntimeError(f'Supabase returned a non-list response for {table}; refusing an incomplete SEO build.')
+        rows.extend(batch)
+        print(f'Supabase {table}: fetched {len(rows)} rows so far.')
+        if len(batch) < page_size:
+            break
+        offset += page_size
+    return rows
+
+jobs = fetch_all_rows('jobs', {
+    'select': 'id,title,company,company_name,company_logo,location,city,state,qualification,salary,lastdate,job_type,type,description,hr_email,created_at,experience',
+    'is_active': 'eq.true',
+    'order': 'created_at.desc,id.asc',
+})
 
 # Do not publish expired vacancies as active JobPosting pages.
 today = datetime.now(timezone.utc).date()
