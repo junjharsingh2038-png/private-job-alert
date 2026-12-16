@@ -106,67 +106,90 @@ jobs:
           # sitemap in safe batches so older jobs are not permanently skipped.
           cursor_path = pathlib.Path('.github/google-indexing-cursor.txt')
           retry_path = pathlib.Path('.github/google-indexing-retry.txt')
-          try:
-              cursor = int(cursor_path.read_text().strip()) % len(all_urls)
-          except (FileNotFoundError, ValueError):
-              cursor = 0
-          try:
-              retry_urls = [u.strip() for u in retry_path.read_text().splitlines() if u.strip()]
-          except FileNotFoundError:
-              retry_urls = []
+          deleted_retry_path = pathlib.Path('.github/google-indexing-deleted-retry.txt')
+          known_path = pathlib.Path('.github/google-indexing-known-jobs.txt')
+          def read_set(path):
+              try:
+                  return {line.strip() for line in path.read_text().splitlines() if line.strip()}
+              except FileNotFoundError:
+                  return set()
+          retry_urls = read_set(retry_path)
+          deleted_retry_urls = read_set(deleted_retry_path)
+          known_urls = read_set(known_path)
 
           batch_size = 200
           fresh_count = min(batch_size, len(all_urls))
           fresh_urls = [all_urls[(cursor + i) % len(all_urls)] for i in range(fresh_count)]
           cursor_path.parent.mkdir(parents=True, exist_ok=True)
-          cursor_path.write_text(str((cursor + fresh_count) % len(all_urls)) + '\n')
-          # Retry previously missed URLs first, then use remaining daily capacity
-          # for the next rotating set of sitemap URLs.
-          urls = list(dict.fromkeys(retry_urls + fresh_urls))[:batch_size]
-          print(f'Found {len(all_urls)} eligible JobPosting URLs; submitting {len(urls)} this run (daily quota-safe batch of {batch_size}).')
+          cursor_path.write_text(str((cursor + fresh_count) % len(all_urls)) + '\\n')
+
+          # Send URL_DELETED only for URLs this workflow previously had accepted.
+          # A missing state file is treated as an empty baseline: no speculative deletes.
+          deleted_now = known_urls - set(all_urls)
+          delete_queue = list(dict.fromkeys(sorted(deleted_retry_urls) + sorted(deleted_now)))
+          update_queue = list(dict.fromkeys(sorted(retry_urls) + fresh_urls))
+          urls = [('URL_DELETED', u) for u in delete_queue]
+          urls += [('URL_UPDATED', u) for u in update_queue]
+          urls = urls[:batch_size]
+          print(f'Eligible jobs: {len(all_urls)}; previously accepted jobs: {len(known_urls)}; delete candidates: {len(delete_queue)}; submitting {len(urls)} notifications (max {batch_size}).')
 
           warnings = 0
-          failed_urls = []
-          for url_index, url in enumerate(urls):
+          failed_updates = set()
+          failed_deletes = set()
+          for url_index, (notification_type, url) in enumerate(urls):
               try:
-                  page = requests.get(url, timeout=30, headers={'User-Agent': 'PrivateJobAlert-SEO-Validator/1.0'})
-                  if page.status_code != 200:
-                      warnings += 1
-                      failed_urls.append(url)
-                      print(f'::warning::PAGE NOT LIVE {page.status_code} {url}')
-                      continue
-                  if '"@type": "JobPosting"' not in page.text and '"@type":"JobPosting"' not in page.text:
-                      warnings += 1
-                      failed_urls.append(url)
-                      print(f'::warning::MISSING JOBPOSTING SCHEMA {url}')
-                      continue
+                  if notification_type == 'URL_UPDATED':
+                      page = requests.get(url, timeout=30, headers={'User-Agent': 'PrivateJobAlert-SEO-Validator/1.0'})
+                      if page.status_code != 200:
+                          warnings += 1
+                          failed_updates.add(url)
+                          print(f'::warning::PAGE NOT LIVE {page.status_code} {url}')
+                          continue
+                      if '"@type": "JobPosting"' not in page.text and '"@type":"JobPosting"' not in page.text:
+                          warnings += 1
+                          failed_updates.add(url)
+                          print(f'::warning::MISSING JOBPOSTING SCHEMA {url}')
+                          continue
                   response = session.post(
                       'https://indexing.googleapis.com/v3/urlNotifications:publish',
-                      json={'url': url, 'type': 'URL_UPDATED'},
+                      json={'url': url, 'type': notification_type},
                       timeout=30,
                   )
                   if response.ok:
-                      print(f'ACCEPTED {response.status_code} {url}')
+                      print(f'ACCEPTED {notification_type} {response.status_code} {url}')
+                      if notification_type == 'URL_UPDATED':
+                          known_urls.add(url)
+                      else:
+                          known_urls.discard(url)
+                          deleted_retry_urls.discard(url)
                   else:
                       warnings += 1
-                      failed_urls.append(url)
-                      print(f'::warning::REJECTED {response.status_code} {url}')
+                      if notification_type == 'URL_UPDATED':
+                          failed_updates.add(url)
+                      else:
+                          failed_deletes.add(url)
+                      print(f'::warning::REJECTED {notification_type} {response.status_code} {url}')
                       print(response.text[:2000])
-                      # A daily quota exhaustion affects the whole project. Stop
-                      # immediately and retain the rest for the next quota window.
                       if response.status_code == 429 and any(
                           marker in response.text.lower()
                           for marker in ('quota', 'resource_exhausted', 'rate_limit_exceeded')
                       ):
-                          failed_urls.extend(urls[url_index + 1:])
-                          print('::warning::Google Indexing API daily quota is exhausted; remaining URLs retained for the next run.')
+                          remaining = urls[url_index + 1:]
+                          failed_updates.update(u for kind, u in remaining if kind == 'URL_UPDATED')
+                          failed_deletes.update(u for kind, u in remaining if kind == 'URL_DELETED')
+                          print('::warning::Google Indexing API quota is exhausted; remaining notifications retained for the next run.')
                           break
               except Exception as exc:
                   warnings += 1
-                  failed_urls.append(url)
-                  print(f'::warning::REQUEST FAILED {url}: {exc}')
+                  if notification_type == 'URL_UPDATED':
+                      failed_updates.add(url)
+                  else:
+                      failed_deletes.add(url)
+                  print(f'::warning::REQUEST FAILED {notification_type} {url}: {exc}')
 
-          retry_path.write_text(''.join(u + '\n' for u in dict.fromkeys(failed_urls)))
+          retry_path.write_text(''.join(u + '\\n' for u in sorted(failed_updates)))
+          deleted_retry_path.write_text(''.join(u + '\\n' for u in sorted(failed_deletes)))
+          known_path.write_text(''.join(u + '\\n' for u in sorted(known_urls)))
           print(f'Submission summary: {len(urls) - warnings} accepted, {warnings} warnings; {len(all_urls)} total eligible URLs in sitemap.')
           if warnings:
               print('Some URLs remain in the retry queue for the next run.');
