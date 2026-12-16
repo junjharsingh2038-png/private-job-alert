@@ -114,11 +114,10 @@ async function start(){
   const isExplicitEmployee=roles.some(v=>['employee','job_seeker','job-seeker'].includes(v));
   let isEmployer=!isExplicitEmployee&&(roles.some(v=>['hr','employer'].includes(v))||!!meta.hr_name);
   if(!isExplicitEmployee&&!isEmployer){
-    const [profile,ownedJobs]=await Promise.all([
-      SB.from('hr_profiles').select('id').eq('id',user.id).maybeSingle(),
-      SB.from('jobs').select('id').eq('hr_user_id',user.id).limit(1)
-    ]);
-    isEmployer=!!profile.data||!!(ownedJobs.data||[]).length;
+    // hr_profiles may contain placeholder rows for non-HR users; only an owned job is
+    // reliable legacy evidence when account metadata is absent.
+    const ownedJobs=await SB.from('jobs').select('id').eq('hr_user_id',user.id).limit(1);
+    isEmployer=!!(ownedJobs.data||[]).length;
   }
   if(isEmployer){
     $('loginBox').classList.remove('hidden');
