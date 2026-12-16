@@ -108,6 +108,7 @@ jobs:
           retry_path = pathlib.Path('.github/google-indexing-retry.txt')
           deleted_retry_path = pathlib.Path('.github/google-indexing-deleted-retry.txt')
           known_path = pathlib.Path('.github/google-indexing-known-jobs.txt')
+          lastmod_path = pathlib.Path('.github/google-indexing-lastmod.json')
           def read_set(path):
               try:
                   return {line.strip() for line in path.read_text().splitlines() if line.strip()}
@@ -116,6 +117,13 @@ jobs:
           retry_urls = read_set(retry_path) & set(all_urls)
           deleted_retry_urls = read_set(deleted_retry_path) - set(all_urls)
           known_urls = read_set(known_path)
+          try:
+              accepted_lastmod = json.loads(lastmod_path.read_text()) if lastmod_path.exists() else {}
+              if not isinstance(accepted_lastmod, dict):
+                  accepted_lastmod = {}
+          except (OSError, json.JSONDecodeError):
+              accepted_lastmod = {}
+          current_lastmod = {url: lastmod for lastmod, url in entries}
 
           try:
               cursor = int(cursor_path.read_text().strip()) if cursor_path.exists() else 0
@@ -126,16 +134,23 @@ jobs:
           cursor %= len(all_urls)
 
           batch_size = 200
-          fresh_count = min(batch_size, len(all_urls))
-          fresh_urls = [all_urls[(cursor + i) % len(all_urls)] for i in range(fresh_count)]
+          # Only notify Google for new jobs, changed sitemap lastmod values, or
+          # explicit retries. Accepted unchanged URLs do not consume daily quota.
+          changed_urls = [
+              url for lastmod, url in entries
+              if url not in known_urls or accepted_lastmod.get(url) != lastmod
+          ]
+          candidates = list(dict.fromkeys(sorted(retry_urls) + changed_urls))
+          fresh_count = min(batch_size, len(candidates))
+          fresh_urls = [candidates[(cursor + i) % len(candidates)] for i in range(fresh_count)] if candidates else []
           cursor_path.parent.mkdir(parents=True, exist_ok=True)
-          cursor_path.write_text(str((cursor + fresh_count) % len(all_urls)) + '\n')
+          cursor_path.write_text(str((cursor + fresh_count) % len(candidates) if candidates else 0) + '\n')
 
           # Send URL_DELETED only for URLs this workflow previously had accepted.
           # A missing state file is treated as an empty baseline: no speculative deletes.
           deleted_now = known_urls - set(all_urls)
           delete_queue = list(dict.fromkeys(sorted(deleted_retry_urls) + sorted(deleted_now)))
-          update_queue = list(dict.fromkeys(sorted(retry_urls) + fresh_urls))
+          update_queue = fresh_urls
           urls = [('URL_DELETED', u) for u in delete_queue]
           urls += [('URL_UPDATED', u) for u in update_queue]
           urls = urls[:batch_size]
@@ -167,8 +182,10 @@ jobs:
                       print(f'ACCEPTED {notification_type} {response.status_code} {url}')
                       if notification_type == 'URL_UPDATED':
                           known_urls.add(url)
+                          accepted_lastmod[url] = current_lastmod.get(url, '')
                       else:
                           known_urls.discard(url)
+                          accepted_lastmod.pop(url, None)
                           deleted_retry_urls.discard(url)
                   else:
                       warnings += 1
@@ -195,9 +212,11 @@ jobs:
                       failed_deletes.add(url)
                   print(f'::warning::REQUEST FAILED {notification_type} {url}: {exc}')
 
-          retry_path.write_text(''.join(u + '\n' for u in sorted(failed_updates)))
+          # Store one URL per line so the next run can read the state correctly.
+          retry_path.write_text(''.join(u + '\\n' for u in sorted(failed_updates)))
           deleted_retry_path.write_text(''.join(u + '\\n' for u in sorted(failed_deletes)))
           known_path.write_text(''.join(u + '\\n' for u in sorted(known_urls)))
+          lastmod_path.write_text(json.dumps(accepted_lastmod, indent=2, sort_keys=True) + '\\n')
           print(f'Submission summary: {len(urls) - warnings} accepted, {warnings} warnings; {len(all_urls)} total eligible URLs in sitemap.')
           if warnings:
               print('Some URLs remain in the retry queue for the next run.');
@@ -208,7 +227,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add .github/google-indexing-cursor.txt .github/google-indexing-retry.txt .github/google-indexing-deleted-retry.txt .github/google-indexing-known-jobs.txt
+          git add .github/google-indexing-cursor.txt .github/google-indexing-retry.txt .github/google-indexing-deleted-retry.txt .github/google-indexing-known-jobs.txt .github/google-indexing-lastmod.json
           if ! git diff --cached --quiet; then
             git commit -m "Update Google indexing queue state"
             # Other site workflows may update main while this job is running.
