@@ -113,8 +113,8 @@ jobs:
                   return {line.strip() for line in path.read_text().splitlines() if line.strip()}
               except FileNotFoundError:
                   return set()
-          retry_urls = read_set(retry_path)
-          deleted_retry_urls = read_set(deleted_retry_path)
+          retry_urls = read_set(retry_path) & set(all_urls)
+          deleted_retry_urls = read_set(deleted_retry_path) - set(all_urls)
           known_urls = read_set(known_path)
 
           batch_size = 200
