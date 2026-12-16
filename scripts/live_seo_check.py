@@ -1,0 +1,106 @@
+#!/usr/bin/env python3
+"""Live crawlability monitor for every URL in the production sitemap."""
+import json
+import re
+import sys
+import urllib.request
+import urllib.error
+import xml.etree.ElementTree as ET
+from html.parser import HTMLParser
+
+BASE = "https://privatejobalert.in"
+SITEMAP = BASE + "/sitemap.xml"
+NS = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+
+class PageParser(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.canonical = []
+        self.robots = []
+        self.title = []
+        self.description = []
+        self.jsonld = []
+        self._title = False
+        self._jsonld = False
+        self._buf = []
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag == "link" and a.get("rel", "").lower() == "canonical":
+            self.canonical.append(a.get("href", ""))
+        if tag == "meta" and a.get("name", "").lower() == "robots":
+            self.robots.append(a.get("content", ""))
+        if tag == "meta" and a.get("name", "").lower() == "description":
+            self.description.append(a.get("content", ""))
+        if tag == "title":
+            self._title, self._buf = True, []
+        if tag == "script" and a.get("type", "").lower() == "application/ld+json":
+            self._jsonld, self._buf = True, []
+    def handle_data(self, data):
+        if self._title or self._jsonld:
+            self._buf.append(data)
+    def handle_endtag(self, tag):
+        if tag == "title" and self._title:
+            self.title.append("".join(self._buf).strip())
+            self._title, self._buf = False, []
+        if tag == "script" and self._jsonld:
+            self.jsonld.append("".join(self._buf))
+            self._jsonld, self._buf = False, []
+
+def get(url):
+    req = urllib.request.Request(url, headers={"User-Agent": "PrivateJobAlert-SEO-Monitor/1.0"})
+    with urllib.request.urlopen(req, timeout=35) as response:
+        return response.status, response.headers, response.read()
+
+errors, checked = [], 0
+try:
+    status, headers, body = get(SITEMAP)
+    if status != 200:
+        raise RuntimeError(f"Sitemap returned HTTP {status}")
+    root = ET.fromstring(body)
+    urls = [n.text.strip() for n in root.findall(".//sm:loc", NS) if n.text]
+    if not urls:
+        raise RuntimeError("Sitemap contains no URLs")
+    if len(urls) != len(set(urls)):
+        raise RuntimeError("Sitemap contains duplicate URLs")
+    for url in urls:
+        if not url.startswith(BASE + "/"):
+            errors.append(f"External or unexpected sitemap URL: {url}")
+            continue
+        try:
+            code, response_headers, raw = get(url)
+            checked += 1
+            if code != 200:
+                errors.append(f"HTTP {code}: {url}")
+                continue
+            html = raw.decode("utf-8", "replace")
+            parser = PageParser()
+            parser.feed(html)
+            xrobots = response_headers.get("X-Robots-Tag", "").lower()
+            robots = " ".join(parser.robots).lower()
+            if "noindex" in xrobots or "none" in xrobots or "noindex" in robots or "none" in robots:
+                errors.append(f"Indexing blocked by robots directive: {url}")
+            if parser.canonical != [url]:
+                errors.append(f"Canonical missing, duplicate, or mismatched: {url}")
+            if len(parser.title) != 1 or not parser.title[0]:
+                errors.append(f"Missing or duplicate title: {url}")
+            if len(parser.description) != 1 or not 70 <= len(parser.description[0]) <= 160:
+                errors.append(f"Missing/invalid meta description: {url}")
+            for raw_schema in parser.jsonld:
+                try:
+                    json.loads(raw_schema)
+                except json.JSONDecodeError:
+                    errors.append(f"Invalid JSON-LD: {url}")
+                    break
+            if re.fullmatch(re.escape(BASE) + r"/jobs/[a-z0-9-]+/", url):
+                if not any('"@type": "JobPosting"' in s or '"@type":"JobPosting"' in s for s in parser.jsonld):
+                    errors.append(f"JobPosting schema missing: {url}")
+        except (urllib.error.URLError, TimeoutError, ValueError) as exc:
+            errors.append(f"Fetch/parse failure for {url}: {exc}")
+    print(json.dumps({"sitemap_urls": len(urls), "pages_checked": checked, "errors": errors}, indent=2))
+except Exception as exc:
+    errors.append(f"Monitor could not complete: {exc}")
+    print(json.dumps({"pages_checked": checked, "errors": errors}, indent=2))
+if errors:
+    print(f"SEO LIVE CHECK FAILED: {len(errors)} issue(s)", file=sys.stderr)
+    sys.exit(1)
+print(f"SEO LIVE CHECK PASSED: {checked} sitemap pages returned HTTP 200 and passed metadata checks.")
