@@ -213,10 +213,10 @@ jobs:
                   print(f'::warning::REQUEST FAILED {notification_type} {url}: {exc}')
 
           # Store one URL per line so the next run can read the state correctly.
-          retry_path.write_text(''.join(u + '\\n' for u in sorted(failed_updates)))
-          deleted_retry_path.write_text(''.join(u + '\\n' for u in sorted(failed_deletes)))
-          known_path.write_text(''.join(u + '\\n' for u in sorted(known_urls)))
-          lastmod_path.write_text(json.dumps(accepted_lastmod, indent=2, sort_keys=True) + '\\n')
+          retry_path.write_text(''.join(u + '\n' for u in sorted(failed_updates)))
+          deleted_retry_path.write_text(''.join(u + '\n' for u in sorted(failed_deletes)))
+          known_path.write_text(''.join(u + '\n' for u in sorted(known_urls)))
+          lastmod_path.write_text(json.dumps(accepted_lastmod, indent=2, sort_keys=True) + '\n')
           print(f'Submission summary: {len(urls) - warnings} accepted, {warnings} warnings; {len(all_urls)} total eligible URLs in sitemap.')
           if warnings:
               print('Some URLs remain in the retry queue for the next run.');
