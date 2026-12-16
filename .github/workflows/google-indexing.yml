@@ -7,9 +7,9 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/google-indexing.yml'
-  # Daily safety run (09:07 IST).
+  # Daily retry run after Google's Pacific-time daily quota reset (14:07 IST).
   schedule:
-    - cron: '37 3 * * *'
+    - cron: '37 8 * * *'
   # Also submit immediately after the updated site is successfully deployed.
   workflow_run:
     workflows: ["Deploy GitHub Pages"]
