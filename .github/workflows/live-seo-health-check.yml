@@ -30,7 +30,10 @@ jobs:
       - name: Check live sitemap and every public URL
         id: seo
         continue-on-error: true
-        run: python scripts/live_seo_check.py | tee live-seo-report.json
+        shell: bash
+        run: |
+          set -o pipefail
+          python scripts/live_seo_check.py | tee live-seo-report.json
       - name: Create or update SEO health issue when checks fail
         if: steps.seo.outcome == 'failure'
         env:
