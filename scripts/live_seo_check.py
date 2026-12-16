@@ -97,7 +97,7 @@ try:
                 # remain crawlable vacancy pages, but are not eligible for JobPosting
                 # markup. Mirror that exact rule to avoid false-positive alerts.
                 description_match = re.search(
-                    r"<h3>\\s*Job Description\\s*</h3>(.*?)<h3>\\s*How to Apply\\s*</h3>",
+                    r"<h3>\s*Job Description\s*</h3>(.*?)<h3>\s*How to Apply\s*</h3>",
                     html,
                     flags=re.IGNORECASE | re.DOTALL,
                 )
