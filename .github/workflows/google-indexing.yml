@@ -56,9 +56,24 @@ jobs:
           data = json.loads(key_path.read_text())
           creds = service_account.Credentials.from_service_account_info(
               data,
-              scopes=['https://www.googleapis.com/auth/indexing'],
+              scopes=['https://www.googleapis.com/auth/indexing', 'https://www.googleapis.com/auth/webmasters'],
           )
           session = AuthorizedSession(creds)
+
+          # Ask Search Console to reprocess the complete sitemap (jobs + public posts).
+          # This is separate from Indexing API notifications, which are only for JobPosting pages.
+          sitemap_url = 'https://privatejobalert.in/sitemap.xml'
+          site_property = 'https://privatejobalert.in/'
+          try:
+              sc_url = 'https://www.googleapis.com/webmasters/v3/sites/' + requests.utils.quote(site_property, safe='') + '/sitemaps/' + requests.utils.quote(sitemap_url, safe='')
+              sc_response = session.put(sc_url, timeout=30)
+              if sc_response.ok:
+                  print(f'SEARCH CONSOLE SITEMAP SUBMITTED {sc_response.status_code}: {sitemap_url}')
+              else:
+                  print(f'::warning::SEARCH CONSOLE SITEMAP SUBMISSION NOT CONFIRMED {sc_response.status_code}: {sc_response.text[:1200]}')
+          except Exception as exc:
+              print(f'::warning::SEARCH CONSOLE SITEMAP SUBMISSION ERROR: {exc}')
+
           # Retry temporary Google API throttling/server errors automatically.
           retry = Retry(total=4, connect=4, read=4, status=4,
                         backoff_factor=2, status_forcelist=[429, 500, 502, 503, 504],
