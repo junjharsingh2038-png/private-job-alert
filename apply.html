@@ -107,8 +107,24 @@ async function start(){
     $('loginBtn').href='seeker.html?apply='+encodeURIComponent(jobId);
     return;
   }
-  // Any authenticated account (Employee or HR) may apply for a job.
-  // The application is always linked to the currently signed-in user.
+  // Applications are for job seekers only; employer accounts must not apply.
+  const meta=user.user_metadata||{};
+  const accountRole=String(meta.account_type||meta.role||'').toLowerCase();
+  let isEmployer=['hr','employer'].includes(accountRole)||!!meta.hr_name||!!meta.company;
+  if(!isEmployer){
+    const [profile,ownedJobs]=await Promise.all([
+      SB.from('hr_profiles').select('id').eq('id',user.id).maybeSingle(),
+      SB.from('jobs').select('id').eq('hr_user_id',user.id).limit(1)
+    ]);
+    isEmployer=!!profile.data||!!(ownedJobs.data||[]).length;
+  }
+  if(isEmployer){
+    $('loginBox').classList.remove('hidden');
+    $('loginBox').querySelector('h2').textContent='Employee Account Required';
+    $('loginBox').querySelector('p').textContent='This is an HR / Employer account. Please sign in with an Employee / Job Seeker account to apply for vacancies.';
+    $('loginBtn').href='/account.html?role=employee';
+    return;
+  }
   const existing=await SB.from('applications').select('id').eq('job_id',jobId).eq('candidate_user_id',user.id).maybeSingle();
   if(existing.error){$('loginBox').classList.remove('hidden');$('loginBox').querySelector('h2').textContent='Unable to check application';$('loginBox').querySelector('p').textContent=existing.error.message;return}
   if(existing.data){
@@ -131,6 +147,9 @@ $('applyForm').addEventListener('submit',async e=>{
   if(!user||!job)return;
   const f=new FormData(e.target),file=f.get('resume');
   if(!file||!file.size||file.size>5*1024*1024){showMsg('Resume must be PDF/DOC/DOCX and maximum 5 MB.','danger');return}
+  const ext=(file.name.split('.').pop()||'').toLowerCase();
+  const allowedTypes=['application/pdf','application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+  if(!['pdf','doc','docx'].includes(ext)||(file.type&&!allowedTypes.includes(file.type))){showMsg('Please upload a valid PDF, DOC or DOCX resume.','danger');return}
   if(!job.hr_email){showMsg('This job has no HR email configured.','danger');return}
   showMsg('Checking application...');
   try{
