@@ -117,11 +117,19 @@ jobs:
           deleted_retry_urls = read_set(deleted_retry_path) - set(all_urls)
           known_urls = read_set(known_path)
 
+          try:
+              cursor = int(cursor_path.read_text().strip()) if cursor_path.exists() else 0
+          except (ValueError, OSError):
+              cursor = 0
+          if cursor < 0:
+              cursor = 0
+          cursor %= len(all_urls)
+
           batch_size = 200
           fresh_count = min(batch_size, len(all_urls))
           fresh_urls = [all_urls[(cursor + i) % len(all_urls)] for i in range(fresh_count)]
           cursor_path.parent.mkdir(parents=True, exist_ok=True)
-          cursor_path.write_text(str((cursor + fresh_count) % len(all_urls)) + '\\n')
+          cursor_path.write_text(str((cursor + fresh_count) % len(all_urls)) + '\n')
 
           # Send URL_DELETED only for URLs this workflow previously had accepted.
           # A missing state file is treated as an empty baseline: no speculative deletes.
@@ -187,7 +195,7 @@ jobs:
                       failed_deletes.add(url)
                   print(f'::warning::REQUEST FAILED {notification_type} {url}: {exc}')
 
-          retry_path.write_text(''.join(u + '\\n' for u in sorted(failed_updates)))
+          retry_path.write_text(''.join(u + '\n' for u in sorted(failed_updates)))
           deleted_retry_path.write_text(''.join(u + '\\n' for u in sorted(failed_deletes)))
           known_path.write_text(''.join(u + '\\n' for u in sorted(known_urls)))
           print(f'Submission summary: {len(urls) - warnings} accepted, {warnings} warnings; {len(all_urls)} total eligible URLs in sitemap.')
@@ -200,7 +208,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add .github/google-indexing-cursor.txt .github/google-indexing-retry.txt
+          git add .github/google-indexing-cursor.txt .github/google-indexing-retry.txt .github/google-indexing-deleted-retry.txt .github/google-indexing-known-jobs.txt
           if ! git diff --cached --quiet; then
             git commit -m "Update Google indexing queue state"
             # Other site workflows may update main while this job is running.
