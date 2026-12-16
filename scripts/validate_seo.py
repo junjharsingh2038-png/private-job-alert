@@ -145,14 +145,17 @@ for page in job_pages:
         except json.JSONDecodeError as exc:
             fail(f"{page.relative_to(ROOT)} has invalid JSON-LD: {exc}")
     postings = [s for s in schemas if s.get("@type") == "JobPosting"]
-    if len(postings) != 1:
-        fail(f"{page.relative_to(ROOT)} must contain exactly one JobPosting schema")
-    posting = postings[0]
-    for field in ("title", "description", "datePosted", "hiringOrganization", "url"):
-        if not posting.get(field):
-            fail(f"{page.relative_to(ROOT)} JobPosting is missing {field}")
-    if posting["url"] != expected:
-        fail(f"{page.relative_to(ROOT)} JobPosting URL does not match its canonical URL")
+    visible_text = re.sub(r"<[^>]+>", " ", html)
+    description_words = re.findall(r"[A-Za-z0-9]+", visible_text)
+    if len(postings) > 1:
+        fail(f"{page.relative_to(ROOT)} must not contain duplicate JobPosting schemas")
+    if postings:
+        posting = postings[0]
+        for field in ("title", "description", "datePosted", "hiringOrganization", "url"):
+            if not posting.get(field):
+                fail(f"{page.relative_to(ROOT)} JobPosting is missing {field}")
+        if posting["url"] != expected:
+            fail(f"{page.relative_to(ROOT)} JobPosting URL does not match its canonical URL")
 
 post_pages = sorted((ROOT / "posts").glob("*/index.html")) if (ROOT / "posts").exists() else []
 post_urls = {f"{BASE}/posts/{page.parent.name}/" for page in post_pages}

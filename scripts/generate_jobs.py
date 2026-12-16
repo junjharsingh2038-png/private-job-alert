@@ -16,10 +16,39 @@ ROOT = Path(__file__).resolve().parents[1]
 JOBS_DIR = ROOT / 'jobs'
 JOBS_DIR.mkdir(exist_ok=True)
 
-params = urllib.parse.urlencode({'select': 'id,title,company,company_name,company_logo,location,city,state,qualification,salary,lastdate,job_type,type,description,hr_email,created_at,experience','is_active': 'eq.true','order': 'created_at.desc','limit': '1000'})
-request = urllib.request.Request(f'{SUPABASE_URL}/rest/v1/jobs?{params}', headers={'apikey': SUPABASE_KEY, 'Authorization': f'Bearer {SUPABASE_KEY}'})
-with urllib.request.urlopen(request, timeout=30) as response:
-    jobs = json.loads(response.read().decode('utf-8'))
+def fetch_all_rows(table, params, page_size=1000):
+    """Read every matching Supabase row in stable, bounded pages (never silently stop at 1,000)."""
+    rows = []
+    offset = 0
+    while True:
+        page_params = dict(params)
+        page_params['limit'] = str(page_size)
+        query = urllib.parse.urlencode(page_params)
+        request = urllib.request.Request(
+            f'{SUPABASE_URL}/rest/v1/{table}?{query}',
+            headers={
+                'apikey': SUPABASE_KEY,
+                'Authorization': f'Bearer {SUPABASE_KEY}',
+                'Range-Unit': 'items',
+                'Range': f'{offset}-{offset + page_size - 1}',
+            },
+        )
+        with urllib.request.urlopen(request, timeout=45) as response:
+            batch = json.loads(response.read().decode('utf-8'))
+        if not isinstance(batch, list):
+            raise RuntimeError(f'Supabase returned a non-list response for {table}; refusing an incomplete SEO build.')
+        rows.extend(batch)
+        print(f'Supabase {table}: fetched {len(rows)} rows so far.')
+        if len(batch) < page_size:
+            break
+        offset += page_size
+    return rows
+
+jobs = fetch_all_rows('jobs', {
+    'select': 'id,title,company,company_name,company_logo,location,city,state,qualification,salary,lastdate,job_type,type,description,hr_email,created_at,experience',
+    'is_active': 'eq.true',
+    'order': 'created_at.desc,id.asc',
+})
 
 # Do not publish expired vacancies as active JobPosting pages.
 today = datetime.now(timezone.utc).date()
@@ -156,9 +185,6 @@ def seo_exclusion_reason(job):
     )
     if any(signal in lowered for signal in candidate_signals):
         return 'candidate profile or job-seeker CV, not a vacancy'
-    words = re.findall(r"[A-Za-z0-9]+", description)
-    if len(words) < 30:
-        return f'incomplete vacancy description ({len(words)} words; minimum 30 for SEO publication)'
     if not clean_text(job.get('title')) or not clean_text(job.get('company')):
         return 'missing job title or employer'
     return None
@@ -264,12 +290,20 @@ def page(job, related_links):
     salary_data = salary_schema(raw_salary)
     if salary_data:
         job_schema['baseSalary'] = salary_data
-    schema = json.dumps(job_schema, ensure_ascii=False).replace('</', '<\\/')
+    description_word_count = len(re.findall(r"[A-Za-z0-9]+", clean_description(job.get('description'))))
+    # Keep every active vacancy discoverable as a normal page. Add JobPosting
+    # structured data only when the employer supplied a substantive description.
+    schema_script = (
+        '<script type="application/ld+json">' +
+        json.dumps(job_schema, ensure_ascii=False).replace('</', '<\\/') +
+        '</script>'
+        if description_word_count >= 30 else ''
+    )
     breadcrumb = json.dumps({'@context': 'https://schema.org','@type': 'BreadcrumbList','itemListElement': [{'@type': 'ListItem','position': 1,'name': 'Home','item': f'{BASE}/'},{'@type': 'ListItem','position': 2,'name': 'Latest Jobs','item': f'{BASE}/jobs/'},{'@type': 'ListItem','position': 3,'name': raw_title,'item': url}]}, ensure_ascii=False).replace('</', '<\\/')
     related_html = ''.join(f'<li><a href="{escape(rurl)}">{escape(rtitle)} – {escape(rcompany)}</a></li>' for rurl,rtitle,rcompany,_,_ in related_links if rurl != url)
     related_section = f'<section><h3>More Private Jobs in India</h3><ul>{related_html}</ul><p><a href="../../jobs/">View all latest private jobs in India →</a></p></section>' if related_html else '<p><a href="../../jobs/">View all latest private jobs in India →</a></p>'
-    html = '''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>__SEO_TITLE__</title><meta name="description" content="__META_DESCRIPTION__"><meta name="robots" content="index,follow,max-image-preview:large"><link rel="canonical" href="__URL__"><meta property="og:type" content="website"><meta property="og:title" content="__TITLE__ | __COMPANY__ | Private Jobs India"><meta property="og:description" content="__META_DESCRIPTION__"><meta property="og:url" content="__URL__"><meta property="og:image" content="__LOGO__"><meta property="og:image:alt" content="__COMPANY__ logo"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="__TITLE__ | __COMPANY__"><meta name="twitter:description" content="__META_DESCRIPTION__"><meta name="twitter:image" content="__LOGO__"><link rel="icon" href="__LOGO__"><link rel="apple-touch-icon" href="__LOGO__"><link rel="stylesheet" href="../../style.css"><script defer src="../../analytics.js"></script><script type="application/ld+json">__SCHEMA__</script><script type="application/ld+json">__BREADCRUMB__</script></head><body><header><div class="brand">💼 PRIVATE JOB ALERT INDIA</div><nav><a href="../../">Home</a><a href="../../#jobs">Latest Jobs</a><a href="../../categories/">Job Categories</a></nav></header><main><article class="job" style="max-width:900px;margin:30px auto"><p class="muted"><a href="../../">Home</a> › <a href="../../#jobs">Latest Jobs</a> › __TITLE__</p><h1>__TITLE__</h1><h2>__COMPANY__</h2><p class="muted">📍 __LOCATION__ &nbsp; 🎓 __QUALIFICATION__ &nbsp; 💰 __SALARY__ &nbsp; 🧑‍💼 __EXPERIENCE__ &nbsp; 🕒 __JOB_TYPE__</p><p>__SEO_INTRO__</p><hr><h3>Job Description</h3>__DESCRIPTION__<h3>How to Apply</h3><p>Click Apply Now and submit your candidate details and resume. Your application will be sent to the HR email configured for this vacancy.</p><button class="apply" id="applyButton">Apply Now →</button><a class="apply" style="margin-left:10px;background:#ff6b1a" href="__POSTER_URL__">Share Job Poster ↗</a>__RELATED_SECTION__</article></main><div id="modal" class="modal hidden"><div class="box"><button class="close" onclick="closeModal()">×</button><div id="modalContent"></div></div></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="../../app.js"></script><script>document.getElementById("applyButton").addEventListener("click", async function () {const r = await sb.from("jobs").select("id,title,company,location,qualification,salary,job_type,description,hr_email,created_at").eq("id", __JOB_ID__).eq("is_active", true).single();if (r.error || !r.data) { alert("This job is no longer available."); return; }openApply(r.data);});</script><script defer src="../../site-auth-header.js?v=global-auth-20261215b"></script></body></html>'''
-    return html.replace('__TITLE__', title).replace('__SEO_TITLE__', seo_title).replace('__COMPANY__', company).replace('__LOCATION__', location).replace('__QUALIFICATION__', qualification).replace('__EXPERIENCE__', experience).replace('__SALARY__', salary).replace('__JOB_TYPE__', job_type).replace('__SEO_INTRO__', escape(('Fresher Job Alert: ' if fresher_role else 'Job Alert: ') + 'Find this ' + raw_title + ' vacancy on Private Job Alert. Explore eligibility, company details and application information before applying. Free job alerts help candidates discover new private-sector opportunities.')).replace('__DESCRIPTION__', schema_description).replace('__META_DESCRIPTION__', meta_description).replace('__URL__', safe_url).replace('__LOGO__', safe_logo).replace('__SCHEMA__', schema).replace('__BREADCRUMB__', breadcrumb).replace('__JOB_ID__', json.dumps(jid)).replace('__POSTER_URL__', escape(f'{BASE}/jobs/view.html?id={urllib.parse.quote(jid)}&share=1', quote=True)).replace('__RELATED_SECTION__', related_section)
+    html = '''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>__SEO_TITLE__</title><meta name="description" content="__META_DESCRIPTION__"><meta name="robots" content="index,follow,max-image-preview:large"><link rel="canonical" href="__URL__"><meta property="og:type" content="website"><meta property="og:title" content="__TITLE__ | __COMPANY__ | Private Jobs India"><meta property="og:description" content="__META_DESCRIPTION__"><meta property="og:url" content="__URL__"><meta property="og:image" content="__LOGO__"><meta property="og:image:alt" content="__COMPANY__ logo"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="__TITLE__ | __COMPANY__"><meta name="twitter:description" content="__META_DESCRIPTION__"><meta name="twitter:image" content="__LOGO__"><link rel="icon" href="__LOGO__"><link rel="apple-touch-icon" href="__LOGO__"><link rel="stylesheet" href="../../style.css"><script defer src="../../analytics.js"></script>__SCHEMA_SCRIPT__<script type="application/ld+json">__BREADCRUMB__</script></head><body><header><div class="brand">💼 PRIVATE JOB ALERT INDIA</div><nav><a href="../../">Home</a><a href="../../#jobs">Latest Jobs</a><a href="../../categories/">Job Categories</a></nav></header><main><article class="job" style="max-width:900px;margin:30px auto"><p class="muted"><a href="../../">Home</a> › <a href="../../#jobs">Latest Jobs</a> › __TITLE__</p><h1>__TITLE__</h1><h2>__COMPANY__</h2><p class="muted">📍 __LOCATION__ &nbsp; 🎓 __QUALIFICATION__ &nbsp; 💰 __SALARY__ &nbsp; 🧑‍💼 __EXPERIENCE__ &nbsp; 🕒 __JOB_TYPE__</p><p>__SEO_INTRO__</p><hr><h3>Job Description</h3>__DESCRIPTION__<h3>How to Apply</h3><p>Click Apply Now and submit your candidate details and resume. Your application will be sent to the HR email configured for this vacancy.</p><button class="apply" id="applyButton">Apply Now →</button><a class="apply" style="margin-left:10px;background:#ff6b1a" href="__POSTER_URL__">Share Job Poster ↗</a>__RELATED_SECTION__</article></main><div id="modal" class="modal hidden"><div class="box"><button class="close" onclick="closeModal()">×</button><div id="modalContent"></div></div></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="../../app.js"></script><script>document.getElementById("applyButton").addEventListener("click", async function () {const r = await sb.from("jobs").select("id,title,company,location,qualification,salary,job_type,description,hr_email,created_at").eq("id", __JOB_ID__).eq("is_active", true).single();if (r.error || !r.data) { alert("This job is no longer available."); return; }openApply(r.data);});</script><script defer src="../../site-auth-header.js?v=global-auth-20261215b"></script></body></html>'''
+    return html.replace('__TITLE__', title).replace('__SEO_TITLE__', seo_title).replace('__COMPANY__', company).replace('__LOCATION__', location).replace('__QUALIFICATION__', qualification).replace('__EXPERIENCE__', experience).replace('__SALARY__', salary).replace('__JOB_TYPE__', job_type).replace('__SEO_INTRO__', escape(('Fresher Job Alert: ' if fresher_role else 'Job Alert: ') + 'Find this ' + raw_title + ' vacancy on Private Job Alert. Explore eligibility, company details and application information before applying. Free job alerts help candidates discover new private-sector opportunities.')).replace('__DESCRIPTION__', schema_description).replace('__META_DESCRIPTION__', meta_description).replace('__URL__', safe_url).replace('__LOGO__', safe_logo).replace('__SCHEMA_SCRIPT__', schema_script).replace('__BREADCRUMB__', breadcrumb).replace('__JOB_ID__', json.dumps(jid)).replace('__POSTER_URL__', escape(f'{BASE}/jobs/view.html?id={urllib.parse.quote(jid)}&share=1', quote=True)).replace('__RELATED_SECTION__', related_section)
 
 urls = [f'{BASE}/', f'{BASE}/categories/', f'{BASE}/jobs/']
 active = set(); job_links = []

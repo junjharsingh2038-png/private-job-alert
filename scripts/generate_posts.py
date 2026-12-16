@@ -21,23 +21,41 @@ POSTS_DIR.mkdir(exist_ok=True)
 SITEMAP = ROOT / "sitemap.xml"
 FEED = ROOT / "public-community-feed-20261214.js"
 
-def fetch(table, params):
-    query = urllib.parse.urlencode(params)
-    request = urllib.request.Request(
-        f"{SUPABASE_URL}/rest/v1/{table}?{query}",
-        headers={"apikey": SUPABASE_KEY, "Authorization": f"Bearer {SUPABASE_KEY}"},
-    )
-    with urllib.request.urlopen(request, timeout=30) as response:
-        return json.loads(response.read().decode("utf-8"))
+def fetch(table, params, page_size=1000):
+    """Fetch all matching rows using Supabase range pagination."""
+    rows = []
+    offset = 0
+    while True:
+        page_params = dict(params)
+        page_params["limit"] = str(page_size)
+        query = urllib.parse.urlencode(page_params)
+        request = urllib.request.Request(
+            f"{SUPABASE_URL}/rest/v1/{table}?{query}",
+            headers={
+                "apikey": SUPABASE_KEY,
+                "Authorization": f"Bearer {SUPABASE_KEY}",
+                "Range-Unit": "items",
+                "Range": f"{offset}-{offset + page_size - 1}",
+            },
+        )
+        with urllib.request.urlopen(request, timeout=45) as response:
+            batch = json.loads(response.read().decode("utf-8"))
+        if not isinstance(batch, list):
+            raise RuntimeError(f"Supabase returned a non-list response for {table}; refusing an incomplete post sync.")
+        rows.extend(batch)
+        print(f"Supabase {table}: fetched {len(rows)} rows so far.")
+        if len(batch) < page_size:
+            break
+        offset += page_size
+    return rows
 
 posts = fetch("social_posts", {
     "select": "id,author_id,content,image_url,created_at,moderation_status",
     "moderation_status": "eq.approved",
-    "order": "created_at.desc",
-    "limit": "1000",
+    "order": "created_at.desc,id.asc",
 })
-# A public page must contain meaningful post content, not an empty or deleted record.
-posts = [p for p in posts if str(p.get("content") or "").strip() and len(str(p.get("content") or "").strip()) >= 40]
+# Publish every non-empty approved public post. Empty/deleted records are not content pages.
+posts = [p for p in posts if str(p.get("content") or "").strip()]
 print(f"Approved public posts eligible for SEO pages: {len(posts)}")
 
 def plain_text(value):
