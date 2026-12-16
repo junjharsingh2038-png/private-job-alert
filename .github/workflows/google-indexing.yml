@@ -180,5 +180,19 @@ jobs:
           git add .github/google-indexing-cursor.txt .github/google-indexing-retry.txt
           if ! git diff --cached --quiet; then
             git commit -m "Update Google indexing queue state"
-            git push
+            # Other site workflows may update main while this job is running.
+            # Rebase the queue-state commit and retry instead of failing on a
+            # non-fast-forward push; never force-push shared main.
+            for attempt in 1 2 3; do
+              if git push; then
+                break
+              fi
+              if [ "$attempt" -eq 3 ]; then
+                echo "::error::Could not save Google indexing state after 3 push attempts."
+                exit 1
+              fi
+              git fetch origin main
+              git rebase origin/main
+              sleep $((attempt * 2))
+            done
           fi
