@@ -110,8 +110,10 @@ async function start(){
   // Applications are for job seekers only; employer accounts must not apply.
   const meta=user.user_metadata||{};
   const accountRole=String(meta.account_type||meta.role||'').toLowerCase();
-  let isEmployer=['hr','employer'].includes(accountRole)||!!meta.hr_name||!!meta.company;
-  if(!isEmployer){
+  // An explicit employee role always takes priority over optional company/profile fields.
+  const isExplicitEmployee=['employee','job_seeker','job-seeker'].includes(accountRole);
+  let isEmployer=!isExplicitEmployee&&(['hr','employer'].includes(accountRole)||!!meta.hr_name);
+  if(!isExplicitEmployee&&!isEmployer){
     const [profile,ownedJobs]=await Promise.all([
       SB.from('hr_profiles').select('id').eq('id',user.id).maybeSingle(),
       SB.from('jobs').select('id').eq('hr_user_id',user.id).limit(1)
