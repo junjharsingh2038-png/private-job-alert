@@ -1,0 +1,50 @@
+name: Live SEO Health Check
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '30 3 * * *'
+  workflow_run:
+    workflows: ["Deploy GitHub Pages"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: live-seo-health-check
+  cancel-in-progress: false
+
+jobs:
+  live-check:
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Check live sitemap and every public URL
+        id: seo
+        continue-on-error: true
+        run: python scripts/live_seo_check.py | tee live-seo-report.json
+      - name: Create or update SEO health issue when checks fail
+        if: steps.seo.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          title="Automated SEO health check needs attention"
+          body="The scheduled live SEO monitor found production crawlability issues.\n\nRun: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}\n\nReport:\n\n\x60\x60\x60json\n$(cat live-seo-report.json 2>/dev/null || echo '{}')\n\x60\x60\x60\n\nPlease inspect the affected URLs and repair the source/generator. The monitor does not rewrite live content automatically."
+          existing=$(gh issue list --state open --search "$title in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body "$body"
+          else
+            gh issue create --title "$title" --body "$body"
+          fi
+      - name: Fail workflow if production SEO checks failed
+        if: steps.seo.outcome == 'failure'
+        run: exit 1

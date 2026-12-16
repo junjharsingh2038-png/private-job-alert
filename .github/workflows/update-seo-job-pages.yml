@@ -7,6 +7,8 @@ on:
     paths:
       - 'scripts/generate_jobs.py'
       - 'scripts/validate_seo.py'
+      - 'scripts/generate_posts.py'
+      - 'public-community-feed-20261214.js'
       - 'analytics.js'
       - '.github/workflows/update-seo-job-pages.yml'
   # Poll active Supabase jobs every 15 minutes; no per-job manual action.

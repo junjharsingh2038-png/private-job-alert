@@ -87,6 +87,31 @@ for url in locations:
         target = ROOT / "index.html"
     if not target.is_file():
         fail(f"sitemap URL has no matching published file: {url}")
+    # Every sitemap URL must have crawlable metadata and a self-consistent canonical.
+    parser = HeadParser()
+    parser.feed(target.read_text(encoding="utf-8"))
+    if len(parser.canonicals) != 1 or parser.canonicals[0] != url:
+        fail(f"{target.relative_to(ROOT)} must have exactly one canonical matching sitemap URL")
+    robots = getattr(parser, "robots", [])
+    if len(robots) != 1 or any(token in robots[0].lower() for token in ("noindex", "none")):
+        fail(f"{target.relative_to(ROOT)} must have exactly one indexable robots meta directive")
+    if len(parser.titles) != 1 or not parser.titles[0]:
+        fail(f"{target.relative_to(ROOT)} must have exactly one non-empty title")
+    if len(parser.descriptions) != 1 or not 70 <= len(parser.descriptions[0]) <= 160:
+        fail(f"{target.relative_to(ROOT)} must have one meta description between 70 and 160 characters")
+    for raw in parser.jsonld:
+        try:
+            json.loads(raw)
+        except json.JSONDecodeError as exc:
+            fail(f"{target.relative_to(ROOT)} has invalid JSON-LD: {exc}")
+    if not url.startswith(BASE + "/") and url != BASE + "/":
+        fail(f"URL is outside the configured site: {url}")
+    path = url[len(BASE):].lstrip("/")
+    target = ROOT / path / "index.html" if path.endswith("/") or not path else ROOT / path
+    if url == BASE + "/":
+        target = ROOT / "index.html"
+    if not target.is_file():
+        fail(f"sitemap URL has no matching published file: {url}")
 
 home_parser = HeadParser()
 home_parser.feed((ROOT / "index.html").read_text(encoding="utf-8"))
