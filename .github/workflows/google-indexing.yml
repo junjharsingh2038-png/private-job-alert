@@ -127,7 +127,7 @@ jobs:
 
           warnings = 0
           failed_urls = []
-          for url in urls:
+          for url_index, url in enumerate(urls):
               try:
                   page = requests.get(url, timeout=30, headers={'User-Agent': 'PrivateJobAlert-SEO-Validator/1.0'})
                   if page.status_code != 200:
@@ -152,6 +152,15 @@ jobs:
                       failed_urls.append(url)
                       print(f'::warning::REJECTED {response.status_code} {url}')
                       print(response.text[:2000])
+                      # A daily quota exhaustion affects the whole project. Stop
+                      # immediately and retain the rest for the next quota window.
+                      if response.status_code == 429 and any(
+                          marker in response.text.lower()
+                          for marker in ('quota', 'resource_exhausted', 'rate_limit_exceeded')
+                      ):
+                          failed_urls.extend(urls[url_index + 1:])
+                          print('::warning::Google Indexing API daily quota is exhausted; remaining URLs retained for the next run.')
+                          break
               except Exception as exc:
                   warnings += 1
                   failed_urls.append(url)
