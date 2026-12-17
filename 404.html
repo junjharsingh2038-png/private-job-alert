@@ -32,11 +32,22 @@ body{font-family:Arial,sans-serif;margin:0;background:#f4f7fb;color:#17243a}.wra
  const status=document.getElementById("status"),heading=document.getElementById("heading"),actions=document.getElementById("actions");
  if(match){
   try{
-   const id=match[1];
-   const response=await fetch("https://rlidcatrwonemshwzafp.supabase.co/rest/v1/jobs?select=id&id=eq."+encodeURIComponent(id)+"&limit=1",{headers:{apikey:"sb_publishable_ocJhWyfPg9rVhYROn_Vj0Q_DSSgxeuE",Accept:"application/json"},cache:"no-store"});
-   if(response.ok){const rows=await response.json();if(rows.length&&rows[0].id){status.textContent="Job found. Opening the correct job details page…";location.replace(base+"jobs/view.html?id="+encodeURIComponent(rows[0].id)+"&share=1");return;}}
+   const suffix=match[1].toLowerCase();
+   const response=await fetch("https://rlidcatrwonemshwzafp.supabase.co/rest/v1/jobs?select=id,title,company&is_active=eq.true&limit=1000",{headers:{apikey:"sb_publishable_ocJhWyfPg9rVhYROn_Vj0Q_DSSgxeuE",Accept:"application/json"},cache:"no-store"});
+   if(response.ok){
+    const rows=await response.json();
+    const job=rows.find(row=>String(row.id||"").slice(0,8).toLowerCase()===suffix);
+    if(job&&job.id){
+     const slug=value=>String(value||"").trim().toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"job";
+     const canonical="/jobs/"+slug(job.title)+"-"+slug(job.company)+"-"+String(job.id).slice(0,8)+"/";
+     status.textContent="Job found. Opening the correct job page…";
+     location.replace(canonical);
+     return;
+    }
+   }
   }catch(e){console.warn("Legacy job link lookup failed",e);}
  }
+
  heading.textContent="This page could not be found";
  status.textContent="This link may be old or the vacancy may have been removed. You can browse the latest available jobs.";
  actions.hidden=false;
