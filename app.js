@@ -21,7 +21,7 @@ const PJA_STATIC_JOB_PATHS={
  "7f041403-e3a1-4308-8727-2eeccb70c33d":"mis-executive-genus-power-infrastructure-ltd-7f041403",
  "e858e26b-0498-4363-a242-8214f27f60ce":"odia-admin-invesmate-e858e26b"
 };
-function jobPageUrl(j){const id=String(j&&j.id||"");if(!id)return "/jobs/";const slug=value=>String(value||"").trim().toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"job";const path=PJA_STATIC_JOB_PATHS[id]||[slug(j.title),slug(j.company||j.company_name),id.slice(0,8)].join("-");return "/jobs/"+path+"/";}
+function jobPageUrl(j){const id=String(j&&j.id||"");return id?"/jobs/view.html?id="+encodeURIComponent(id):"/jobs/";}
 function companyDomain(name,email){const key=String(name||"").toLowerCase().replace(/[^a-z0-9]+/g," ").replace(/\b(pvt|private|limited|ltd|llp|inc|india|company|corporation|corp|industries|industry|group)\b/g," ").replace(/\s+/g," ").trim();if(VERIFIED_COMPANY_DOMAINS[key])return VERIFIED_COMPANY_DOMAINS[key];const e=String(email||"").toLowerCase().split("@")[1]||"";if(e&&!/^(gmail|yahoo|hotmail|outlook|rediffmail|icloud)\./.test(e))return e;return "";}
 function jobCompanyLogo(url,name,email){return window.PJACompanyLogo?window.PJACompanyLogo.make(url,name,email):'<span class="company-logo"><span class="company-logo-fallback">'+esc(companyShortName(name))+'</span></span>'}
 function setSearch(value){const e=$("search");if(e)e.value=value;loadJobs();}
