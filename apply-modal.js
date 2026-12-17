@@ -4,6 +4,7 @@ if(window.PJAApplyModal)return;
 const SB=window.sb||window.supabase?.createClient?.('https://rlidcatrwonemshwzafp.supabase.co','sb_publishable_ocJhWyfPg9rVhYROn_Vj0Q_DSSgxeuE');
 const esc=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 let activeJob=null,backState=false;
+window.addEventListener('message',e=>{if(e.origin!==location.origin||e.data?.type!=='pja-account-authenticated')return;const modal=document.getElementById('modal');if(modal)modal.classList.add('hidden');backState=false;open(activeJob)});
 function message(t,type){const el=document.getElementById('pjaApplyModalMsg');if(el){el.textContent=t;el.className='pja-apply-msg '+(type||'');}}
 function close(){
  const modal=document.getElementById('modal');
@@ -18,6 +19,7 @@ function shell(html){
  document.getElementById('modalContent').innerHTML=html;modal.classList.remove('hidden');
  modal.onclick=e=>{if(e.target===modal)close();};
 }
+function openAuth(){const body=document.getElementById('pjaApplyModalBody');if(!body)return;body.innerHTML='<div class="pja-am-head"><h3>Employee Login / Register</h3><button type="button" class="pja-am-close" id="pjaAuthBack">← Back</button></div><iframe title="Employee Login and Registration" src="/account.html?role=employee&mode=login&embed=1" style="display:block;width:100%;height:min(70vh,720px);border:0;border-radius:10px;background:#fff"></iframe>';document.getElementById('pjaAuthBack').onclick=()=>open(activeJob)}
 async function open(job){
  if(!job?.id){alert('Job details are incomplete. Please open the job again.');return;}
  activeJob=job;backState=true;history.pushState({pjaApplyModal:true},'',location.pathname+location.search+'#apply');
@@ -27,12 +29,12 @@ async function open(job){
  try{
   const sr=await SB.auth.getSession();let user=sr.data?.session?.user||null;
   if(!user){const ur=await SB.auth.getUser();user=ur.data?.user||null;}
-  if(!user){body.innerHTML='<h3>Employee Login Required</h3><p>Please login or register as an Employee before applying. Your application will be linked to your employee account.</p><div class="pja-am-actions"><a class="pja-am-primary" href="/account.html?role=employee&next='+encodeURIComponent('/apply.html?job='+job.id)+'">Employee Login / Register</a></div>';return;}
+  if(!user){body.innerHTML='<h3>Employee Login Required</h3><p>Please login or register as an Employee before applying. Your application will be linked to your employee account.</p><div class="pja-am-actions"><button type="button" class="pja-am-primary" id="pjaAmLogin">Employee Login / Register</button></div>';document.getElementById('pjaAmLogin').onclick=()=>openAuth();return;}
   const meta=user.user_metadata||{},roles=[meta.account_type,meta.role].map(v=>String(v||'').trim().toLowerCase());
   const employee=roles.some(v=>['employee','job_seeker','job-seeker'].includes(v));
   let employer=!employee&&(roles.some(v=>['hr','employer'].includes(v))||!!meta.hr_name);
   if(!employee&&!employer){const own=await SB.from('jobs').select('id').eq('hr_user_id',user.id).limit(1);employer=!!(own.data||[]).length;}
-  if(employer){body.innerHTML='<h3>Employee Account Required</h3><p>This is an HR / Employer account. Please sign in with an Employee / Job Seeker account to apply.</p><div class="pja-am-actions"><a class="pja-am-primary" href="/account.html?role=employee">Switch to Employee Login</a></div>';return;}
+  if(employer){body.innerHTML='<h3>Employee Account Required</h3><p>This is an HR / Employer account. Please sign in with an Employee / Job Seeker account to apply.</p><div class="pja-am-actions"><button type="button" class="pja-am-primary" id="pjaAmSwitch">Switch to Employee Login</button></div>';document.getElementById('pjaAmSwitch').onclick=()=>openAuth();return;}
   const existing=await SB.from('applications').select('id').eq('job_id',job.id).eq('candidate_user_id',user.id).maybeSingle();
   if(existing.error)throw new Error(existing.error.message);
   if(existing.data){body.innerHTML='<h3>Already Applied</h3><p>You have already applied for this job. One employee can apply only once for each job.</p>';return;}
