@@ -27,7 +27,7 @@ body .site-header .header-actions a,body .site-header .header-actions button{
  min-height:40px!important;padding:9px 13px!important;border-radius:10px!important;font-weight:800!important}
 /* Home hero and search */
 body .hero.hero-modern{min-height:0!important;padding:clamp(26px,4vw,52px) 0 30px!important;
- background:linear-gradient(115deg,#eef6fc 0%,#f8fbfe 54%,#e5f0fb 100%)!important}
+ background-color:#eef6fc!important;background-image:linear-gradient(90deg,rgba(238,246,252,.97) 0%,rgba(248,251,254,.88) 48%,rgba(229,240,251,.18) 100%),url('./team-poster.jpg?v=hero-banner-restored-20261217')!important;background-position:center,right center!important;background-size:cover,auto 100%!important;background-repeat:no-repeat!important}
 body .hero.hero-modern .hero-inner{width:min(1220px,92%)!important;max-width:1220px!important}
 body .hero.hero-modern .hero-copy{max-width:760px!important}
 body .hero.hero-modern h1{font-size:clamp(36px,5vw,62px)!important;line-height:1.06!important;color:var(--pja-navy)!important;letter-spacing:-1.8px!important}
@@ -101,7 +101,7 @@ body .steps>article,body .steps>div{border:1px solid var(--pja-line)!important;b
  body .site-header .main-nav a{font-size:12px!important}
  body .site-header .header-actions{flex:1 1 100%!important;justify-content:flex-start!important;flex-wrap:wrap!important}
  body .site-header .header-actions a,body .site-header .header-actions button{min-height:36px!important;padding:7px 10px!important;font-size:11px!important}
- body .hero.hero-modern{padding:20px 0 18px!important}
+ body .hero.hero-modern{padding:20px 0 18px!important;background-color:#edf5fb!important;background-image:linear-gradient(90deg,rgba(239,248,253,.94) 0%,rgba(239,248,253,.78) 48%,rgba(239,248,253,.18) 100%),url('./team-poster.jpg?v=hero-banner-restored-20261217')!important;background-position:center center,right center!important;background-size:cover,auto 100%!important;background-repeat:no-repeat!important}
  body .hero.hero-modern .hero-inner{width:92%!important;padding:0!important}
  body .hero.hero-modern .hero-mark{display:none!important}
  body .hero.hero-modern h1{font-size:clamp(32px,8vw,44px)!important;letter-spacing:-1.2px!important}
