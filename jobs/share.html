@@ -34,7 +34,7 @@
  const KEY="sb_publishable_ocJhWyfPg9rVhYROn_Vj0Q_DSSgxeuE";
  const esc=v=>String(v??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
  const error=(title,msg)=>{root.innerHTML='<div class="detail-error"><h1>'+esc(title)+'</h1><p>'+esc(msg)+'</p><a href="./">Browse latest jobs</a></div>';};
- if(!id){document.querySelector('meta[name="robots"]').content=indexable?"index,follow,max-image-preview:large":"noindex,follow";error("Job link is incomplete","This shared link does not contain a job ID. Open the job again from the latest jobs list.");return;}
+ if(!id){document.querySelector('meta[name="robots"]').content="noindex,follow";error("Job link is incomplete","This shared link does not contain a job ID. Open the job again from the latest jobs list.");return;}
  root.innerHTML="<p>Loading job details…</p>";
  try{
   const url=API+"?select=*&id=eq."+encodeURIComponent(id)+"&limit=1";
