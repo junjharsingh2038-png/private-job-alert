@@ -17,7 +17,14 @@
 .pja-category-card span{font-size:24px}.pja-category-card strong{font-size:17px}.pja-category-card small{font-size:13px;line-height:1.5;color:#64748b}
 @media(max-width:760px){.pja-category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.pja-category-card{min-height:125px;padding:15px}.pja-category-card strong{font-size:15px}}
 @media(max-width:380px){.pja-category-grid{grid-template-columns:1fr}}
-</style><link rel="stylesheet" href="../style.css?v=home-master-20261118"><link rel="stylesheet" href="../homepage-overrides.css?v=home-master-20261118"></head>
+</style><link rel="stylesheet" href="../style.css?v=home-master-20261118"><link rel="stylesheet" href="../homepage-overrides.css?v=home-master-20261118"><script>
+(function(){
+ if(window.top!==window.self)return;
+ var params=new URLSearchParams(location.search);
+ if(params.get('panel')==='1')return;
+ location.replace('/?openPanel=categories');
+})();
+</script></head>
 <body><header class="site-header">
 <a class="brand" href="../index.html"><img class="brand-mark" src="../pja-logo.svg" alt="Private Job Alert logo"><span class="brand-copy"><strong>Private<span>Job</span>Alert</strong><small>LATEST JOBS <i>•</i> RIGHT OPPORTUNITIES <i>•</i> BRIGHT FUTURE</small></span></a>
 <nav class="main-nav"><a href="../index.html">⌂ <span>Home</span></a><a href="../seeker.html">▣ <span>Job Seekers</span></a><a href="../hr.html">♟ <span>HR Portal</span></a><a href="../jobs/">▤ <span>Latest Jobs</span></a><a href="../index.html#about">● <span>About Us</span></a><a href="../index.html#contact">☎ <span>Contact</span></a></nav>
