@@ -303,3 +303,19 @@ body:has(main.wrap article#post) .post-img{width:min(100%,760px)!important;max-w
  body:has(main.wrap article#post) .content{font-size:17px!important}
  body:has(main.wrap article#post) .post-img{width:100%!important}
 }
+
+
+/* Public post posters should use full card width; preserve full image ratio without side gutters. */
+body .home-public-posts .pja-post-image-link{
+ display:block!important;width:100%!important;height:auto!important;max-height:none!important;
+ padding:0!important;overflow:visible!important;background:#fff!important;text-align:center!important;
+}
+body .home-public-posts .pja-post-image-link .pja-public-image{
+ display:block!important;width:100%!important;max-width:100%!important;height:auto!important;
+ max-height:none!important;object-fit:initial!important;object-position:center!important;
+ margin:0!important;border-radius:0!important;background:#fff!important;
+}
+@media(max-width:760px){
+ body .home-public-posts .pja-post-image-link{height:auto!important;max-height:none!important}
+ body .home-public-posts .pja-post-image-link .pja-public-image{width:100%!important;height:auto!important;max-height:none!important}
+}
