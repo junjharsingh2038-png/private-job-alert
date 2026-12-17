@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Post | Private Job Alert</title>
-<meta name="description" content="Read public career updates, hiring announcements and professional opportunities shared on Private Job Alert."><meta name="robots" content="noindex,follow">
+<meta name="description" content="Read public career updates, hiring announcements and professional opportunities shared on Private Job Alert."><meta name="robots" content="index,follow,max-image-preview:large">
 <meta property="og:site_name" content="Private Job Alert"><meta property="og:type" content="article"><meta property="og:url" content="https://privatejobalert.in/post.html">
 <meta property="og:title" content="Career update | Private Job Alert">
 <meta property="og:description" content="Read this public career update on Private Job Alert."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Career update | Private Job Alert"><meta name="twitter:description" content="Read this public career update on Private Job Alert.">
@@ -32,7 +32,7 @@ const params=new URLSearchParams(location.search);let id=params.get('id')||param
 let query=sb.from('social_posts').select('id,author_id,content,image_url,created_at').eq('moderation_status','approved');
 let result;if(id&&/^[0-9a-f-]{36}$/i.test(id)){result=await query.eq('id',id).maybeSingle();}else{result=await query.order('created_at',{ascending:false}).limit(1).maybeSingle();}
 let p=result.data,error=result.error;
-if(error||!p){root.innerHTML='<div class="state">This post could not be loaded.'+(error?'<p>'+esc(error.message)+'</p>':'<p>The post may be private, pending approval, or removed.</p>')+'<p><a href="/community.html">Back to Community</a></p></div>';return;}
+if(error||!p){document.querySelector('meta[name="robots"]').content="noindex,follow";root.innerHTML='<div class="state">This post could not be loaded.'+(error?'<p>'+esc(error.message)+'</p>':'<p>The post may be private, pending approval, or removed.</p>')+'<p><a href="/community.html">Back to Community</a></p></div>';return;}
 const headline=String(p.content||'Public career update').split(/\r?\n/).map(x=>x.trim()).find(Boolean)||'Public career update';
 const title=(headline.length>75?headline.slice(0,72)+'…':headline)+' | Private Job Alert';
 document.title=title;
