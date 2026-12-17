@@ -65,8 +65,18 @@
     const jobs=jr.data||[],apps=ar.data||[];
     q('jobCount').textContent=jobs.length;q('appCount').textContent=apps.length;
     q('jobsArea').innerHTML=jobs.length?jobs.map(j=>`<article class="job-card"><div><h3>${esc2(j.title)}</h3><p class="muted"><b>${esc2(j.company||j.company_name||'')}</b> · ${esc2(j.location||'')}</p><div class="status-row"><span class="status ${j.is_active===false?'inactive':'active'}">${j.is_active===false?'Inactive':'Active'}</span><select aria-label="Change job status" onchange="hrChangeJobStatus('${j.id}',this.value)"><option value="active" ${j.is_active!==false?'selected':''}>Active</option><option value="inactive" ${j.is_active===false?'selected':''}>Inactive</option></select></div></div><button onclick="hrDeleteJob('${j.id}')">Delete</button></article>`).join(''):'<div class="empty-state">No jobs posted yet. Click “Post New Job”.</div>';
-    q('appsArea').innerHTML=apps.length?apps.map(a=>`<article class="application-card"><div class="candidate-top"><div><h3>${esc2(a.candidate_name)}</h3><p>📱 ${esc2(a.candidate_mobile)} · ✉️ ${esc2(a.candidate_email)}</p></div><span class="application-label">Application</span></div><div class="candidate-details"><span>🎓 ${esc2(a.qualification||'Not specified')}</span><span>💼 ${esc2(a.experience||'Fresher')}</span><span>📍 ${esc2(a.candidate_location||'Not specified')}</span></div><small>${a.created_at?new Date(a.created_at).toLocaleString():''}</small></article>`).join(''):'<div class="empty-state">No applications received yet.</div>';
+    q('appsArea').innerHTML=apps.length?apps.map(a=>{const job=jobs.find(j=>j.id===a.job_id);const status=a.status||'Applied';const statuses=['Applied','Received','Under Review','Shortlisted','Interview','Rejected','Selected'];return `<article class="application-card"><div class="candidate-top"><div><h3>${esc2(a.candidate_name)}</h3><p>📱 ${esc2(a.candidate_mobile)} · ✉️ ${esc2(a.candidate_email)}</p></div><span class="application-label">Application</span></div><p><b>Job:</b> ${esc2(job?.title||'Your job')}</p><div class="candidate-details"><span>🎓 ${esc2(a.qualification||'Not specified')}</span><span>💼 ${esc2(a.experience||'Fresher')}</span><span>📍 ${esc2(a.candidate_location||'Not specified')}</span></div><div class="status-row" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px"><label for="app-status-${a.id}"><b>Application Status:</b></label><select id="app-status-${a.id}" aria-label="Application status for ${esc2(a.candidate_name)}">${statuses.map(s=>`<option value="${s}" ${status===s?'selected':''}>${s}</option>`).join('')}</select><button type="button" onclick="hrUpdateApplicationStatus('${a.id}')">Update Status</button></div><small>${a.created_at?new Date(a.created_at).toLocaleString():''}</small></article>`}).join(''):'<div class="empty-state">No applications received yet.</div>';
   }
+
+  window.hrUpdateApplicationStatus=async function(id){
+    const select=q('app-status-'+id);if(!select)return;
+    const allowed=['Applied','Received','Under Review','Shortlisted','Interview','Rejected','Selected'];
+    if(!allowed.includes(select.value)){alert('Please select a valid application status.');return;}
+    const {data:{user}}=await sb.auth.getUser();if(!user)return;
+    const r=await sb.from('applications').update({status:select.value}).eq('id',id);
+    if(r.error){alert('Application status could not be updated: '+r.error.message);return;}
+    await refreshPortal();
+  };
 
   window.hrChangeJobStatus=async function(id,status){
     const isActive=status==='active';
