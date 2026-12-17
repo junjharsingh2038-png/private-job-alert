@@ -292,7 +292,8 @@ def page(job, related_links):
         job_schema['baseSalary'] = salary_data
     description_word_count = len(re.findall(r"[A-Za-z0-9]+", clean_description(job.get('description'))))
     # Keep every active vacancy discoverable as a normal page. Add JobPosting
-    # structured data only when the employer supplied a substantive description.
+    # structured data only when the employer-supplied or recruiter-reviewed description
+    # contains at least 30 meaningful words; do not invent salary, experience or address data.
     schema_script = (
         '<script type="application/ld+json">' +
         json.dumps(job_schema, ensure_ascii=False).replace('</', '<\\/') +
