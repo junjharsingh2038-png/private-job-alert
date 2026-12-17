@@ -73,7 +73,7 @@
   const pageTitle=title+" Jobs in "+loc+" | "+company;
   document.title=pageTitle;
   document.querySelector('meta[name="description"]').content=metaDescription;
-  document.querySelector('meta[name="robots"]').content="noindex,follow";
+  document.querySelector('meta[name="robots"]').content=indexable?"index,follow,max-image-preview:large":"noindex,follow";
   document.querySelector('link[rel="canonical"]').href=canonicalUrl;
   document.querySelector('meta[property="og:title"]').content=pageTitle;
   document.querySelector('meta[property="og:description"]').content=metaDescription;
