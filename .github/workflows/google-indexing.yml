@@ -169,7 +169,7 @@ jobs:
                           failed_updates.add(url)
                           print(f'::warning::PAGE NOT LIVE {page.status_code} {url}')
                           continue
-                      if not re.search(r'"@type"\\s*:\\s*"JobPosting"', page.text):
+                      if not re.search(r'"@type"\s*:\s*"JobPosting"', page.text):
                           # Do not send an ineligible page to the Google Indexing API.
                           # Keep it discoverable through the sitemap; it will be checked again
                           # on later runs and becomes eligible when its real job description
