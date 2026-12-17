@@ -319,3 +319,39 @@ body .home-public-posts .pja-post-image-link .pja-public-image{
  body .home-public-posts .pja-post-image-link{height:auto!important;max-height:none!important}
  body .home-public-posts .pja-post-image-link .pja-public-image{width:100%!important;height:auto!important;max-height:none!important}
 }
+
+
+/* Strong final typography overrides for the actual homepage feed selectors */
+body .home-public-posts .pja-public-content,
+body .pja-public-card .pja-public-content{
+ font-size:19px!important;line-height:1.9!important;font-weight:500!important;
+ color:#203b59!important;letter-spacing:.05px!important;
+}
+body .home-public-posts .pja-public-meta,
+body .pja-public-card .pja-public-meta{font-size:17px!important}
+body .home-public-posts .pja-public-meta time,
+body .pja-public-card .pja-public-meta time{font-size:14px!important}
+body #jobsList .nk-job-card .nk-description{
+ font-size:18px!important;line-height:1.9!important;font-weight:500!important;
+ color:#344b65!important;letter-spacing:.05px!important;
+}
+body #jobsList .nk-job-card .nk-experience{
+ font-size:17px!important;line-height:1.75!important;
+}
+body #jobsList .nk-job-card h3{font-size:23px!important;line-height:1.4!important}
+body #jobsList .nk-job-card .company{font-size:18px!important;line-height:1.5!important}
+#modal .pja-description{font-size:19px!important;line-height:1.95!important}
+#modal .pja-post-modal-content{font-size:19px!important;line-height:1.95!important}
+@media(max-width:760px){
+ body .home-public-posts .pja-public-content,
+ body .pja-public-card .pja-public-content{
+  font-size:18px!important;line-height:1.85!important;
+ }
+ body #jobsList .nk-job-card .nk-description{
+  font-size:17px!important;line-height:1.85!important;
+ }
+ body #jobsList .nk-job-card .nk-experience{font-size:16px!important}
+ body #jobsList .nk-job-card h3{font-size:22px!important}
+ body #jobsList .nk-job-card .company{font-size:17px!important}
+ #modal .pja-description,#modal .pja-post-modal-content{font-size:18px!important;line-height:1.85!important}
+}
