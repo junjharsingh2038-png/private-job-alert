@@ -235,3 +235,25 @@ body:has(main.wrap article#post) .comments{border-color:var(--pja-line)!importan
  body:has(main.wrap article#post) .actions{gap:8px!important}
  body:has(main.wrap article#post) .actions a,body:has(main.wrap article#post) .actions button{flex:1 1 auto!important;text-align:center!important}
 }
+
+
+/* Homepage public posts: align cards with job-card hierarchy and prevent tall posters dominating the feed. */
+body .home-public-posts #pjaPublicPosts{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:14px!important}
+body .home-public-posts .pja-public-card,
+body .home-public-posts .pja-public-card.pja-job-style-card{border:1px solid #dce5ef!important;border-left:4px solid #1264e8!important;border-radius:16px!important;background:#fff!important;box-shadow:0 6px 20px rgba(8,43,85,.07)!important}
+body .home-public-posts .pja-post-image-link{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;height:clamp(220px,38vw,390px)!important;max-height:390px!important;overflow:hidden!important;background:#f4f7fb!important;border-top:1px solid #e8eef5!important;border-bottom:1px solid #e8eef5!important}
+body .home-public-posts .pja-post-image-link .pja-public-image{display:block!important;width:100%!important;height:100%!important;max-height:100%!important;object-fit:contain!important;object-position:center!important;background:#f4f7fb!important}
+body .home-public-posts .pja-post-card-footer .pja-social-actions button,
+body .home-public-posts .pja-post-card-footer .pja-social-actions a{min-height:40px!important;padding:8px 14px!important;border:1px solid #d5e3f2!important;border-radius:10px!important;background:#f4f8fd!important;color:#15558f!important;font-size:13px!important;font-weight:800!important}
+body .home-public-posts .pja-post-card-footer .pja-social-actions button:first-child{background:#edf5ff!important;color:#1264e8!important}
+body .home-public-posts .pja-post-card-footer .pja-public-link.pja-view-full-post{min-height:43px!important;border:1px solid #c9dcef!important;border-radius:10px!important;background:#edf5ff!important;color:#12589a!important;font-size:13px!important;font-weight:850!important}
+@media(max-width:760px){
+ body .home-public-posts .pja-post-image-link{height:clamp(190px,58vw,320px)!important;max-height:320px!important}
+ body .home-public-posts .pja-post-card-head{padding:12px 13px 9px!important}
+ body .home-public-posts .pja-post-preview{padding:10px 13px 8px!important}
+ body .home-public-posts .pja-post-preview .pja-public-content{-webkit-line-clamp:5!important;font-size:14px!important;line-height:1.65!important}
+ body .home-public-posts .pja-post-card-footer{padding:10px 12px 12px!important}
+ body .home-public-posts .pja-post-card-footer .pja-social-actions{gap:7px!important}
+ body .home-public-posts .pja-post-card-footer .pja-social-actions button,
+ body .home-public-posts .pja-post-card-footer .pja-social-actions a{flex:1 1 auto!important;min-width:0!important;min-height:40px!important;font-size:12px!important}
+}
