@@ -131,7 +131,7 @@
   }
 
   function ensureBackNavigation() {
-    if (!document.getElementById('pjaUniversalBack') && !['/','/index.html'].includes(location.pathname.replace(/\\/+$/,'') || '/')) {
+    if (!document.getElementById('pjaUniversalBack') && !['/','/index.html'].includes(location.pathname.replace(/\/+$/,'') || '/')) {
       const header = document.querySelector('header.site-header, header');
       const wrap = document.createElement('div');
       wrap.id = 'pjaUniversalBack';
