@@ -1,0 +1,37 @@
+/* Highest-priority homepage job section width override. */
+body main>section#jobs.jobs-section{
+ position:relative!important;
+ left:50%!important;
+ transform:translateX(-50%)!important;
+ width:calc(100vw - 48px)!important;
+ max-width:none!important;
+ min-width:0!important;
+ margin:0!important;
+ padding:24px 0 36px!important;
+ box-sizing:border-box!important;
+ overflow:visible!important;
+}
+body main>section#jobs.jobs-section #jobsList{
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr)!important;
+ width:100%!important;
+ max-width:none!important;
+ min-width:0!important;
+ margin:12px 0 0!important;
+ padding:0!important;
+ box-sizing:border-box!important;
+}
+body main>section#jobs.jobs-section #jobsList article.nk-job-card{
+ display:block!important;
+ width:100%!important;
+ max-width:none!important;
+ min-width:0!important;
+ margin:0!important;
+ box-sizing:border-box!important;
+}
+@media(max-width:900px){
+ body main>section#jobs.jobs-section{
+  width:calc(100vw - 12px)!important;
+  padding:18px 0 30px!important;
+ }
+}
