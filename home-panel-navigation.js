@@ -25,7 +25,7 @@ document.addEventListener('click',e=>{
  if(u.origin!==location.origin)return;
  const p=u.pathname.replace(/\/+$/,'/');
  let kind='',src='',label='';
- if(/\/(?:seeker|job-seeker)(?:\\.html)?\/?$/i.test(p)||/unified-dashboard\\.html$/i.test(p)){
+ if(/\/(?:seeker|job-seeker)(?:\.html)?\/?$/i.test(p)||/unified-dashboard\.html$/i.test(p)){
   kind='seeker';src='/unified-dashboard.html?role=employee&section=viewprofile';label='Job Seeker Dashboard';
  }else if(/\/categories\/?$/i.test(p)){
   kind='categories';src='/categories/';label='Job Categories';
