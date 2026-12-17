@@ -547,35 +547,35 @@ if ('serviceWorker' in navigator) {
 }
 </style>
 <link rel="stylesheet" href="job-card-polish.css?v=20261217-final-cards-1"><link rel="stylesheet" href="job-card-viewport-width.css?v=20261217-viewport-width-1"><link rel="stylesheet" href="job-card-width-final.css?v=20261217-final-width-2"><script src="home-panel-navigation.js?v=2f1793f5af90b5aaa375b487aefac557ac2bd9c2"></script><link rel="stylesheet" href="unified-design-system.css?v=b18cb91d20f734901dbf0e047f8fa587fc8fa4e7"><style id="pja-final-readable-text-20261217">
-/* Final override comes after every linked stylesheet so older mobile rules cannot shrink text. */
+/* Readable compact previews: never let long descriptions collide with card actions. */
 body #jobsList article.nk-job-card .nk-description{
- display:block!important;-webkit-line-clamp:unset!important;max-height:none!important;
- overflow:visible!important;font-size:18px!important;line-height:1.9!important;
- font-weight:500!important;color:#344b65!important;
+ display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:3!important;
+ max-height:5.4em!important;overflow:hidden!important;text-overflow:ellipsis!important;
+ font-size:15px!important;line-height:1.8!important;font-weight:400!important;color:#344b65!important;
 }
-body #jobsList article.nk-job-card .nk-experience{font-size:17px!important;line-height:1.8!important}
-body #jobsList article.nk-job-card h3{font-size:23px!important;line-height:1.4!important}
-body #jobsList article.nk-job-card .company{font-size:18px!important;line-height:1.55!important}
+body #jobsList article.nk-job-card .nk-experience{font-size:14px!important;line-height:1.5!important}
+body #jobsList article.nk-job-card h3{font-size:20px!important;line-height:1.35!important}
+body #jobsList article.nk-job-card .company{font-size:16px!important;line-height:1.45!important}
 body .home-public-posts #pjaPublicPosts .pja-public-content,
 body .home-public-posts #pjaPublicPosts .pja-post-preview .pja-public-content,
 body .home-public-posts #pjaPublicPosts .pja-public-card .pja-public-content{
- display:block!important;-webkit-line-clamp:unset!important;max-height:none!important;
- overflow:visible!important;font-size:20px!important;line-height:1.9!important;
- font-weight:500!important;color:#203b59!important;
+ display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:5!important;
+ max-height:9em!important;overflow:hidden!important;text-overflow:ellipsis!important;
+ font-size:16px!important;line-height:1.8!important;font-weight:400!important;color:#203b59!important;
 }
-body .home-public-posts #pjaPublicPosts .pja-post-author b{font-size:17px!important}
-#modal .pja-description{font-size:19px!important;line-height:1.95!important}
-#modal .pja-post-modal-content{font-size:19px!important;line-height:1.95!important}
+body .home-public-posts #pjaPublicPosts .pja-post-author b{font-size:15px!important}
+#modal .pja-description{font-size:17px!important;line-height:1.8!important}
+#modal .pja-post-modal-content{font-size:17px!important;line-height:1.8!important}
 @media(max-width:760px){
- body #jobsList article.nk-job-card .nk-description{font-size:18px!important;line-height:1.9!important}
- body #jobsList article.nk-job-card .nk-experience{font-size:17px!important}
- body #jobsList article.nk-job-card h3{font-size:23px!important}
- body #jobsList article.nk-job-card .company{font-size:18px!important}
+ body #jobsList article.nk-job-card .nk-description{font-size:15px!important;line-height:1.75!important;-webkit-line-clamp:3!important;max-height:5.25em!important}
+ body #jobsList article.nk-job-card .nk-experience{font-size:14px!important}
+ body #jobsList article.nk-job-card h3{font-size:20px!important}
+ body #jobsList article.nk-job-card .company{font-size:16px!important}
  body .home-public-posts #pjaPublicPosts .pja-public-content,
  body .home-public-posts #pjaPublicPosts .pja-post-preview .pja-public-content,
  body .home-public-posts #pjaPublicPosts .pja-public-card .pja-public-content{
-  font-size:19px!important;line-height:1.9!important;
+  font-size:16px!important;line-height:1.75!important;-webkit-line-clamp:5!important;max-height:8.75em!important;
  }
- #modal .pja-description,#modal .pja-post-modal-content{font-size:18px!important;line-height:1.9!important}
+ #modal .pja-description,#modal .pja-post-modal-content{font-size:16px!important;line-height:1.8!important}
 }
 </style><link rel="stylesheet" href="naukri-style.css?v=368b87b49611a6d4b36e01b0a8124764045b93d2"><link rel="stylesheet" href="company-logo.css?v=368b87b49611a6d4b36e01b0a8124764045b93d2"><link rel="stylesheet" href="professional-job-description.css?v=368b87b49611a6d4b36e01b0a8124764045b93d2"><link rel="stylesheet" href="job-details.css?v=368b87b49611a6d4b36e01b0a8124764045b93d2"><link rel="stylesheet" href="compact-filters.css?v=368b87b49611a6d4b36e01b0a8124764045b93d2"><link rel="stylesheet" href="job-share.css?v=368b87b49611a6d4b36e01b0a8124764045b93d2"><link rel="stylesheet" href="job-view.css?v=368b87b49611a6d4b36e01b0a8124764045b93d2"><script src="company-logo.js?v=368b87b49611a6d4b36e01b0a8124764045b93d2"></script><script src="job-details.js?v=368b87b49611a6d4b36e01b0a8124764045b93d2"></script><script src="job-share.js?v=368b87b49611a6d4b36e01b0a8124764045b93d2"></script><script src="job-view.js?v=368b87b49611a6d4b36e01b0a8124764045b93d2"></script><script src="goatcounter.js?v=368b87b49611a6d4b36e01b0a8124764045b93d2"></script><link rel="stylesheet" href="portal-design.css?v=368b87b49611a6d4b36e01b0a8124764045b93d2"></body></html>
