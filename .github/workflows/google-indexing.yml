@@ -29,7 +29,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Submit JobPosting URLs to Google Indexing API
         env:
@@ -168,10 +168,12 @@ jobs:
                           failed_updates.add(url)
                           print(f'::warning::PAGE NOT LIVE {page.status_code} {url}')
                           continue
-                      if '"@type": "JobPosting"' not in page.text and '"@type":"JobPosting"' not in page.text:
-                          warnings += 1
-                          failed_updates.add(url)
-                          print(f'::warning::MISSING JOBPOSTING SCHEMA {url}')
+                      if not re.search(r'"@type"\\s*:\\s*"JobPosting"', page.text):
+                          # Do not send an ineligible page to the Google Indexing API.
+                          # Keep it discoverable through the sitemap; it will be checked again
+                          # on later runs and becomes eligible when its real job description
+                          # and JobPosting markup are published.
+                          print(f'::notice::SKIPPED - JobPosting schema is not present on the live page; sitemap discovery remains enabled: {url}')
                           continue
                   response = session.post(
                       'https://indexing.googleapis.com/v3/urlNotifications:publish',
