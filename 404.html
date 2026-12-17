@@ -28,7 +28,7 @@ body{font-family:Arial,sans-serif;margin:0;background:#f4f7fb;color:#17243a}.wra
   return;
  }
  const path=decodeURIComponent(location.pathname);
- const match=path.match(/-([a-f0-9]{8})\\/?$/i);
+ const match=path.match(/-([a-f0-9]{8})\/?$/i);
  const status=document.getElementById("status"),heading=document.getElementById("heading"),actions=document.getElementById("actions");
  if(match){
   try{
