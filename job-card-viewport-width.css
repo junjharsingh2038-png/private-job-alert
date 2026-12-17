@@ -1,0 +1,40 @@
+/* Viewport-width job listing: remove the narrow parent container that was leaving large side gutters. */
+#jobs.jobs-section{
+ display:block!important;
+ width:calc(100vw - 48px)!important;
+ max-width:none!important;
+ min-width:0!important;
+ margin-left:calc(50% - 50vw + 24px)!important;
+ margin-right:0!important;
+ padding-left:0!important;
+ padding-right:0!important;
+ box-sizing:border-box!important;
+ overflow:visible!important;
+}
+#jobs.jobs-section #jobsList{
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr)!important;
+ width:100%!important;
+ max-width:none!important;
+ min-width:0!important;
+ margin-left:0!important;
+ margin-right:0!important;
+ box-sizing:border-box!important;
+}
+#jobs.jobs-section #jobsList article.nk-job-card{
+ width:100%!important;
+ max-width:none!important;
+ min-width:0!important;
+ margin-left:0!important;
+ margin-right:0!important;
+ box-sizing:border-box!important;
+}
+@media(max-width:900px){
+ #jobs.jobs-section{
+  width:calc(100vw - 12px)!important;
+  margin-left:calc(50% - 50vw + 6px)!important;
+  padding-left:0!important;
+  padding-right:0!important;
+ }
+ #jobs.jobs-section #jobsList{gap:12px!important}
+}
