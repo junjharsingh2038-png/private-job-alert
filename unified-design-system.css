@@ -162,3 +162,39 @@ body .steps>article,body .steps>div{border:1px solid var(--pja-line)!important;b
  .wrap .main{padding:14px!important}
  .wrap .grid{grid-template-columns:minmax(0,1fr)!important}
 }
+
+
+/* Cross-page consistency: category directory, social posts and dashboard cards */
+body .pja-category-directory{width:min(1240px,100%)!important;padding:30px 20px 48px!important}
+body .pja-category-directory>h2{font-size:clamp(22px,3vw,30px)!important;color:var(--pja-navy)!important}
+body .pja-category-directory>p{max-width:850px!important;color:var(--pja-muted)!important;line-height:1.65!important}
+body .pja-category-card{position:relative!important;min-height:132px!important;padding:20px!important;gap:9px!important;border:1px solid var(--pja-line)!important;border-radius:16px!important;background:linear-gradient(180deg,#fff 0%,#f9fbfe 100%)!important;box-shadow:var(--pja-shadow)!important;color:#173b64!important}
+body .pja-category-card:hover{transform:translateY(-3px)!important;border-color:#c6d9f2!important;box-shadow:0 14px 30px rgba(8,43,85,.11)!important}
+body .pja-category-card>span{display:grid!important;place-items:center!important;width:42px!important;height:42px!important;border-radius:12px!important;background:#edf5ff!important;color:var(--pja-blue)!important;font-size:21px!important}
+body .pja-category-card strong{font-size:16px!important;line-height:1.35!important;color:var(--pja-navy)!important}
+body .pja-category-card small{font-size:13px!important;line-height:1.5!important;color:var(--pja-muted)!important}
+body main>section:not(.hero):not(.pja-category-directory){width:min(1240px,100%)!important;margin:18px auto!important;padding:24px!important;border:1px solid var(--pja-line)!important;border-radius:16px!important;background:#fff!important;box-shadow:var(--pja-shadow)!important}
+body main>.hero{width:min(1240px,calc(100% - 32px))!important;margin:22px auto 0!important;padding:clamp(24px,4vw,40px)!important;border-radius:20px!important;background:linear-gradient(115deg,#082b55 0%,#1052a7 68%,#1264e8 100%)!important;color:#fff!important;box-shadow:0 14px 34px rgba(8,43,85,.16)!important}
+body main>.hero h1{color:#fff!important;font-size:clamp(27px,4vw,42px)!important}
+body main>.hero p{color:#eaf3ff!important;line-height:1.65!important}
+.wrap .item{border:1px solid var(--pja-line)!important;border-radius:15px!important;background:#fff!important;box-shadow:0 6px 20px rgba(8,43,85,.055)!important}
+.wrap .item h3{color:var(--pja-navy)!important;line-height:1.35!important}
+.wrap .social-head{padding:15px!important}
+.wrap .social-compose{padding:17px!important;border:1px solid #dbe6f2!important;border-radius:15px!important;background:#f9fbfe!important}
+.wrap .social-compose textarea{min-height:110px!important;border:1px solid #d8e2ee!important;border-radius:12px!important;background:#fff!important;padding:13px!important;line-height:1.55!important}
+.wrap #socialBody article.item{padding:17px!important;margin:0 0 13px!important;border:1px solid var(--pja-line)!important;border-radius:16px!important;box-shadow:0 7px 22px rgba(8,43,85,.06)!important}
+.wrap #socialBody article.item>p{color:#334b66!important;font-size:14px!important;line-height:1.7!important;overflow-wrap:anywhere!important}
+.wrap #socialBody .social-person{gap:12px!important}
+.wrap #socialBody .social-avatar{width:46px!important;height:46px!important;flex:0 0 46px!important;border:2px solid #e3edf8!important}
+.wrap #socialBody .social-actions{display:flex!important;gap:8px!important;flex-wrap:wrap!important;padding-top:10px!important;border-top:1px solid #edf1f6!important}
+.wrap #socialBody .social-actions button,.wrap #socialBody .social-actions a{min-height:38px!important;border-radius:9px!important;font-weight:750!important}
+.wrap #socialBody .social-post-img{max-width:100%!important;max-height:560px!important;object-fit:contain!important;border:1px solid #e5ebf2!important;border-radius:12px!important;background:#f7f9fc!important}
+.wrap .social-tabs button{min-height:39px!important;padding:8px 13px!important;border-radius:10px!important;font-weight:750!important}
+@media(max-width:760px){
+ body .pja-category-directory{padding:22px 13px 34px!important}
+ body .pja-category-card{min-height:118px!important;padding:14px!important}
+ body main>section:not(.hero):not(.pja-category-directory){width:calc(100% - 26px)!important;padding:17px!important}
+ body main>.hero{width:calc(100% - 26px)!important;margin-top:13px!important;padding:23px 18px!important}
+ .wrap #socialBody article.item{padding:14px!important}
+ .wrap #socialBody .social-actions button,.wrap #socialBody .social-actions a{flex:1 1 auto!important}
+}
