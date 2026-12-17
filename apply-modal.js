@@ -55,7 +55,10 @@ async function open(job){
     const ins=await SB.from('applications').insert({job_id:job.id,hr_email:job.hr_email,candidate_user_id:user.id,candidate_name:fd.get('name'),candidate_mobile:fd.get('mobile'),candidate_email:user.email,candidate_location:fd.get('location'),qualification:fd.get('qualification'),experience:fd.get('experience')||'',resume_path:up.path,status:'Received'}).select('id').single();
     if(ins.error){if(ins.error.code==='23505')throw new Error('You have already applied for this job.');throw new Error(ins.error.message);}
     if(typeof window.pjaTrackEvent==='function')window.pjaTrackEvent('application_submitted');
-    message('Application submitted successfully. You can track it in Applied Jobs.','success');form.reset();
+    message('Application submitted. Sending email notifications…','success');form.reset();
+    const mail=await SB.functions.invoke('notify-hr',{body:{application_id:ins.data.id,action:'application_received'}});
+    if(mail.error||mail.data?.ok===false){message('Application submitted successfully, but email notification failed: '+(mail.data?.error||mail.error?.message||'Please contact support.'),'danger');}
+    else{message('Application submitted successfully. HR and candidate email notifications sent. You can track it in Applied Jobs.','success');}
    }catch(err){message(err.message||'Application could not be submitted.','danger');btn.disabled=false;}
   });
  }catch(err){body.innerHTML='<p class="pja-apply-msg danger">'+esc(err.message||'Unable to check your account.')+'</p>';}
