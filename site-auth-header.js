@@ -72,6 +72,7 @@
   }
   function applyHeaderState() {
     ensureMobileHeaderStyles();
+    ensureBackNavigation();
     document.body.classList.toggle('pja-user-signed-in', signedIn);
     const headers = document.querySelectorAll('header, .site-header, #pjaHomeAccount');
     headers.forEach(header => {
@@ -128,6 +129,40 @@
     script.onerror = () => { window.__PJA_SUPABASE_LOADING__ = false; };
     document.head.appendChild(script);
   }
+
+  function ensureBackNavigation() {
+    if (!document.getElementById('pjaUniversalBack') && !['/','/index.html'].includes(location.pathname.replace(/\\/+$/,'') || '/')) {
+      const header = document.querySelector('header.site-header, header');
+      const wrap = document.createElement('div');
+      wrap.id = 'pjaUniversalBack';
+      wrap.innerHTML = '<button type="button" aria-label="Go back">← Back</button>';
+      wrap.style.cssText = 'max-width:1440px;margin:8px auto;padding:0 18px;position:relative;z-index:5';
+      const button = wrap.querySelector('button');
+      button.style.cssText = 'border:1px solid #d7e1ed;background:#fff;color:#173a62;border-radius:9px;padding:9px 15px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px #10264a10';
+      button.addEventListener('click', () => {
+        const sameSiteReferrer = document.referrer && (() => { try { return new URL(document.referrer).origin === location.origin; } catch (_) { return false; } })();
+        if (sameSiteReferrer && history.length > 1) history.back();
+        else location.href = '/';
+      });
+      if (header?.parentNode) header.insertAdjacentElement('afterend', wrap);
+      else document.body.prepend(wrap);
+    }
+    document.querySelectorAll('a[target="_blank"][href]').forEach(link => {
+      try {
+        if (new URL(link.href, location.href).origin === location.origin) {
+          link.target = '_self';
+          link.removeAttribute('rel');
+        }
+      } catch (_) {}
+    });
+  }
+  document.addEventListener('click', event => {
+    const link = event.target?.closest?.('a[target="_blank"][href]');
+    if (!link) return;
+    try {
+      if (new URL(link.href, location.href).origin === location.origin) link.target = '_self';
+    } catch (_) {}
+  }, true);
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', loadSupabaseAndStart, { once: true });
