@@ -1,1 +1,59 @@
 .pja-detail{position:relative;max-width:820px;margin:auto;background:#fff;border-radius:12px;padding:28px;box-shadow:0 10px 40px rgba(20,40,70,.18);max-height:82vh;overflow:auto}.pja-close{position:absolute;right:16px;top:12px;border:0;background:transparent;font-size:28px;color:#66758a;cursor:pointer}.pja-head{display:flex;gap:16px;align-items:center;padding-right:30px}.pja-logo{width:58px;height:58px;display:flex;align-items:center;justify-content:center;flex:0 0 58px}.pja-head h2{margin:0 0 5px;font-size:24px;color:#1d3557}.pja-company{font-weight:700;color:#33445b}.pja-location{margin-top:5px;color:#6b778c}.pja-meta{display:flex;gap:9px;flex-wrap:wrap;margin:22px 0;padding:15px;border-top:1px solid #e7ebf0;border-bottom:1px solid #e7ebf0}.pja-meta span{background:#f5f8fc;border:1px solid #e3e9f1;border-radius:6px;padding:8px 11px;color:#4e5e73}.pja-body h3{font-size:18px;color:#1d3557;margin:10px 0}.pja-description{font-size:15px;line-height:1.75;color:#4b5b70;white-space:normal}.pja-actions{margin-top:24px}.pja-apply{background:#1676f3;color:#fff;border:0;border-radius:6px;padding:12px 24px;font-weight:700;font-size:15px;cursor:pointer}.pja-view{float:right;margin-left:8px;border:1px solid #1676f3;background:#fff;color:#1676f3;border-radius:6px;padding:9px 14px;font-weight:700;cursor:pointer}.pja-view:hover{background:#eef6ff}@media(max-width:600px){.pja-detail{padding:20px}.pja-head h2{font-size:20px}.pja-meta{display:grid;grid-template-columns:1fr}.pja-view{float:none;margin:8px 0;width:100%}}
+
+
+/* Responsive job-details popup: phone, tablet and desktop */
+#modal:not(.hidden){
+  position:fixed!important;inset:0!important;z-index:10000!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  padding:clamp(8px,2.5vw,28px)!important;
+  background:rgba(5,18,35,.62)!important;backdrop-filter:blur(3px);
+  overflow:hidden!important;box-sizing:border-box!important;
+}
+#modal .modal-content{
+  position:relative!important;display:block!important;
+  width:min( min(1100px, 96vw), 100%)!important;
+  max-width:1100px!important;min-width:0!important;
+  height:min(92dvh, 100%)!important;max-height:92dvh!important;
+  margin:0!important;padding:0!important;overflow:hidden!important;
+  border-radius:18px!important;background:#fff!important;
+  box-sizing:border-box!important;
+}
+#modal .pja-detail{
+  width:100%!important;max-width:none!important;height:100%!important;
+  max-height:none!important;min-height:0!important;margin:0!important;
+  padding:clamp(18px,2.5vw,32px)!important;
+  border-radius:18px!important;overflow-y:auto!important;overscroll-behavior:contain!important;
+  -webkit-overflow-scrolling:touch!important;box-sizing:border-box!important;
+}
+#modal .pja-head{padding-right:54px!important}
+#modal .pja-close{position:sticky!important;float:right!important;top:0!important;right:auto!important;
+  margin:0 -8px -42px 0!important;z-index:5;width:42px!important;height:42px!important;
+  border-radius:12px!important;background:#0878ed!important;color:#fff!important;
+  font-size:26px!important;line-height:1!important}
+#modal .pja-back{display:inline-flex;align-items:center;gap:7px;min-height:40px;
+  margin:0 0 16px;padding:8px 14px;border:1px solid #d7e2ef;border-radius:10px;
+  background:#f7faff;color:#173a62;font-weight:750;cursor:pointer}
+#modal .pja-meta{display:flex!important;flex-wrap:wrap!important}
+#modal .pja-meta span{max-width:100%;overflow-wrap:anywhere}
+#modal .pja-description{overflow-wrap:anywhere;word-break:normal}
+@media(max-width:700px){
+ #modal:not(.hidden){padding:5px!important;align-items:stretch!important}
+ #modal .modal-content{width:100%!important;max-width:none!important;height:calc(100dvh - 10px)!important;
+  max-height:calc(100dvh - 10px)!important;border-radius:14px!important}
+ #modal .pja-detail{padding:16px!important;border-radius:14px!important}
+ #modal .pja-head{gap:11px!important;padding-right:44px!important;align-items:flex-start!important}
+ #modal .pja-logo{width:46px!important;height:46px!important;flex-basis:46px!important}
+ #modal .pja-head h2{font-size:clamp(18px,5vw,22px)!important;line-height:1.3!important}
+ #modal .pja-meta{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:7px!important;margin:16px 0!important;padding:12px 0!important}
+ #modal .pja-meta span{font-size:12px!important;padding:8px!important;min-width:0!important}
+ #modal .pja-description{font-size:14px!important;line-height:1.7!important}
+ #modal .pja-actions{padding-bottom:12px}
+ #modal .pja-apply{width:100%!important;min-height:46px!important}
+}
+@media(max-width:360px){
+ #modal .pja-meta{grid-template-columns:minmax(0,1fr)!important}
+}
+@media(min-width:701px) and (max-width:1024px){
+ #modal .modal-content{width:min(94vw,900px)!important;height:min(90dvh,100%)!important;max-height:90dvh!important}
+}
