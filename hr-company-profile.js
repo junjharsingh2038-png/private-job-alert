@@ -6,7 +6,7 @@ const hrFields=[
 const companyFields=[
 ['company_name','Company / Organization Name','text'],['contact_name','HR / Contact Person','text'],['phone','Company Contact Mobile','tel'],['email','Official Email','email'],
 ['industry','Industry','text'],['company_type','Company Type','text'],['company_size','Company Size / Employees','text'],['founded_year','Year Established','text'],
-['company_website','Company Website','url'],['logo_url','Company Logo URL','url'],['company_description','About Company','textarea'],
+['company_website','Company Website (Official) — Required','url'],['logo_url','Company Logo URL','url'],['company_description','About Company','textarea'],
 ['headquarters','Headquarters','text'],['address','Full Address','textarea'],['city','Company City','text'],['state','Company State','text'],['pincode','PIN Code','text'],
 ['hiring_for','Departments / Roles Hiring For','textarea'],['linkedin_url','Company LinkedIn Page','url'],['instagram_url','Company Social / Instagram URL','url']
 ];
@@ -15,7 +15,7 @@ function addField(dest,[k,label,type]){
  const w=document.createElement('label');w.className='detail-item';w.textContent=label;
  const el=type==='textarea'?document.createElement('textarea'):document.createElement('input');
  el.id='hrp_'+k;el.name=k;if(type!=='textarea')el.type=type;else el.rows=4;
- el.autocomplete='off';w.appendChild(el);dest.appendChild(w);
+ el.autocomplete='off';if(k==='company_website'){el.required=true;el.placeholder='https://www.company.com';el.setAttribute('aria-describedby','hrp_company_website_help');const help=document.createElement('small');help.id='hrp_company_website_help';help.textContent='Required: enter your company’s official website URL (https://...). Social media links are not accepted here.';help.style.cssText='display:block;color:#52647b;font-weight:500;margin-top:5px;line-height:1.45';w.appendChild(el);w.appendChild(help)}else{w.appendChild(el)}dest.appendChild(w);
 }
 function ensureModal(){
  if($('pjaHrProfileModal'))return;
@@ -51,7 +51,7 @@ async function load(){
  updateProgress();if($('hrProfileDisplayName'))$('hrProfileDisplayName').textContent=p.hr_full_name||u.user_metadata?.hr_name||'Your HR Profile';if($('hrProfileDisplayRole'))$('hrProfileDisplayRole').textContent=[p.hr_designation,p.hr_department].filter(Boolean).join(' · ')||'HR / Recruiter';if($('hrProfileDisplayCompany'))$('hrProfileDisplayCompany').textContent=p.company_name||'Complete your company details';if($('hrPhotoPreview'))$('hrPhotoPreview').src=p.hr_profile_photo_url||'';
 }
 async function save(e){
- e.preventDefault();const u=(await sb.auth.getUser()).data?.user;if(!u)return;
+ e.preventDefault();const website=$('hrp_company_website')?.value.trim()||'';if(!/^https:\/\//i.test(website)){ $('hrCompanyMsg').textContent='Please enter your official company website starting with https://';$('hrCompanyMsg').className='danger';$('hrp_company_website')?.focus();return;}try{const parsed=new URL(website);if(!parsed.hostname.includes('.')||parsed.hostname.includes(' ')){throw new Error('Invalid domain')}}catch(_){$('hrCompanyMsg').textContent='Please enter a valid official company website URL.';$('hrCompanyMsg').className='danger';$('hrp_company_website')?.focus();return;}const u=(await sb.auth.getUser()).data?.user;if(!u)return;
  const row={id:u.id,updated_at:new Date().toISOString(),profile_visibility:$('hrCompanyVisibility').checked};const photo=$('hrPhotoUpload')?.files?.[0];if(photo){if(photo.size>3*1024*1024){$('hrCompanyMsg').textContent='Photo must be 3 MB or smaller.';return}const ext=photo.type==='image/png'?'png':photo.type==='image/webp'?'webp':'jpg';const path=u.id+'/hr-profile-'+Date.now()+'.'+ext;const up=await sb.storage.from('profile-photos').upload(path,photo,{upsert:true,contentType:photo.type});if(up.error){$('hrCompanyMsg').textContent='Photo upload failed: '+up.error.message;return}row.hr_profile_photo_url=sb.storage.from('profile-photos').getPublicUrl(path).data.publicUrl;}
  allFields.forEach(([k])=>{if(k!=='hr_profile_photo_url')row[k]=$('hrp_'+k).value.trim()||null});
  const r=await sb.from('hr_profiles').upsert(row,{onConflict:'id'});
