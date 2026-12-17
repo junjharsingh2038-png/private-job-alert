@@ -28,11 +28,12 @@ document.addEventListener('click',e=>{
  if(/\/(?:seeker|job-seeker)(?:\.html)?\/?$/i.test(p)||/unified-dashboard\.html$/i.test(p)){
   kind='seeker';src='/unified-dashboard.html?role=employee&section=viewprofile';label='Job Seeker Dashboard';
  }else if(/\/categories\/?$/i.test(p)){
-  kind='categories';src='/categories/';label='Job Categories';
+  kind='categories';src='/categories/?panel=1';label='Job Categories';
  }else return;
  e.preventDefault();e.stopPropagation();openPanel(kind,src,label);
 },true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel)closePanel(false)});
+const requested=new URLSearchParams(location.search).get('openPanel');if(requested==='categories'){history.replaceState(history.state,'',location.pathname+location.hash);openPanel('categories','/categories/?panel=1','Job Categories');}
 const style=document.createElement('style');style.textContent=`
 .pja-home-panel-overlay{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:clamp(4px,1vw,14px);background:rgba(5,18,35,.68);backdrop-filter:blur(3px);box-sizing:border-box}
 .pja-home-panel-window{display:flex;flex-direction:column;width:min(1500px,100%);height:min(98dvh,1200px);max-height:98dvh;min-height:0;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 18px 70px #00152d55}
