@@ -1,0 +1,169 @@
+/* Mobile homepage cleanup: compact header, single-brand hero and full-width search. */
+@media screen and (max-width: 900px) {
+  html, body { width:100%; max-width:100%; overflow-x:hidden; }
+  body > header.site-header {
+    display:flex !important;
+    flex-direction:row !important;
+    flex-wrap:wrap !important;
+    align-items:center !important;
+    gap:8px 10px !important;
+    min-height:0 !important;
+    height:auto !important;
+    padding:10px 14px 12px !important;
+    overflow:visible !important;
+  }
+  body > header.site-header .brand {
+    display:flex !important;
+    flex:1 1 100% !important;
+    width:100% !important;
+    min-width:0 !important;
+    align-items:center !important;
+    gap:10px !important;
+  }
+  body > header.site-header .brand-mark {
+    width:52px !important;
+    height:52px !important;
+    flex:0 0 52px !important;
+    padding:3px !important;
+    border-radius:12px !important;
+  }
+  body > header.site-header .brand-copy { min-width:0 !important; }
+  body > header.site-header .brand-copy strong {
+    display:block !important;
+    font-size:clamp(21px,5vw,27px) !important;
+    line-height:1.08 !important;
+    white-space:nowrap !important;
+  }
+  body > header.site-header .brand-copy small {
+    margin-top:4px !important;
+    font-size:clamp(6px,1.55vw,8px) !important;
+    line-height:1.3 !important;
+    letter-spacing:.35px !important;
+    white-space:normal !important;
+  }
+  body > header.site-header .main-nav { display:none !important; }
+  body > header.site-header .header-actions {
+    display:flex !important;
+    flex:1 1 100% !important;
+    width:100% !important;
+    min-width:0 !important;
+    margin:0 !important;
+    padding:0 !important;
+    gap:7px !important;
+    align-items:center !important;
+    justify-content:flex-start !important;
+    flex-wrap:nowrap !important;
+  }
+  body > header.site-header .header-actions #pjaHomeAccount {
+    display:flex !important;
+    flex:0 1 auto !important;
+    width:auto !important;
+    min-width:0 !important;
+    gap:7px !important;
+    margin:0 !important;
+    flex-wrap:nowrap !important;
+  }
+  body > header.site-header .header-actions a,
+  body > header.site-header .header-actions button,
+  body > header.site-header .header-actions #pjaHomeAccount a {
+    display:inline-flex !important;
+    flex:0 1 auto !important;
+    align-items:center !important;
+    justify-content:center !important;
+    width:auto !important;
+    min-width:0 !important;
+    max-width:100% !important;
+    min-height:40px !important;
+    height:40px !important;
+    margin:0 !important;
+    padding:7px 10px !important;
+    font-size:clamp(10px,2.8vw,12px) !important;
+    line-height:1.15 !important;
+    white-space:nowrap !important;
+    box-sizing:border-box !important;
+  }
+  body > header.site-header .header-actions .home-notification-bell {
+    gap:4px !important;
+    padding:6px 9px !important;
+    font-size:17px !important;
+  }
+  body > header.site-header #pjaHomeCreatePost { margin-left:auto !important; }
+  body .hero.hero-modern {
+    display:block !important;
+    min-height:0 !important;
+    padding:0 !important;
+    background-position:center center, right center !important;
+    background-size:cover, auto 100% !important;
+  }
+  body .hero.hero-modern .hero-inner {
+    width:100% !important;
+    max-width:100% !important;
+    padding:18px 16px 18px !important;
+    box-sizing:border-box !important;
+  }
+  body .hero.hero-modern .hero-copy { width:100% !important; max-width:100% !important; }
+  body .hero.hero-modern .hero-mark { display:none !important; }
+  body .hero.hero-modern .hero-eyebrow {
+    font-size:11px !important;
+    line-height:1.3 !important;
+    margin:0 0 5px !important;
+  }
+  body .hero.hero-modern h1 {
+    max-width:100% !important;
+    font-size:clamp(34px,8vw,43px) !important;
+    line-height:1.04 !important;
+    letter-spacing:-1.4px !important;
+    margin:0 0 7px !important;
+  }
+  body .hero.hero-modern .hero-tagline {
+    max-width:100% !important;
+    font-size:clamp(12px,3vw,15px) !important;
+    line-height:1.45 !important;
+  }
+  body .hero.hero-modern .search.search-modern {
+    display:grid !important;
+    grid-template-columns:minmax(0,1fr) !important;
+    width:100% !important;
+    max-width:100% !important;
+    gap:8px !important;
+    margin:18px 0 0 !important;
+    padding:10px !important;
+    box-sizing:border-box !important;
+  }
+  body .hero.hero-modern .search.search-modern #search,
+  body .hero.hero-modern .search.search-modern button {
+    display:block !important;
+    grid-column:1 !important;
+    width:100% !important;
+    min-width:0 !important;
+    min-height:44px !important;
+    height:44px !important;
+    margin:0 !important;
+    box-sizing:border-box !important;
+    font-size:14px !important;
+  }
+  body .hero.hero-modern .search.search-modern #search {
+    padding:0 12px !important;
+    overflow:hidden !important;
+    text-overflow:ellipsis !important;
+  }
+  body .feature-row {
+    display:grid !important;
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    gap:9px !important;
+    padding:14px 12px !important;
+  }
+  body .feature-row article { min-width:0 !important; padding:11px !important; }
+  body #home-stream { margin-top:12px !important; padding:0 12px !important; }
+  body .jobs-section { padding-left:12px !important; padding-right:12px !important; }
+}
+@media screen and (max-width:380px) {
+  body > header.site-header .header-actions { gap:5px !important; }
+  body > header.site-header .header-actions a,
+  body > header.site-header .header-actions button,
+  body > header.site-header .header-actions #pjaHomeAccount a {
+    padding-left:7px !important;
+    padding-right:7px !important;
+    font-size:10px !important;
+  }
+}
