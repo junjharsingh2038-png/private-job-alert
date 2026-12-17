@@ -139,3 +139,26 @@ body .steps>article,body .steps>div{border:1px solid var(--pja-line)!important;b
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
+
+/* Dashboard-specific selectors: dashboard uses .wrap/.layout/.sidebar/.main */
+.wrap{max-width:1480px!important;padding:clamp(10px,2vw,26px)!important}
+.wrap>.top{min-height:70px!important;border-radius:16px!important;padding:12px 18px!important}
+.wrap>.layout{grid-template-columns:250px minmax(0,1fr)!important;gap:18px!important}
+.wrap .sidebar,.wrap .main{background:#fff!important;border:1px solid var(--pja-line)!important;border-radius:16px!important;box-shadow:var(--pja-shadow)!important}
+.wrap .sidebar{position:sticky!important;top:94px!important;overflow:hidden!important}
+.wrap .side-head{padding:18px!important;background:linear-gradient(135deg,#fff,#f7faff)!important}
+.wrap .side-nav button{min-height:42px!important;border-radius:10px!important}
+.wrap .main{min-width:0!important;padding:clamp(16px,2.2vw,28px)!important}
+.wrap .welcome{border-radius:15px!important}
+.wrap .profile-section,.wrap .item,.wrap .stat{border:1px solid var(--pja-line)!important;border-radius:14px!important}
+.wrap .field input,.wrap .field textarea,.wrap .field select{min-height:43px!important;border-radius:10px!important}
+@media(max-width:760px){
+ .wrap{padding:8px!important}
+ .wrap>.layout{grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+ .wrap .sidebar{position:relative!important;top:auto!important}
+ .wrap .side-nav{display:flex!important;overflow-x:auto!important;white-space:nowrap!important;scrollbar-width:none!important}
+ .wrap .side-nav::-webkit-scrollbar{display:none}
+ .wrap .side-nav button{flex:0 0 auto!important;white-space:nowrap!important}
+ .wrap .main{padding:14px!important}
+ .wrap .grid{grid-template-columns:minmax(0,1fr)!important}
+}
