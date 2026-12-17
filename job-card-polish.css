@@ -295,3 +295,50 @@
  #jobs.jobs-section{padding-left:24px!important;padding-right:24px!important}
  #jobs #jobsList{max-width:100%!important}
 }
+
+
+/* Compact, balanced job-card layout for phones and desktop */
+#jobs #jobsList article.nk-job-card .nk-job-main{padding-top:16px!important;padding-bottom:12px!important}
+#jobs #jobsList article.nk-job-card .nk-job-top{align-items:center!important;gap:12px!important}
+#jobs #jobsList article.nk-job-card h3{margin-bottom:6px!important}
+#jobs #jobsList article.nk-job-card .nk-meta{margin-top:11px!important;margin-bottom:7px!important}
+#jobs #jobsList article.nk-job-card .nk-experience{margin-top:7px!important;margin-bottom:7px!important}
+#jobs #jobsList article.nk-job-card .nk-description{
+ -webkit-line-clamp:2!important;max-height:3.4em!important;
+ margin-top:7px!important;margin-bottom:10px!important;line-height:1.65!important;
+}
+#jobs #jobsList article.nk-job-card .nk-job-bottom{padding-top:11px!important}
+@media screen and (max-width:900px){
+ #jobs #jobsList article.nk-job-card .nk-meta{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  align-items:stretch!important;gap:7px!important;width:100%!important;
+  margin:11px 0 7px!important;
+ }
+ #jobs #jobsList article.nk-job-card .nk-meta span{
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;
+  width:100%!important;min-width:0!important;min-height:38px!important;
+  padding:7px 9px!important;box-sizing:border-box!important;
+  white-space:normal!important;overflow-wrap:anywhere!important;
+  font-size:12px!important;line-height:1.3!important;
+ }
+ #jobs #jobsList article.nk-job-card .nk-job-top{align-items:center!important}
+ #jobs #jobsList article.nk-job-card .company-logo,
+ #jobs #jobsList article.nk-job-card .company-logo img{
+  width:40px!important;height:40px!important;flex:0 0 40px!important;
+ }
+ #jobs #jobsList article.nk-job-card .nk-description{
+  -webkit-line-clamp:2!important;max-height:3.3em!important;
+  font-size:13px!important;line-height:1.6!important;
+ }
+ #jobs #jobsList article.nk-job-card .nk-job-bottom{padding-top:10px!important}
+}
+@media screen and (min-width:901px){
+ #jobs #jobsList article.nk-job-card .nk-meta{
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,max-content))!important;
+  justify-content:start!important;gap:8px!important;
+ }
+ #jobs #jobsList article.nk-job-card .nk-meta span{min-height:36px!important;padding:7px 10px!important}
+ #jobs #jobsList article.nk-job-card .nk-description{
+  -webkit-line-clamp:2!important;max-height:3.4em!important;
+ }
+}
