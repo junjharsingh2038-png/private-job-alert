@@ -23,11 +23,11 @@ document.addEventListener('click',e=>{
  const a=e.target.closest('a[href]');if(!a||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
  let u;try{u=new URL(a.href,location.href)}catch(_){return}
  if(u.origin!==location.origin)return;
- const p=u.pathname.replace(/\\/+$/,'/');
+ const p=u.pathname.replace(/\/+$/,'/');
  let kind='',src='',label='';
- if(/\\/(?:seeker|job-seeker)(?:\\.html)?\\/?$/i.test(p)||/unified-dashboard\\.html$/i.test(p)){
+ if(/\/(?:seeker|job-seeker)(?:\\.html)?\/?$/i.test(p)||/unified-dashboard\\.html$/i.test(p)){
   kind='seeker';src='/unified-dashboard.html?role=employee&section=viewprofile';label='Job Seeker Dashboard';
- }else if(/\\/categories\\/?$/i.test(p)){
+ }else if(/\/categories\/?$/i.test(p)){
   kind='categories';src='/categories/';label='Job Categories';
  }else return;
  e.preventDefault();e.stopPropagation();openPanel(kind,src,label);
