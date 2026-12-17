@@ -38,10 +38,9 @@ body{font-family:Arial,sans-serif;margin:0;background:#f4f7fb;color:#17243a}.wra
     const rows=await response.json();
     const job=rows.find(row=>String(row.id||"").slice(0,8).toLowerCase()===suffix);
     if(job&&job.id){
-     const slug=value=>String(value||"").trim().toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"job";
-     const canonical="/jobs/"+slug(job.title)+"-"+slug(job.company)+"-"+String(job.id).slice(0,8)+"/";
-     status.textContent="Job found. Opening the correct job page…";
-     location.replace(canonical);
+     const target="/jobs/view.html?id="+encodeURIComponent(String(job.id));
+     status.textContent="Job found. Opening the job details…";
+     location.replace(target);
      return;
     }
    }
