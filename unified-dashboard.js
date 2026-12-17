@@ -141,13 +141,13 @@ panel('Edit Job Details','<form id="editJobForm" class="grid">'+
 '<label class="field">Qualification<input name="qualification" maxlength="120" value="'+esc(j.qualification||'')+'"></label>'+
 '<label class="field">Experience<input name="experience" maxlength="100" value="'+esc(j.experience||'')+'"></label>'+
 '<label class="field">Last Date to Apply<input name="lastdate" type="date" min="'+today+'" value="'+esc(j.lastdate||'')+'"></label>'+
-'<label class="field full">Job Description *<textarea name="description" required minlength="30" style="min-height:150px">'+esc(j.description||'')+'</textarea></label>'+
+'<label class="field full">Job Description *<textarea name="description" required style="min-height:150px">'+esc(j.description||'')+'</textarea></label>'+
 '<div class="full row"><button type="submit">Save Job Changes</button><button type="button" class="secondary" id="cancelJobEdit">Cancel</button><span id="editJobMsg" class="msg"></span></div></form>');
 $('cancelJobEdit').onclick=()=>hrPosted();
 $('editJobForm').onsubmit=async e=>{
 e.preventDefault();const form=e.currentTarget,f=new FormData(form),out=$('editJobMsg');
 const description=String(f.get('description')||'').trim();
-if(description.split(/\\s+/).filter(Boolean).length<30){out.textContent='Please enter at least 30 words in the job description.';out.className='msg danger';return;}
+if(!description){out.textContent='Please enter a job description.';out.className='msg danger';return;}
 const row={title:String(f.get('title')).trim(),company:String(f.get('company')).trim(),company_name:String(f.get('company')).trim(),job_type:String(f.get('job_type')).trim(),type:String(f.get('job_type')).trim(),salary:String(f.get('salary')).trim(),location:String(f.get('location')).trim(),city:String(f.get('city')).trim(),state:String(f.get('state')).trim(),qualification:String(f.get('qualification')).trim(),experience:String(f.get('experience')).trim(),lastdate:String(f.get('lastdate')).trim()||null,description};
 out.textContent='Saving changes…';out.className='msg';
 const saved=await sb.from('jobs').update(row).eq('id',j.id).eq('hr_user_id',user.id).select('id').maybeSingle();
