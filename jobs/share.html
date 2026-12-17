@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Share Job Poster | Private Job Alert</title>
 <meta name="description" content="Create and share a job poster from a published vacancy on Private Job Alert.">
-<meta name="robots" content="noindex,follow">
+<meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="https://privatejobalert.in/jobs/share.html">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Private Job Alert"><meta property="og:title" content="Share Job Poster | Private Job Alert"><meta property="og:description" content="Create and share a job poster from a published vacancy on Private Job Alert."><meta property="og:url" content="https://privatejobalert.in/jobs/view.html"><meta property="og:image" content="https://privatejobalert.in/pja-logo.jpg"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="Job Details | Private Job Alert"><meta name="twitter:description" content="View job details and application information on Private Job Alert."><meta name="twitter:image" content="https://privatejobalert.in/pja-logo.jpg">
 <style>.brand img{width:48px;height:48px;object-fit:contain;display:block}.brand{gap:10px}</style>
@@ -34,7 +34,7 @@
  const KEY="sb_publishable_ocJhWyfPg9rVhYROn_Vj0Q_DSSgxeuE";
  const esc=v=>String(v??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
  const error=(title,msg)=>{root.innerHTML='<div class="detail-error"><h1>'+esc(title)+'</h1><p>'+esc(msg)+'</p><a href="./">Browse latest jobs</a></div>';};
- if(!id){error("Job link is incomplete","This shared link does not contain a job ID. Open the job again from the latest jobs list.");return;}
+ if(!id){document.querySelector('meta[name="robots"]').content=indexable?"index,follow,max-image-preview:large":"noindex,follow";error("Job link is incomplete","This shared link does not contain a job ID. Open the job again from the latest jobs list.");return;}
  root.innerHTML="<p>Loading job details…</p>";
  try{
   const url=API+"?select=*&id=eq."+encodeURIComponent(id)+"&limit=1";
@@ -62,7 +62,8 @@
    "7f041403-e3a1-4308-8727-2eeccb70c33d":"mis-executive-genus-power-infrastructure-ltd-7f041403",
    "e858e26b-0498-4363-a242-8214f27f60ce":"odia-admin-invesmate-e858e26b"
   };
-  const canonicalPath="/jobs/share.html?id="+encodeURIComponent(String(j.id));
+  const canonicalSlug=String(title+"-"+company+"-"+String(j.id).slice(0,8)).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+  const canonicalPath="/jobs/"+canonicalSlug+"/";
   const canonicalUrl=location.origin+canonicalPath;
   const rawDescription=String(j.description||"").replace(/\s+/g," ").trim();
   const isCandidatePost=/looking for a job opportunity|open to work|preferred role/i.test(rawDescription);
