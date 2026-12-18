@@ -68,7 +68,8 @@
   const canonicalUrl=location.origin+canonicalPath;
   const rawDescription=String(j.description||"").replace(/\s+/g," ").trim();
   const isCandidatePost=/looking for a job opportunity|open to work|preferred role/i.test(rawDescription);
-  const indexable=rawDescription.length>=60&&!isCandidatePost&&j.is_active!==false;
+  const deadline=String(j.lastdate||'').slice(0,10),expired=!!deadline&&!Number.isNaN(Date.parse(deadline))&&new Date(deadline+'T23:59:59')<new Date(),moderation=String(j.moderation_status||'approved').toLowerCase(),activeListing=j.is_active!==false&&!expired&&moderation==='approved';
+  const indexable=rawDescription.length>=60&&!isCandidatePost&&activeListing;
   const metaSource=rawDescription||[title,"at",company,"in",loc,j.qualification||""].join(" ");
   const metaDescription=metaSource.length>155?metaSource.slice(0,152).replace(/\s+\S*$/,"")+"…":metaSource;
   const pageTitle=title+" Jobs in "+loc+" | "+company;
@@ -102,7 +103,7 @@
   const companyBrand=window.PJACompanyLogo
     ? window.PJACompanyLogo.make(j.company_logo,company,j.hr_email)
     : '<span class="detail-company-fallback">'+esc((company.match(/[A-Za-z0-9]+/g)||["C"])[0].slice(0,2).toUpperCase())+'</span>';
-  root.innerHTML='<span class="badge">JOB DETAILS</span><div class="detail-company-heading">'+companyBrand+'<div><h1>'+esc(j.title||"Job Vacancy")+'</h1><h3>'+esc(company)+'</h3></div></div><div class="detail-meta"><span>📍 '+esc(loc)+'</span><span>💼 '+esc(j.job_type||j.type||"Full Time")+'</span><span>🎓 '+esc(j.qualification||"Any")+'</span><span>💰 '+esc(j.salary||"As per company")+'</span>'+(j.experience?'<span>Experience: '+esc(j.experience)+'</span>':'')+'</div><hr><h2>Job Description</h2><div class="detail-description">'+esc(j.description||"The employer has not added a detailed description yet. Please contact the employer to confirm the role requirements.")+'</div><div class="detail-actions"><button type="button" class="button" id="applyFromJobDetail">Apply Now</button><button type="button" id="shareJobPoster" class="pja-detail-share">Share Job Poster ↗</button><a class="button secondary" href="./">All Jobs</a></div>';
+  root.innerHTML='<span class="badge">'+(activeListing?'JOB DETAILS':expired?'JOB EXPIRED':'JOB UNAVAILABLE')+'</span><div class="detail-company-heading">'+companyBrand+'<div><h1>'+esc(j.title||"Job Vacancy")+'</h1><h3>'+esc(company)+'</h3></div></div><div class="detail-meta"><span>📍 '+esc(loc)+'</span><span>💼 '+esc(j.job_type||j.type||"Full Time")+'</span><span>🎓 '+esc(j.qualification||"Any")+'</span><span>💰 '+esc(j.salary||"As per company")+'</span>'+(j.experience?'<span>Experience: '+esc(j.experience)+'</span>':'')+(j.lastdate?'<span>📅 Last Date: '+esc(j.lastdate)+'</span>':'')+'</div><hr><h2>Job Description</h2><div class="detail-description">'+esc(j.description||"The employer has not added a detailed description yet. Please contact the employer to confirm the role requirements.")+'</div><div class="detail-actions">'+(activeListing?'<button type="button" class="button" id="applyFromJobDetail">Apply Now</button>':'<p class="detail-expired">'+(expired?'Applications for this vacancy are closed because the last date has passed.':'This vacancy is currently unavailable.')+'</p>')+'<button type="button" id="shareJobPoster" class="pja-detail-share">Share Job Poster ↗</button><a class="button secondary" href="./">All Jobs</a></div>';
   const applyButton=document.getElementById("applyFromJobDetail");
   if(applyButton)applyButton.addEventListener("click",()=>{location.href="/apply.html?job="+encodeURIComponent(String(j.id));});
   const share=document.getElementById("shareJobPoster");
