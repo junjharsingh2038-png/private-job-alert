@@ -98,7 +98,7 @@
   const salaryMatch=String(j.salary||"").match(/₹\s*([\d,]+)/);
   if(salaryMatch)posting.baseSalary={"@type":"MonetaryAmount","currency":"INR","value":{"@type":"QuantitativeValue","value":Number(salaryMatch[1].replace(/,/g,"")),"unitText":"MONTH"}};
   if(employment.includes("work from home")){posting.jobLocationType="TELECOMMUTE";posting.applicantLocationRequirements={"@type":"Country","name":"India"};}
-  const schemaNode=document.createElement("script");schemaNode.type="application/ld+json";schemaNode.id="pjaDynamicJobSchema";schemaNode.textContent=JSON.stringify(posting);document.head.appendChild(schemaNode);
+  if(indexable&&rawDescription.length>=60){const schemaNode=document.createElement("script");schemaNode.type="application/ld+json";schemaNode.id="pjaDynamicJobSchema";schemaNode.textContent=JSON.stringify(posting);document.head.appendChild(schemaNode);}
   const breadcrumbNode=document.createElement("script");breadcrumbNode.type="application/ld+json";breadcrumbNode.id="pjaDynamicBreadcrumbSchema";breadcrumbNode.textContent=JSON.stringify({"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://privatejobalert.in/"},{"@type":"ListItem","position":2,"name":"Latest Jobs","item":"https://privatejobalert.in/jobs/"},{"@type":"ListItem","position":3,"name":title,"item":canonicalUrl}]});document.head.appendChild(breadcrumbNode);
   const companyBrand=window.PJACompanyLogo
     ? window.PJACompanyLogo.make(j.company_logo,company,j.hr_email)
