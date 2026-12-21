@@ -61,5 +61,19 @@
         company: String(job.company || job.company_name || "Employer").slice(0, 100)
       });
     };
+    // Generated static job pages already contain their title in the HTML.
+    if (/^\/jobs\/[^/]+\/$/.test(window.location.pathname)) {
+      var trackStaticJob = function () {
+        var heading = document.querySelector("main h1, article h1, h1");
+        if (heading && heading.textContent.trim()) {
+          window.pjaTrackJobView({
+            id: window.location.pathname.split("/").filter(Boolean).pop(),
+            title: heading.textContent.trim()
+          });
+        }
+      };
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", trackStaticJob, { once: true });
+      else trackStaticJob();
+    }
   }
 })();
