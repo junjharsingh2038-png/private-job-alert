@@ -488,12 +488,16 @@ for legacy_slug in legacy_category_slugs:
     legacy_url = f'{BASE}/categories/{legacy_slug}/'
     legacy_html = legacy_file.read_text(encoding='utf-8')
     canonical_tag = f'<link rel="canonical" href="{legacy_url}">'
-    if re.search(r'<link\\s+[^>]*rel=["\\']canonical["\\'][^>]*>', legacy_html, flags=re.IGNORECASE):
+    canonical_pattern = r"<link\s+[^>]*rel=[\"\']canonical[\"\'][^>]*>"
+    if re.search(canonical_pattern, legacy_html, flags=re.IGNORECASE):
+        legacy_html = re.sub(canonical_pattern, canonical_tag, legacy_html, count=1, flags=re.IGNORECASE)
         legacy_html = re.sub(r'<link\\s+[^>]*rel=["\\']canonical["\\'][^>]*>', canonical_tag, legacy_html, count=1, flags=re.IGNORECASE)
     else:
         legacy_html = legacy_html.replace('</head>', canonical_tag + '</head>', 1)
     robots_tag = '<meta name="robots" content="noindex,follow">'
-    if re.search(r'<meta\\s+[^>]*name=["\\']robots["\\'][^>]*>', legacy_html, flags=re.IGNORECASE):
+    robots_pattern = r"<meta\s+[^>]*name=[\"\']robots[\"\'][^>]*>"
+    if re.search(robots_pattern, legacy_html, flags=re.IGNORECASE):
+        legacy_html = re.sub(robots_pattern, robots_tag, legacy_html, count=1, flags=re.IGNORECASE)
         legacy_html = re.sub(r'<meta\\s+[^>]*name=["\\']robots["\\'][^>]*>', robots_tag, legacy_html, count=1, flags=re.IGNORECASE)
     else:
         legacy_html = legacy_html.replace('</head>', robots_tag + '</head>', 1)
