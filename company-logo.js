@@ -1,6 +1,6 @@
 /* Shared company-logo renderer used by Home, HR, Admin and Employee portals. */
 (function(){'use strict';
-const VERIFIED={"in solutions global":"insolutionsglobal.com","in-solutions global":"insolutionsglobal.com","hoplun apparels":"hoplun.com","hoplun apparels ltd":"hoplun.com","genus power":"genuspower.com","genus power infrastructure":"genuspower.com","genus power infrastructures":"genuspower.com","invesmate":"invesmate.com"};
+const VERIFIED={"in solutions global":"insolutionsglobal.com","in-solutions global":"insolutionsglobal.com","hoplun apparels":"hoplun.com","hoplun apparels ltd":"hoplun.com","genus power":"genuspower.com","genus power infrastructure":"genuspower.com","genus power infrastructures":"genuspower.com","invesmate":"invesmate.com","tech persona solutions":"techpersona.in"};
 const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 function clean(n){return String(n||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').replace(/\b(pvt|private|limited|ltd|llp|inc|india|company|corporation|corp|industries|industry|group)\b/g,' ').replace(/\s+/g,' ').trim()}
 function initials(n){const w=String(n||'Company').replace(/[^a-zA-Z0-9 ]/g,' ').trim().split(/\s+/).filter(Boolean),stop=new Set(['pvt','private','limited','ltd','llp','inc','india','company','corporation','corp','industries','industry','group']),a=w.filter(x=>!stop.has(x.toLowerCase()));return(a.length>=2?a.slice(0,2).map(x=>x[0]).join(''):a[0]?.slice(0,2)||'CO').toUpperCase()}
