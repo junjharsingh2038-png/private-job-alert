@@ -182,6 +182,37 @@ for page in job_pages:
         if posting["url"] != expected:
             fail(f"{page.relative_to(ROOT)} JobPosting URL does not match its canonical URL")
 
+# Legacy category aliases must never advertise the obsolete github.io host.
+legacy_category_slugs = (
+    "10th-pass-jobs-rajasthan", "12th-pass-jobs-rajasthan",
+    "barmer-private-jobs", "bikaner-private-jobs",
+    "fresher-jobs-rajasthan", "graduate-jobs-rajasthan",
+    "jaipur-private-jobs", "jaisalmer-private-jobs",
+    "jodhpur-private-jobs", "work-from-home-jobs-rajasthan",
+    "private-jobs-india",
+)
+for slug in legacy_category_slugs:
+    page = ROOT / "categories" / slug / "index.html"
+    if not page.is_file():
+        continue
+    parser = HeadParser()
+    parser.feed(page.read_text(encoding="utf-8"))
+    expected = f"{BASE}/categories/{slug}/"
+    if parser.canonicals != [expected]:
+        fail(f"{page.relative_to(ROOT)} must have exactly one self-canonical on the primary domain")
+    robots = getattr(parser, "robots", [])
+    if len(robots) != 1 or "noindex" not in robots[0].lower():
+        fail(f"{page.relative_to(ROOT)} must remain noindex until replaced by a substantive live category page")
+    if any("github.io" in canonical for canonical in parser.canonicals):
+        fail(f"{page.relative_to(ROOT)} contains an obsolete GitHub Pages canonical URL")
+
+hub = HeadParser()
+hub.feed((ROOT / "categories" / "index.html").read_text(encoding="utf-8"))
+if hub.canonicals != [f"{BASE}/categories/"]:
+    fail("categories/index.html must have one canonical pointing to the primary domain")
+if len(getattr(hub, "robots", [])) != 1 or "noindex" in hub.robots[0].lower():
+    fail("categories/index.html must remain indexable")
+
 post_pages = sorted((ROOT / "posts").glob("*/index.html")) if (ROOT / "posts").exists() else []
 post_urls = {f"{BASE}/posts/{page.parent.name}/" for page in post_pages}
 if not post_urls.issubset(set(locations)):
