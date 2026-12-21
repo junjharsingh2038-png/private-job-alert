@@ -300,11 +300,15 @@ def page(job, related_links):
     # Keep every active vacancy discoverable as a normal page. Add JobPosting
     # structured data only when the employer-supplied or recruiter-reviewed description
     # contains at least 30 meaningful words; do not invent salary, experience or address data.
+    # Google JobPosting requires a genuine, specific work location (or a clearly
+    # identified remote role). Do not publish fabricated "India" locality data
+    # when the employer has not supplied a city or a recognized location.
+    usable_job_location = is_remote or bool(inferred_city)
     schema_script = (
         '<script type="application/ld+json">' +
         json.dumps(job_schema, ensure_ascii=False).replace('</', '<\\/') +
         '</script>'
-        if description_word_count >= 30 else ''
+        if description_word_count >= 30 and usable_job_location else ''
     )
     breadcrumb = json.dumps({'@context': 'https://schema.org','@type': 'BreadcrumbList','itemListElement': [{'@type': 'ListItem','position': 1,'name': 'Home','item': f'{BASE}/'},{'@type': 'ListItem','position': 2,'name': 'Latest Jobs','item': f'{BASE}/jobs/'},{'@type': 'ListItem','position': 3,'name': raw_title,'item': url}]}, ensure_ascii=False).replace('</', '<\\/')
     related_html = ''.join(f'<li><a href="{escape(rurl)}">{escape(rtitle)} – {escape(rcompany)}</a></li>' for rurl,rtitle,rcompany,_,_ in related_links if rurl != url)
