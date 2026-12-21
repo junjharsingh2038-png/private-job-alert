@@ -63,7 +63,7 @@ async function posterBlob(j){
  c.save();c.translate(540,208);c.rotate(-.25);c.fillStyle='#ffcf24';c.beginPath();c.moveTo(0,-24);c.lineTo(80,-47);c.lineTo(80,25);c.lineTo(0,4);c.closePath();c.fill();c.strokeStyle='#f04438';c.lineWidth=8;c.stroke();c.fillStyle='#f04438';c.fillRect(8,4,18,42);c.beginPath();c.ellipse(80,-11,10,37,0,0,Math.PI*2);c.stroke();c.restore();
  round(520,298,560,77,0,blue);fit(title,800,350,520,44,'#fff','800',2,'center');
  // Company row: use the employer's uploaded logo when available.
- const logoUrl=String(j.company_logo||'').trim();
+ const logoUrl=(()=>{const direct=String(j.company_logo||j.company_logo_url||j.logo_url||'').trim();if(direct)return direct;try{if(window.PJACompanyLogo){const holder=document.createElement('div');holder.innerHTML=window.PJACompanyLogo.make('',company,j.hr_email||j.company_email||j.email||'');return holder.querySelector('img')?.src||''}}catch(e){}return ''})();
  if(logoUrl){try{const logo=await new Promise((resolve,reject)=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>resolve(im);im.onerror=reject;im.src=logoUrl});c.save();c.beginPath();c.roundRect(536,386,42,42,8);c.clip();c.drawImage(logo,536,386,42,42);c.restore();}catch(e){text((window.PJACompanyLogo&&window.PJACompanyLogo.initials(company))||company.split(/\\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase(),545,422,23,blue,'800')}}else{text((window.PJACompanyLogo&&window.PJACompanyLogo.initials(company))||company.split(/\\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase(),545,422,23,blue,'800')}
  fit('Company: '+company,588,421,470,27,navy,'800',1);
  // Left-side facts and right-side panels
