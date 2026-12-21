@@ -327,7 +327,7 @@ for job, link in zip(jobs, job_links):
     location_text = ' '.join(str(job.get(k) or '') for k in ('location', 'city', 'state')).lower()
     if any(term in location_text for term in rajasthan_terms):
         rajasthan_jobs.append(link)
-if rajasthan_jobs:
+if len(rajasthan_jobs) >= 3:
     rajasthan_items = ''.join(
         f'<article><h2><a href="{escape(url)}">{escape(title)}</a></h2><p><strong>{escape(company)}</strong> · {escape(location)} · {escape(qualification)}</p><p><a href="{escape(url)}">View job details and apply →</a></p></article>'
         for url, title, company, location, qualification in rajasthan_jobs
@@ -442,16 +442,63 @@ for category_slug, category_name, predicate in category_rules:
     (folder / 'index.html').write_text(category_html, encoding='utf-8')
     urls.append(category_url)
 
-# Keep the category hub in sync with pages that still meet the active-job threshold.
-# Remove links to stale category pages instead of sending users to empty or deleted pages.
-active_category_slugs = {url.rsplit('/', 2)[-2] for _name, url in category_nav}
+# Rebuild the public category hub from live categories only. Do not leave links to
+# retired, thin or empty category pages in the public navigation.
+category_links = list(category_nav)
+if len(rajasthan_jobs) >= 3:
+    category_links.append(('Private Jobs in Rajasthan', f'{BASE}/categories/rajasthan-private-jobs/'))
+category_cards = ''.join(
+    f'<a class="category-card" href="{escape(url)}"><strong>{escape(name)}</strong><span>View current matching vacancies and application details →</span></a>'
+    for name, url in category_links
+)
+category_description = 'Browse current private-sector vacancies by qualification, experience and location. Each category is generated from active job listings and updated automatically.'
+category_schema = json.dumps({
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    'name': 'Private Job Categories in India',
+    'url': f'{BASE}/categories/',
+    'mainEntity': {
+        '@type': 'ItemList',
+        'itemListElement': [
+            {'@type': 'ListItem', 'position': i, 'name': name, 'url': url}
+            for i, (name, url) in enumerate(category_links, 1)
+        ]
+    }
+}, ensure_ascii=False).replace('</', '<\\/')
+hub_html = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Private Job Categories in India | Private Job Alert</title><meta name="description" content="{escape(category_description, quote=True)}"><meta name="robots" content="index,follow,max-image-preview:large"><link rel="canonical" href="{BASE}/categories/"><script type="application/ld+json">{category_schema}</script><link rel="stylesheet" href="../style.css"><script defer src="../analytics.js"></script></head><body><header><a href="../">Private Job Alert India</a><nav><a href="../">Home</a><a href="../jobs/">Latest Jobs</a></nav></header><main><section class="hero"><h1>Browse Private Job Categories in India</h1><p>{escape(category_description)}</p><p><a href="../jobs/">Browse all current private jobs in India →</a></p></section><section><h2>Current categories with active vacancies</h2>{category_cards or '<p>New category pages will appear automatically when enough matching active vacancies are available. Browse all current jobs in the meantime.</p>'}</section><section><h2>Apply safely</h2><p>Open each vacancy to review the employer, location, qualification, experience, salary and application instructions. Confirm important details with the employer before sharing personal information or making payments.</p></section></main><footer>© 2026 Private Job Alert India</footer></body></html>'''
 hub_path = ROOT / 'categories' / 'index.html'
-if hub_path.is_file():
-    hub_html = hub_path.read_text(encoding='utf-8')
-    for category_slug, _category_name, _predicate in category_rules:
-        if category_slug not in active_category_slugs:
-            hub_html = re.sub(r'<a href="' + re.escape(category_slug) + r'/">[^<]*</a>(?:<br>)?', '', hub_html)
-    hub_path.write_text(hub_html, encoding='utf-8')
+hub_path.parent.mkdir(parents=True, exist_ok=True)
+hub_path.write_text(hub_html, encoding='utf-8')
+
+# Older category URLs were created by a previous site version. Keep them
+# crawlable as explicit noindex legacy pages, but give each a self-canonical
+# on the current domain. They are intentionally excluded from the sitemap.
+legacy_category_slugs = (
+    '10th-pass-jobs-rajasthan', '12th-pass-jobs-rajasthan',
+    'barmer-private-jobs', 'bikaner-private-jobs',
+    'fresher-jobs-rajasthan', 'graduate-jobs-rajasthan',
+    'jaipur-private-jobs', 'jaisalmer-private-jobs',
+    'jodhpur-private-jobs', 'work-from-home-jobs-rajasthan',
+    'private-jobs-india',
+)
+for legacy_slug in legacy_category_slugs:
+    legacy_file = ROOT / 'categories' / legacy_slug / 'index.html'
+    if not legacy_file.is_file():
+        continue
+    legacy_url = f'{BASE}/categories/{legacy_slug}/'
+    legacy_html = legacy_file.read_text(encoding='utf-8')
+    canonical_tag = f'<link rel="canonical" href="{legacy_url}">'
+    if re.search(r'<link\\s+[^>]*rel=["\\']canonical["\\'][^>]*>', legacy_html, flags=re.IGNORECASE):
+        legacy_html = re.sub(r'<link\\s+[^>]*rel=["\\']canonical["\\'][^>]*>', canonical_tag, legacy_html, count=1, flags=re.IGNORECASE)
+    else:
+        legacy_html = legacy_html.replace('</head>', canonical_tag + '</head>', 1)
+    robots_tag = '<meta name="robots" content="noindex,follow">'
+    if re.search(r'<meta\\s+[^>]*name=["\\']robots["\\'][^>]*>', legacy_html, flags=re.IGNORECASE):
+        legacy_html = re.sub(r'<meta\\s+[^>]*name=["\\']robots["\\'][^>]*>', robots_tag, legacy_html, count=1, flags=re.IGNORECASE)
+    else:
+        legacy_html = legacy_html.replace('</head>', robots_tag + '</head>', 1)
+    legacy_html = legacy_html.replace('src="/private-job-alert/analytics.js"', 'src="../../analytics.js"')
+    legacy_file.write_text(legacy_html, encoding='utf-8')
 
 # Add active-state landing pages only where at least three distinct current vacancies exist.
 state_groups = {}
