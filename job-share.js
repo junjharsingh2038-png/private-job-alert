@@ -7,8 +7,10 @@ async function copy(url){try{await navigator.clipboard.writeText(url);return tru
 function rr(c,x,y,w,h,r,fill){c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill()}}
 function wrap(c,text,x,y,maxWidth,lineHeight,maxLines,font,color){c.font=font;c.fillStyle=color;let line='',lines=[];for(const word of String(text||'').split(/\s+/)){const test=line?line+' '+word:word;if(c.measureText(test).width>maxWidth&&line){lines.push(line);line=word}else line=test}if(line)lines.push(line);if(lines.length>maxLines){lines=lines.slice(0,maxLines);let last=lines[maxLines-1];while(last&&c.measureText(last+'…').width>maxWidth)last=last.slice(0,-1);lines[maxLines-1]=last+'…'}lines.forEach((t,i)=>c.fillText(t,x,y+i*lineHeight));return y+lines.length*lineHeight}
 async function posterBlob(j){
- const W=1080,H=1182,canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
+ const W=1080,H=1350,canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
  const c=canvas.getContext('2d');
+ // Scale the approved poster layout proportionally to the advertised 4:5 export size.
+ c.scale(1,H/1182);
  const company=String(j.company||j.company_name||'Hiring Company');
  const title=String(j.title||'Job Vacancy');
  const loc=[j.city,j.state].filter(Boolean).join(', ')||j.location||'All India';
@@ -60,8 +62,10 @@ async function posterBlob(j){
  // Megaphone illustration
  c.save();c.translate(540,208);c.rotate(-.25);c.fillStyle='#ffcf24';c.beginPath();c.moveTo(0,-24);c.lineTo(80,-47);c.lineTo(80,25);c.lineTo(0,4);c.closePath();c.fill();c.strokeStyle='#f04438';c.lineWidth=8;c.stroke();c.fillStyle='#f04438';c.fillRect(8,4,18,42);c.beginPath();c.ellipse(80,-11,10,37,0,0,Math.PI*2);c.stroke();c.restore();
  round(520,298,560,77,0,blue);fit(title,800,350,520,44,'#fff','800',2,'center');
- // Company row
- text('▦',545,427,34,blue,'800');fit('Company: '+company,588,421,470,27,navy,'800',1);
+ // Company row: use the employer's uploaded logo when available.
+ const logoUrl=String(j.company_logo||'').trim();
+ if(logoUrl){try{const logo=await new Promise((resolve,reject)=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>resolve(im);im.onerror=reject;im.src=logoUrl});c.save();c.beginPath();c.roundRect(536,386,42,42,8);c.clip();c.drawImage(logo,536,386,42,42);c.restore();}catch(e){text('▦',545,427,34,blue,'800')}}else{text('▦',545,427,34,blue,'800')}
+ fit('Company: '+company,588,421,470,27,navy,'800',1);
  // Left-side facts and right-side panels
  const facts=[['♟','Vacancy',vacancies],['₹','Salary',salary],['●','Location',loc],['◆','Qualification',qual],['▣','Experience',exp]];
  const ys=[548,618,688,758,828];
