@@ -491,14 +491,12 @@ for legacy_slug in legacy_category_slugs:
     canonical_pattern = r"<link\s+[^>]*rel=[\"\']canonical[\"\'][^>]*>"
     if re.search(canonical_pattern, legacy_html, flags=re.IGNORECASE):
         legacy_html = re.sub(canonical_pattern, canonical_tag, legacy_html, count=1, flags=re.IGNORECASE)
-        legacy_html = re.sub(r'<link\\s+[^>]*rel=["\\']canonical["\\'][^>]*>', canonical_tag, legacy_html, count=1, flags=re.IGNORECASE)
     else:
         legacy_html = legacy_html.replace('</head>', canonical_tag + '</head>', 1)
     robots_tag = '<meta name="robots" content="noindex,follow">'
     robots_pattern = r"<meta\s+[^>]*name=[\"\']robots[\"\'][^>]*>"
     if re.search(robots_pattern, legacy_html, flags=re.IGNORECASE):
         legacy_html = re.sub(robots_pattern, robots_tag, legacy_html, count=1, flags=re.IGNORECASE)
-        legacy_html = re.sub(r'<meta\\s+[^>]*name=["\\']robots["\\'][^>]*>', robots_tag, legacy_html, count=1, flags=re.IGNORECASE)
     else:
         legacy_html = legacy_html.replace('</head>', robots_tag + '</head>', 1)
     legacy_html = legacy_html.replace('src="/private-job-alert/analytics.js"', 'src="../../analytics.js"')
