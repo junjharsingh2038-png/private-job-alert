@@ -69,7 +69,7 @@ async function posterBlob(j){
  // Left-side facts and right-side panels
  const facts=[['♟','Vacancy',vacancies],['₹','Salary',salary],['●','Location',loc],['◆','Qualification',qual],['▣','Experience',exp]];
  const ys=[548,618,688,758,828];
- facts.forEach((f,i)=>{const y=ys[i];text(f[0],40,y+2,35,blue,'800');text(f[1]+':',112,y,24,'#111','800');fit(f[2],245,y,360,22,'#111','700',1);c.strokeStyle='#d6e3ef';c.lineWidth=2;c.beginPath();c.moveTo(112,y+18);c.lineTo(600,y+18);c.stroke()});
+ facts.forEach((f,i)=>{const y=ys[i];text(f[0],40,y+2,35,blue,'800');text(f[1]+':',112,y,24,'#111','800');fit(f[2],270,y,330,22,'#111','700',1);c.strokeStyle='#d6e3ef';c.lineWidth=2;c.beginPath();c.moveTo(112,y+18);c.lineTo(600,y+18);c.stroke()});
  c.strokeStyle='#9bb2ca';c.lineWidth=2;c.beginPath();c.moveTo(620,515);c.lineTo(620,850);c.stroke();
  round(652,515,408,230,20,'#fff','#d7e3ef');round(670,515,350,47,16,blue);text('Key Responsibilities',845,547,24,'#fff','800','center');
  const resp=responsibilities.length?responsibilities:['See full job description online'];
