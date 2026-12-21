@@ -124,6 +124,24 @@ if home_parser.titles[0] == jobs_index_parser.titles[0]:
 if len(jobs_index_parser.descriptions) != 1 or not 70 <= len(jobs_index_parser.descriptions[0]) <= 160:
     fail("jobs/index.html must have one meta description between 70 and 160 characters")
 
+# Poster/share utility pages are not the canonical vacancy pages. Keep them
+# out of search results; each active vacancy has its own generated, indexable URL.
+poster_share_page = ROOT / "jobs" / "share.html"
+if poster_share_page.is_file():
+    poster_html = poster_share_page.read_text(encoding="utf-8")
+    poster_parser = HeadParser()
+    poster_parser.feed(poster_html)
+    poster_robots = getattr(poster_parser, "robots", [])
+    if len(poster_robots) != 1 or "noindex" not in poster_robots[0].lower():
+        fail("jobs/share.html must remain noindex; individual vacancy pages are the indexable canonical URLs")
+
+dashboard_page = ROOT / "unified-dashboard.html"
+if dashboard_page.is_file():
+    dashboard_parser = HeadParser()
+    dashboard_parser.feed(dashboard_page.read_text(encoding="utf-8"))
+    if dashboard_parser.h1_count != 1:
+        fail("unified-dashboard.html must contain one semantic H1 heading")
+
 # The dynamic share endpoint must not start with noindex: Google may inspect
 # its initial HTML before the job data request and client-side metadata update.
 share_page = ROOT / "jobs" / "view.html"
