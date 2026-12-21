@@ -451,7 +451,7 @@ category_cards = ''.join(
     f'<a class="category-card" href="{escape(url)}"><strong>{escape(name)}</strong><span>View current matching vacancies and application details →</span></a>'
     for name, url in category_links
 )
-category_description = 'Browse current private-sector vacancies by qualification, experience and location. Each category is generated from active job listings and updated automatically.'
+category_description = 'Find current private jobs by qualification, experience and location. Categories update automatically from active employer-posted vacancies.'
 category_schema = json.dumps({
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
