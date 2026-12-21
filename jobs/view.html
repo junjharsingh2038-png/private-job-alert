@@ -50,6 +50,7 @@
   const j=Array.isArray(rows)?rows[0]:null;
   if(!j){error("Job not found","This job ID is not present in the job database. Please copy the share link again from the job card.");return;}
   window.PJA_CURRENT_JOB=j;
+  if(typeof window.pjaTrackJobView==='function')window.pjaTrackJobView(j);
   const loc=[j.city,j.state].filter(Boolean).join(", ")||j.location||"India";
   const company=j.company||j.company_name||"Employer";
   const title=String(j.title||"Job Vacancy").trim();
