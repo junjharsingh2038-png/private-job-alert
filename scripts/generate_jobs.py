@@ -245,7 +245,10 @@ def page(job, related_links):
     # Use an employer logo in JobPosting only when the employer supplied a real logo URL.
     # A generic domain favicon is not a reliable company logo for Google Jobs.
     logo_url = str(job.get('company_logo') or '').strip()
-    social_image_url = logo_url or f'{BASE}/pja-logo.jpg'
+    # WhatsApp/Facebook previews need a directly fetchable image. Prefer the employer-supplied logo;
+    # otherwise use the employer's domain favicon (256px) rather than the old site JPG,
+    # which rendered as a broken/grey thumbnail in messaging previews.
+    social_image_url = logo_url or company_logo_url(raw_company) or f'{BASE}/pja-logo.svg'
     date_posted = str(job.get('created_at') or datetime.now(timezone.utc).date().isoformat())[:10]
     last_date = str(job.get('lastdate') or '').strip()[:10]
     city = inferred_city
