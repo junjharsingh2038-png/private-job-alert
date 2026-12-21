@@ -64,7 +64,7 @@ async function posterBlob(j){
  round(520,298,560,77,0,blue);fit(title,800,350,520,44,'#fff','800',2,'center');
  // Company row: use the employer's uploaded logo when available.
  const logoUrl=String(j.company_logo||'').trim();
- if(logoUrl){try{const logo=await new Promise((resolve,reject)=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>resolve(im);im.onerror=reject;im.src=logoUrl});c.save();c.beginPath();c.roundRect(536,386,42,42,8);c.clip();c.drawImage(logo,536,386,42,42);c.restore();}catch(e){text('▦',545,427,34,blue,'800')}}else{text('▦',545,427,34,blue,'800')}
+ if(logoUrl){try{const logo=await new Promise((resolve,reject)=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>resolve(im);im.onerror=reject;im.src=logoUrl});c.save();c.beginPath();c.roundRect(536,386,42,42,8);c.clip();c.drawImage(logo,536,386,42,42);c.restore();}catch(e){text((window.PJACompanyLogo&&window.PJACompanyLogo.initials(company))||company.split(/\\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase(),545,422,23,blue,'800')}}else{text((window.PJACompanyLogo&&window.PJACompanyLogo.initials(company))||company.split(/\\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase(),545,422,23,blue,'800')}
  fit('Company: '+company,588,421,470,27,navy,'800',1);
  // Left-side facts and right-side panels
  const facts=[['♟','Vacancy',vacancies],['₹','Salary',salary],['●','Location',loc],['◆','Qualification',qual],['▣','Experience',exp]];
