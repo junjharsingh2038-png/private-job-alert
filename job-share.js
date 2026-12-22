@@ -18,15 +18,25 @@ async function makeQrDataUrl(value){
  if(!qrLibraryPromise){
   qrLibraryPromise=new Promise((resolve,reject)=>{
    const script=document.createElement('script');
-   script.src='https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js';
+   script.src='https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js';
    script.async=true;
-   script.onload=()=>window.QRCode&&typeof window.QRCode.toDataURL==='function'?resolve(window.QRCode):reject(new Error('QR library did not initialize'));
+   script.onload=()=>typeof window.QRCode==='function'?resolve(window.QRCode):reject(new Error('QR library did not initialize'));
    script.onerror=()=>reject(new Error('QR library could not be loaded'));
    document.head.appendChild(script);
   }).catch(error=>{qrLibraryPromise=null;throw error});
  }
- const lib=await qrLibraryPromise;
- return lib.toDataURL(value,{width:220,margin:2,errorCorrectionLevel:'H'});
+ const QR=await qrLibraryPromise;
+ const host=document.createElement('div');
+ host.style.cssText='position:fixed;left:-10000px;top:-10000px;width:220px;height:220px';
+ document.body.appendChild(host);
+ try{
+  new QR(host,{text:String(value),width:220,height:220,correctLevel:QR.CorrectLevel.H});
+  const canvas=host.querySelector('canvas');
+  if(canvas)return canvas.toDataURL('image/png');
+  const image=host.querySelector('img');
+  if(image&&image.src)return image.src;
+  throw new Error('QR code image could not be created');
+ }finally{host.remove()}
 }
 async function posterBlob(j){
  const W=1080,H=1350,canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
