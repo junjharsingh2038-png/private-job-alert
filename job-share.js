@@ -3,9 +3,31 @@ function slug(v){return String(v||'').trim().toLowerCase().replace(/[^a-z0-9]+/g
 function makeUrl(j){const id=String(j&&j.id||'');if(!id)return new URL('jobs/',location.origin+'/').href;const name=slug(j.title)+'-'+slug(j.company||j.company_name)+'-'+id.slice(0,8);return new URL('jobs/'+name+'/',location.origin+'/').href}
 function getJob(card){try{const payload=card.dataset.jobPayload;if(payload)return JSON.parse(decodeURIComponent(escape(atob(payload))))}catch(e){}const b=card.querySelector('.apply[onclick]');if(!b)return null;const s=b.getAttribute('onclick')||'',a=s.indexOf('openApply('),z=s.lastIndexOf(')');if(a<0||z<0)return null;try{return JSON.parse(s.slice(a+10,z).replace(/&#39;/g,"'"))}catch(e){return null}}
 function esc(v){return String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
-async function copy(url){try{await navigator.clipboard.writeText(url);return true}catch(e){try{const t=document.createElement('textarea');t.value=url;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();return true}catch(x){return false}}}
+async function copy(url){
+ try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(url);return true}}catch(e){}
+ const t=document.createElement('textarea');t.value=url;t.setAttribute('readonly','');t.style.position='fixed';t.style.left='-9999px';document.body.appendChild(t);t.select();t.setSelectionRange(0,t.value.length);
+ let copied=false;try{copied=document.execCommand('copy')===true}finally{t.remove()}return copied;
+}
 function rr(c,x,y,w,h,r,fill){c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill()}}
 function wrap(c,text,x,y,maxWidth,lineHeight,maxLines,font,color){c.font=font;c.fillStyle=color;let line='',lines=[];for(const word of String(text||'').split(/\s+/)){const test=line?line+' '+word:word;if(c.measureText(test).width>maxWidth&&line){lines.push(line);line=word}else line=test}if(line)lines.push(line);if(lines.length>maxLines){lines=lines.slice(0,maxLines);let last=lines[maxLines-1];while(last&&c.measureText(last+'…').width>maxWidth)last=last.slice(0,-1);lines[maxLines-1]=last+'…'}lines.forEach((t,i)=>c.fillText(t,x,y+i*lineHeight));return y+lines.length*lineHeight}
+let qrLibraryPromise=null;
+async function makeQrDataUrl(value){
+ if(window.QRCode&&typeof window.QRCode.toDataURL==='function'){
+  return window.QRCode.toDataURL(value,{width:220,margin:2,errorCorrectionLevel:'H'});
+ }
+ if(!qrLibraryPromise){
+  qrLibraryPromise=new Promise((resolve,reject)=>{
+   const script=document.createElement('script');
+   script.src='https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js';
+   script.async=true;
+   script.onload=()=>window.QRCode&&typeof window.QRCode.toDataURL==='function'?resolve(window.QRCode):reject(new Error('QR library did not initialize'));
+   script.onerror=()=>reject(new Error('QR library could not be loaded'));
+   document.head.appendChild(script);
+  }).catch(error=>{qrLibraryPromise=null;throw error});
+ }
+ const lib=await qrLibraryPromise;
+ return lib.toDataURL(value,{width:220,margin:2,errorCorrectionLevel:'H'});
+}
 async function posterBlob(j){
  const W=1080,H=1350,canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
  const c=canvas.getContext('2d');
@@ -90,7 +112,7 @@ async function posterBlob(j){
  text('Scan & Apply',245,1064,30,'#fff','800');text('Now',245,1101,30,'#fff','800');
  c.fillStyle='#075f3d';c.beginPath();c.arc(625,1073,43,0,Math.PI*2);c.fill();text('☎',625,1090,48,'#fff','800','center');
  text('For More Job Updates',690,1060,26,'#111','800');text('Join Our WhatsApp Channel',690,1095,23,'#111','800');
- try{const qrUrl='https://quickchart.io/qr?text='+encodeURIComponent(jobUrl)+'&size=220&margin=1&ecLevel=M&format=png';const qr=await new Promise((resolve,reject)=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>resolve(im);im.onerror=reject;im.src=qrUrl});c.drawImage(qr,88,1017,121,112)}catch(e){text('QR',148,1080,26,navy,'800','center')}
+ try{const qrUrl=await makeQrDataUrl(jobUrl);const qr=await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=qrUrl});c.drawImage(qr,88,1017,121,112)}catch(e){throw new Error('Job-specific QR code could not be generated; poster export was stopped to avoid a placeholder QR.')}
  // Footer strip
  c.fillStyle=navy;c.fillRect(0,1150,W,32);text('◎  www.privatejobalert.in',62,1174,24,'#fff','800');text('Follow Us:  ▶  ◎  f  ➤',1015,1174,21,'#fff','700','right');
  return await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('Poster export failed')),'image/png'));
@@ -107,11 +129,11 @@ function share(j){
  if(typeof openModal==='function'&&document.getElementById('modalContent')){openModal(html);modal=document.getElementById('modalContent')}else{modal=ensureModal(html)}
  const close=()=>{if(modal.id==='modalContent'&&typeof closeModal==='function')closeModal();else{const o=document.getElementById('pjaShareOverlay');if(o)o.style.display='none'}};
  modal.querySelector('#pjaShareClose').onclick=close;
- let blob=null,objectUrl='';
- posterBlob(j).then(b=>{blob=b;if(!b)return;objectUrl=URL.createObjectURL(b);const img=document.createElement('img');img.alt='Professional job poster for '+title;img.src=objectUrl;const box=modal.querySelector('#pjaPosterPreview');if(box){box.innerHTML='';box.appendChild(img)}}).catch(()=>{const box=modal.querySelector('#pjaPosterPreview');if(box)box.textContent='Poster could not be generated. Please try again.'});
- const download=()=>{if(!blob){alert('Poster is still being prepared.');return}const a=document.createElement('a');a.href=objectUrl||URL.createObjectURL(blob);a.download=slug(title)+'-private-job-alert.png';a.click()};
+ let blob=null,objectUrl='',posterError=false;
+ posterBlob(j).then(b=>{blob=b;if(!b)return;objectUrl=URL.createObjectURL(b);const img=document.createElement('img');img.alt='Professional job poster for '+title;img.src=objectUrl;const box=modal.querySelector('#pjaPosterPreview');if(box){box.innerHTML='';box.appendChild(img)}}).catch(()=>{posterError=true;const box=modal.querySelector('#pjaPosterPreview');if(box)box.textContent='Poster could not be generated because its QR code could not be created. Please try again.'});
+ const download=()=>{if(posterError){alert('Poster could not be generated. Please try again.');return}if(!blob){alert('Poster is still being prepared.');return}const a=document.createElement('a');a.href=objectUrl||URL.createObjectURL(blob);a.download=slug(title)+'-private-job-alert.png';a.click()};
  modal.querySelector('#pjaDownloadPoster').onclick=download;
- modal.querySelector('#pjaSharePoster').onclick=async()=>{if(!blob){alert('Poster is still being prepared.');return}const file=new File([blob],slug(title)+'-job-poster.png',{type:'image/png'});try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title,text:caption})}else{download();window.open('https://wa.me/?text='+encodeURIComponent(caption),'_blank','noopener');alert('Poster downloaded. Attach the PNG image in WhatsApp, Facebook or Instagram.')}}catch(e){if(e.name!=='AbortError')alert('Sharing was not completed. Download the poster and attach it in your social app.')}}
+ modal.querySelector('#pjaSharePoster').onclick=async()=>{if(posterError){alert('Poster could not be generated. Please try again.');return}if(!blob){alert('Poster is still being prepared.');return}const file=new File([blob],slug(title)+'-job-poster.png',{type:'image/png'});try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title,text:caption})}else{download();window.open('https://wa.me/?text='+encodeURIComponent(caption),'_blank','noopener');alert('Poster downloaded. Attach the PNG image in WhatsApp, Facebook or Instagram.')}}catch(e){if(e.name!=='AbortError')alert('Sharing was not completed. Download the poster and attach it in your social app.')}}
  modal.querySelector('#pjaWhatsAppLink').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent(caption),'_blank','noopener');
  modal.querySelector('#pjaCopyLink').onclick=async()=>{const ok=await copy(url);modal.querySelector('#pjaCopyLink b').textContent=ok?'✓ Link Copied':'Copy Failed'};
 }
