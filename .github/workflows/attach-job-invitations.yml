@@ -54,8 +54,8 @@ jobs:
             s=s.replace('</body>', ''.join(tags)+'</body>', 1)
             p.write_text(s)
           PY
-      - name: Apply homepage master design to every website page
-        run: python3 scripts/apply_home_master.py
+      # Keep each page's own header and styling. Do not run the legacy
+      # homepage-master transformer across all HTML files on every push.
       - name: Validate managed assets
         run: |
           test -s password-reset-otp.js
