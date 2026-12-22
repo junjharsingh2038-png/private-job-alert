@@ -46,6 +46,7 @@ jobs:
 
           python - <<'PY'
           import json, pathlib, sys, re, xml.etree.ElementTree as ET
+          from datetime import datetime, timezone, timedelta
           from google.oauth2 import service_account
           from google.auth.transport.requests import AuthorizedSession
           import requests
@@ -81,6 +82,29 @@ jobs:
           adapter = HTTPAdapter(max_retries=retry)
           session.mount('https://', adapter)
 
+          # Read back Search Console's sitemap processing report. A successful PUT
+          # only confirms submission; it does not prove Google downloaded or indexed it.
+          try:
+              sitemap_status = session.get(sc_url, timeout=30)
+              if sitemap_status.ok:
+                  report = sitemap_status.json()
+                  contents = [
+                      {'type': item.get('type'), 'submitted': item.get('submitted'), 'indexed': item.get('indexed')}
+                      for item in report.get('contents', [])
+                  ]
+                  print('SEARCH CONSOLE SITEMAP STATUS: ' + json.dumps({
+                      'lastSubmitted': report.get('lastSubmitted'),
+                      'lastDownloaded': report.get('lastDownloaded'),
+                      'isPending': report.get('isPending'),
+                      'warnings': report.get('warnings'),
+                      'errors': report.get('errors'),
+                      'contents': contents,
+                  }))
+              else:
+                  print(f'::warning::SEARCH CONSOLE SITEMAP STATUS UNAVAILABLE {sitemap_status.status_code}: {sitemap_status.text[:1000]}')
+          except Exception as exc:
+              print(f'::warning::SEARCH CONSOLE SITEMAP STATUS ERROR: {exc}')
+
           base = 'https://privatejobalert.in'
           sitemap = pathlib.Path('sitemap.xml')
           if not sitemap.is_file():
@@ -89,9 +113,12 @@ jobs:
           ns = {'sm': 'http://www.sitemaps.org/schemas/sitemap/0.9'}
           root = ET.parse(sitemap).getroot()
           entries = []
+          sitemap_urls = []
           for item in root.findall('sm:url', ns):
               loc = item.findtext('sm:loc', default='', namespaces=ns)
               lastmod = item.findtext('sm:lastmod', default='', namespaces=ns)
+              if loc:
+                  sitemap_urls.append(loc)
               # Only individual vacancy pages qualify for JobPosting notifications.
               # Exclude /jobs/ listing page and all non-job URLs.
               if re.fullmatch(re.escape(base) + r'/jobs/[a-z0-9-]+/', loc):
@@ -102,6 +129,33 @@ jobs:
               print('::error::No individual /jobs/ URLs found in sitemap.xml.')
               sys.exit(1)
 
+          # Inspect every canonical sitemap URL in Search Console. URL Inspection
+          # identifies pages Google still does not know about; only JobPosting pages
+          # may then be resubmitted to the separate Google Indexing API.
+          not_indexed_job_urls = set()
+          inspection_endpoint = 'https://searchconsole.googleapis.com/v1/urlInspection/index:inspect'
+          for inspect_url in sitemap_urls:
+              try:
+                  inspection = session.post(
+                      inspection_endpoint,
+                      json={'inspectionUrl': inspect_url, 'siteUrl': site_property, 'languageCode': 'en-US'},
+                      timeout=30,
+                  )
+                  if not inspection.ok:
+                      print(f'::warning::URL INSPECTION FAILED {inspection.status_code} {inspect_url}: {inspection.text[:800]}')
+                      continue
+                  result = inspection.json().get('inspectionResult', {}).get('indexStatusResult', {})
+                  coverage = result.get('coverageState', 'Unknown')
+                  verdict = result.get('verdict', 'UNKNOWN')
+                  indexed = coverage in ('Submitted and indexed', 'Indexed', 'URL is on Google') or (
+                      verdict == 'PASS' and bool(coverage) and 'not indexed' not in coverage.lower()
+                  )
+                  print(f'GSC INDEX STATUS: {"INDEXED" if indexed else "NOT INDEXED"} | {coverage} | {inspect_url}')
+                  if not indexed and re.fullmatch(re.escape(base) + r'/jobs/[a-z0-9-]+/', inspect_url):
+                      not_indexed_job_urls.add(inspect_url)
+              except Exception as exc:
+                  print(f'::warning::URL INSPECTION ERROR {inspect_url}: {exc}')
+
           # Google applies daily publishing quotas. Rotate through the complete
           # sitemap in safe batches so older jobs are not permanently skipped.
           cursor_path = pathlib.Path('.github/google-indexing-cursor.txt')
@@ -109,6 +163,7 @@ jobs:
           deleted_retry_path = pathlib.Path('.github/google-indexing-deleted-retry.txt')
           known_path = pathlib.Path('.github/google-indexing-known-jobs.txt')
           lastmod_path = pathlib.Path('.github/google-indexing-lastmod.json')
+          last_notified_path = pathlib.Path('.github/google-indexing-last-notified.json')
           def read_set(path):
               try:
                   return {line.strip() for line in path.read_text().splitlines() if line.strip()}
@@ -124,6 +179,29 @@ jobs:
           except (OSError, json.JSONDecodeError):
               accepted_lastmod = {}
           current_lastmod = {url: lastmod for lastmod, url in entries}
+          try:
+              last_notified = json.loads(last_notified_path.read_text()) if last_notified_path.exists() else {}
+              if not isinstance(last_notified, dict):
+                  last_notified = {}
+          except (OSError, json.JSONDecodeError):
+              last_notified = {}
+
+          now = datetime.now(timezone.utc)
+          recheck_urls = []
+          for url in sorted(not_indexed_job_urls):
+              previous = last_notified.get(url)
+              if not previous:
+                  recheck_urls.append(url)
+                  continue
+              try:
+                  notified_at = datetime.fromisoformat(str(previous).replace('Z', '+00:00'))
+                  if now - notified_at >= timedelta(days=7):
+                      recheck_urls.append(url)
+              except (TypeError, ValueError):
+                  recheck_urls.append(url)
+          for url in list(last_notified):
+              if url not in all_urls:
+                  last_notified.pop(url, None)
 
           try:
               cursor = int(cursor_path.read_text().strip()) if cursor_path.exists() else 0
@@ -140,7 +218,7 @@ jobs:
               url for lastmod, url in entries
               if url not in known_urls or accepted_lastmod.get(url) != lastmod
           ]
-          candidates = list(dict.fromkeys(sorted(retry_urls) + changed_urls))
+          candidates = list(dict.fromkeys(sorted(retry_urls) + changed_urls + recheck_urls))
           fresh_count = min(batch_size, len(candidates))
           fresh_urls = [candidates[(cursor + i) % len(candidates)] for i in range(fresh_count)] if candidates else []
           cursor_path.parent.mkdir(parents=True, exist_ok=True)
@@ -154,7 +232,7 @@ jobs:
           urls = [('URL_DELETED', u) for u in delete_queue]
           urls += [('URL_UPDATED', u) for u in update_queue]
           urls = urls[:batch_size]
-          print(f'Eligible jobs: {len(all_urls)}; previously accepted jobs: {len(known_urls)}; delete candidates: {len(delete_queue)}; submitting {len(urls)} notifications (max {batch_size}).')
+          print(f'Eligible jobs: {len(all_urls)}; GSC reports {len(not_indexed_job_urls)} not indexed; retrying {len(recheck_urls)} after 7-day throttle; previously accepted jobs: {len(known_urls)}; delete candidates: {len(delete_queue)}; submitting {len(urls)} notifications (max {batch_size}).')
 
           warnings = 0
           accepted = 0
@@ -187,9 +265,11 @@ jobs:
                       if notification_type == 'URL_UPDATED':
                           known_urls.add(url)
                           accepted_lastmod[url] = current_lastmod.get(url, '')
+                          last_notified[url] = now.isoformat()
                       else:
                           known_urls.discard(url)
                           accepted_lastmod.pop(url, None)
+                          last_notified.pop(url, None)
                           deleted_retry_urls.discard(url)
                   else:
                       warnings += 1
@@ -221,6 +301,7 @@ jobs:
           deleted_retry_path.write_text(''.join(u + '\n' for u in sorted(failed_deletes)))
           known_path.write_text(''.join(u + '\n' for u in sorted(known_urls)))
           lastmod_path.write_text(json.dumps(accepted_lastmod, indent=2, sort_keys=True) + '\n')
+          last_notified_path.write_text(json.dumps(last_notified, indent=2, sort_keys=True) + '\n')
           print(f'Submission summary: {accepted} accepted, {warnings} warnings; {len(all_urls)} total eligible URLs in sitemap.')
           if warnings:
               print('Some URLs remain in the retry queue for the next run.');
@@ -231,7 +312,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add .github/google-indexing-cursor.txt .github/google-indexing-retry.txt .github/google-indexing-deleted-retry.txt .github/google-indexing-known-jobs.txt .github/google-indexing-lastmod.json
+          git add .github/google-indexing-cursor.txt .github/google-indexing-retry.txt .github/google-indexing-deleted-retry.txt .github/google-indexing-known-jobs.txt .github/google-indexing-lastmod.json .github/google-indexing-last-notified.json
           if ! git diff --cached --quiet; then
             git commit -m "Update Google indexing queue state"
             # Other site workflows may update main while this job is running.
