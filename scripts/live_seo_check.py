@@ -123,15 +123,20 @@ try:
                         if not posting.get("applicantLocationRequirements"):
                             errors.append(f"Remote JobPosting is missing applicantLocationRequirements: {url}")
                     else:
-                        address = (posting.get("jobLocation") or {}).get("address") or {}
-                        locality = address.get("addressLocality")
-                        if not is_specific_city(locality):
-                            errors.append(f"JobPosting uses a state or ambiguous locality instead of one city: {url}")
-                        if not address.get("addressCountry"):
-                            errors.append(f"JobPosting is missing addressCountry: {url}")
-                        region = address.get("addressRegion")
-                        if region and normalize_state(region) != region:
-                            errors.append(f"JobPosting addressRegion is not normalized ({region}): {url}")
+                        raw_locations = posting.get("jobLocation") or []
+                        job_locations = raw_locations if isinstance(raw_locations, list) else [raw_locations]
+                        if not job_locations:
+                            errors.append(f"JobPosting is missing jobLocation: {url}")
+                        for job_location in job_locations:
+                            address = (job_location or {}).get("address") or {}
+                            locality = address.get("addressLocality")
+                            if not is_specific_city(locality):
+                                errors.append(f"JobPosting uses a state or ambiguous locality instead of one city: {url}")
+                            if not address.get("addressCountry"):
+                                errors.append(f"JobPosting is missing addressCountry: {url}")
+                            region = address.get("addressRegion")
+                            if region and normalize_state(region) != region:
+                                errors.append(f"JobPosting addressRegion is not normalized ({region}): {url}")
         except (urllib.error.URLError, TimeoutError, ValueError) as exc:
             errors.append(f"Fetch/parse failure for {url}: {exc}")
     print(json.dumps({"sitemap_urls": len(urls), "pages_checked": checked, "errors": errors}, indent=2))

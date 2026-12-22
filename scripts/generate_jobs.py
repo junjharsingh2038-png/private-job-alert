@@ -6,7 +6,7 @@ import urllib.request
 from datetime import datetime, timezone
 from html import escape, unescape
 from pathlib import Path
-from seo_location import is_specific_city, normalize_job_location, normalize_state
+from seo_location import CITY_TO_REGION, extract_known_cities, is_specific_city, normalize_job_location, normalize_state
 
 BASE = 'https://privatejobalert.in'
 # SEO sync: rebuild after correcting employer deadline metadata.
@@ -292,7 +292,25 @@ def page(job, related_links):
     description_context = clean_description(job.get('description')).lower()
     remote_terms = ('work from home', 'work-from-home', 'remote job', 'remote position', 'work remotely', 'telecommute', 'wfh')
     is_remote = any(term in location_context or term in description_context for term in remote_terms)
-    job_schema = {'@context': 'https://schema.org','@type': 'JobPosting','title': raw_title,'description': schema_description,'identifier': {'@type': 'PropertyValue','name': raw_company,'value': jid},'datePosted': date_posted,'hiringOrganization': {'@type': 'Organization','name': raw_company, **({'logo': logo_url} if logo_url else {})},**({'jobLocationType': 'TELECOMMUTE','applicantLocationRequirements': {'@type': 'Country','name': 'India'}} if is_remote else {'jobLocation': {'@type': 'Place','address': address}}),**({'employmentType': employment_type(raw_type)} if employment_type(raw_type) else {}),'directApply': True,'url': url}
+    known_cities = extract_known_cities(raw_location)
+    if not known_cities and is_specific_city(city):
+        known_cities = [city]
+    job_locations = []
+    for known_city in known_cities:
+        city_region = CITY_TO_REGION.get(known_city.casefold(), region)
+        city_address = {
+            '@type': 'PostalAddress',
+            'addressLocality': known_city,
+            'addressCountry': country_code,
+        }
+        if city_region:
+            city_address['addressRegion'] = city_region
+        job_locations.append({'@type': 'Place', 'address': city_address})
+    if len(job_locations) == 1:
+        job_location_value = job_locations[0]
+    else:
+        job_location_value = job_locations
+    job_schema = {'@context': 'https://schema.org','@type': 'JobPosting','title': raw_title,'description': schema_description,'identifier': {'@type': 'PropertyValue','name': raw_company,'value': jid},'datePosted': date_posted,'hiringOrganization': {'@type': 'Organization','name': raw_company, **({'logo': logo_url} if logo_url else {})},**({'jobLocationType': 'TELECOMMUTE','applicantLocationRequirements': {'@type': 'Country','name': 'India'}} if is_remote else {'jobLocation': job_location_value if job_locations else {'@type': 'Place','address': address}}),**({'employmentType': employment_type(raw_type)} if employment_type(raw_type) else {}),'directApply': True,'url': url}
     if valid_through:
         job_schema['validThrough'] = valid_through
     # Keep experience requirements in visible job text. The optional beta
@@ -304,7 +322,7 @@ def page(job, related_links):
     # Keep every active vacancy discoverable as a normal page. Add JobPosting
     # structured data only when the employer-supplied or recruiter-reviewed description
     # contains at least 30 meaningful words; do not invent salary, experience or address data.
-    has_specific_location = is_specific_city(city)
+    has_specific_location = bool(job_locations) or is_specific_city(city)
     schema_script = (
         '<script type="application/ld+json">' +
         json.dumps(job_schema, ensure_ascii=False).replace('</', '<\\/') +
