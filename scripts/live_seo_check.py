@@ -8,6 +8,7 @@ import urllib.error
 import time
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
+from seo_location import is_specific_city, normalize_state
 
 BASE = "https://privatejobalert.in"
 SITEMAP = BASE + "/sitemap.xml"
@@ -104,31 +105,33 @@ try:
                 errors.append(f"Missing or duplicate title: {url}")
             if len(parser.description) != 1 or not 70 <= len(parser.description[0]) <= 160:
                 errors.append(f"Missing/invalid meta description: {url}")
+            parsed_schemas = []
             for raw_schema in parser.jsonld:
                 try:
-                    json.loads(raw_schema)
+                    parsed = json.loads(raw_schema)
+                    if isinstance(parsed, dict):
+                        parsed_schemas.append(parsed)
                 except json.JSONDecodeError:
                     errors.append(f"Invalid JSON-LD: {url}")
                     break
             if re.fullmatch(re.escape(BASE) + r"/jobs/[a-z0-9-]+/", url):
-                # The page generator intentionally omits JobPosting structured data
-                # when the employer description has fewer than 30 words. Such pages
-                # remain crawlable vacancy pages, but are not eligible for JobPosting
-                # markup. Mirror that exact rule to avoid false-positive alerts.
-                description_match = re.search(
-                    r"<h3>\s*Job Description\s*</h3>(.*?)<h3>\s*How to Apply\s*</h3>",
-                    html,
-                    flags=re.IGNORECASE | re.DOTALL,
-                )
-                description_html = description_match.group(1) if description_match else ""
-                description_text = re.sub(r"<[^>]+>", " ", description_html)
-                description_words = re.findall(r"[A-Za-z0-9]+", description_text)
-                job_posting_present = any(
-                    '"@type": "JobPosting"' in schema or '"@type":"JobPosting"' in schema
-                    for schema in parser.jsonld
-                )
-                if len(description_words) >= 30 and not job_posting_present:
-                    errors.append(f"JobPosting schema missing for substantive description ({len(description_words)} words): {url}")
+                postings = [schema for schema in parsed_schemas if schema.get("@type") == "JobPosting"]
+                if len(postings) > 1:
+                    errors.append(f"Duplicate JobPosting structured data: {url}")
+                for posting in postings:
+                    if posting.get("jobLocationType") == "TELECOMMUTE":
+                        if not posting.get("applicantLocationRequirements"):
+                            errors.append(f"Remote JobPosting is missing applicantLocationRequirements: {url}")
+                    else:
+                        address = (posting.get("jobLocation") or {}).get("address") or {}
+                        locality = address.get("addressLocality")
+                        if not is_specific_city(locality):
+                            errors.append(f"JobPosting uses a state or ambiguous locality instead of one city: {url}")
+                        if not address.get("addressCountry"):
+                            errors.append(f"JobPosting is missing addressCountry: {url}")
+                        region = address.get("addressRegion")
+                        if region and normalize_state(region) != region:
+                            errors.append(f"JobPosting addressRegion is not normalized ({region}): {url}")
         except (urllib.error.URLError, TimeoutError, ValueError) as exc:
             errors.append(f"Fetch/parse failure for {url}: {exc}")
     print(json.dumps({"sitemap_urls": len(urls), "pages_checked": checked, "errors": errors}, indent=2))

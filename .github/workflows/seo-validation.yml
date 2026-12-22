@@ -35,7 +35,10 @@ jobs:
           python-version: '3.x'
 
       - name: Compile SEO scripts
-        run: python -m py_compile scripts/generate_jobs.py scripts/validate_seo.py scripts/live_seo_check.py
+        run: python -m py_compile scripts/seo_location.py scripts/generate_jobs.py scripts/validate_seo.py scripts/live_seo_check.py scripts/test_seo_location.py
+
+      - name: Test SEO location normalization
+        run: python -m unittest discover -s scripts -p 'test_*.py'
 
       - name: Check JavaScript syntax
         run: node --check app.js && node --check job-share.js

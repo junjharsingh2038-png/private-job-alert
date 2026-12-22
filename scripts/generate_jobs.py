@@ -6,6 +6,7 @@ import urllib.request
 from datetime import datetime, timezone
 from html import escape, unescape
 from pathlib import Path
+from seo_location import is_specific_city, normalize_job_location, normalize_state
 
 BASE = 'https://privatejobalert.in'
 # SEO sync: rebuild after correcting employer deadline metadata.
@@ -226,8 +227,11 @@ def location_details(job):
         'gazipura27,tongi gazipur': ('Tongi, Gazipur, Bangladesh', 'Tongi', 'Gazipur', 'BD'),
     }
     display, inferred_city, inferred_region, country = known.get(low, (raw, '', '', 'IN'))
-    city = clean_text(job.get('city'), inferred_city)
-    region = clean_text(job.get('state'), inferred_region)
+    city, region = normalize_job_location(
+        raw, job.get('city'), job.get('state'),
+        inferred_city=inferred_city, inferred_region=inferred_region,
+        country_code=country,
+    )
     return display, city, region, country
 
 
@@ -300,11 +304,12 @@ def page(job, related_links):
     # Keep every active vacancy discoverable as a normal page. Add JobPosting
     # structured data only when the employer-supplied or recruiter-reviewed description
     # contains at least 30 meaningful words; do not invent salary, experience or address data.
+    has_specific_location = is_specific_city(city)
     schema_script = (
         '<script type="application/ld+json">' +
         json.dumps(job_schema, ensure_ascii=False).replace('</', '<\\/') +
         '</script>'
-        if description_word_count >= 30 else ''
+        if description_word_count >= 30 and (is_remote or has_specific_location) else ''
     )
     breadcrumb = json.dumps({'@context': 'https://schema.org','@type': 'BreadcrumbList','itemListElement': [{'@type': 'ListItem','position': 1,'name': 'Home','item': f'{BASE}/'},{'@type': 'ListItem','position': 2,'name': 'Latest Jobs','item': f'{BASE}/jobs/'},{'@type': 'ListItem','position': 3,'name': raw_title,'item': url}]}, ensure_ascii=False).replace('</', '<\\/')
     related_html = ''.join(f'<li><a href="{escape(rurl)}">{escape(rtitle)} – {escape(rcompany)}</a></li>' for rurl,rtitle,rcompany,_,_ in related_links if rurl != url)
@@ -314,7 +319,7 @@ def page(job, related_links):
 
 urls = [f'{BASE}/', f'{BASE}/categories/', f'{BASE}/jobs/']
 # Public trust, contact and policy pages are permanent site resources.
-urls.extend(f'{BASE}/{path}/' for path in ('about', 'contact', 'job-verification', 'privacy', 'terms'))
+urls.extend(f'{BASE}/{path}/' for path in ('about', 'contact', 'editorial-policy', 'job-verification', 'privacy', 'terms'))
 active = set(); job_links = []
 for job in jobs:
     name = job_slug(job); active.add(name); url = f'{BASE}/jobs/{name}/'; job_links.append((url, clean_text(job.get('title'), 'Private Job'), clean_text(job.get('company'), 'Employer'), location_details(job)[0], clean_text(job.get('qualification'), 'Any qualification')))
@@ -327,8 +332,9 @@ for folder in JOBS_DIR.iterdir():
 rajasthan_terms = ('rajasthan', 'jaipur', 'jodhpur', 'barmer', 'balotra', 'jaisalmer', 'jalore', 'bikaner', 'ajmer', 'udaipur', 'kota', 'sikar', 'alwar', 'pali', 'bhilwara', 'nagaur', 'churu', 'sri ganganagar')
 rajasthan_jobs = []
 for job, link in zip(jobs, job_links):
-    location_text = ' '.join(str(job.get(k) or '') for k in ('location', 'city', 'state')).lower()
-    if any(term in location_text for term in rajasthan_terms):
+    display_location, city_value, region_value, _ = location_details(job)
+    location_text = ' '.join((display_location, city_value, region_value)).lower()
+    if 'rajasthan' in location_text or any(term in location_text for term in rajasthan_terms if term != 'rajasthan'):
         rajasthan_jobs.append(link)
 if len(rajasthan_jobs) >= 3:
     rajasthan_items = ''.join(
@@ -352,15 +358,10 @@ CITIES_DIR.mkdir(exist_ok=True)
 city_groups = {}
 generic_locations = {'india', 'rajasthan', 'remote', 'work from home', 'pan india', 'anywhere', 'all india', 'not specified'}
 for job, link in zip(jobs, job_links):
-    # Use the structured city field only. Free-text location values can contain
-    # districts, nearby areas, state names or multiple cities and create thin pages.
-    city_value = clean_text(job.get('city'), '')
+    # Use only a single plausible locality; never turn a state or multi-city field into a city page.
+    _, city_value, _, _ = location_details(job)
     city_value = re.sub(r'\s+', ' ', city_value).strip(' ,.-')
-    if not city_value or city_value.lower() in generic_locations:
-        continue
-    if any(token in city_value.lower() for token in (',', '/', ';', ' near ', ' nearby', 'district', 'all india', 'pan india')):
-        continue
-    if city_value.lower() in {'rajasthan', 'gujarat', 'delhi', 'maharashtra', 'haryana', 'punjab', 'uttar pradesh', 'madhya pradesh'}:
+    if not is_specific_city(city_value) or city_value.lower() in generic_locations:
         continue
     city_groups.setdefault(city_value, []).append(link)
 
@@ -468,7 +469,7 @@ category_schema = json.dumps({
         ]
     }
 }, ensure_ascii=False).replace('</', '<\\/')
-hub_html = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Private Job Categories in India | Private Job Alert</title><meta name="description" content="{escape(category_description, quote=True)}"><meta name="robots" content="index,follow,max-image-preview:large"><link rel="canonical" href="{BASE}/categories/"><script type="application/ld+json">{category_schema}</script><link rel="stylesheet" href="../style.css"><script defer src="../analytics.js"></script></head><body><header><a href="../">Private Job Alert India</a><nav><a href="../">Home</a><a href="../jobs/">Latest Jobs</a></nav></header><main><section class="hero"><h1>Browse Private Job Categories in India</h1><p>{escape(category_description)}</p><p><a href="../jobs/">Browse all current private jobs in India →</a></p></section><section><h2>Current categories with active vacancies</h2>{category_cards or '<p>New category pages will appear automatically when enough matching active vacancies are available. Browse all current jobs in the meantime.</p>'}</section><section><h2>Apply safely</h2><p>Open each vacancy to review the employer, location, qualification, experience, salary and application instructions. Confirm important details with the employer before sharing personal information or making payments.</p></section></main><footer>© 2026 Private Job Alert India</footer></body></html>'''
+hub_html = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Private Job Categories in India | Private Job Alert</title><meta name="description" content="{escape(category_description, quote=True)}"><meta name="robots" content="index,follow,max-image-preview:large"><link rel="canonical" href="{BASE}/categories/"><script type="application/ld+json">{category_schema}</script><link rel="stylesheet" href="../style.css"><script defer src="../analytics.js"></script></head><body><header><a href="../">Private Job Alert India</a><nav><a href="../">Home</a><a href="../jobs/">Latest Jobs</a></nav></header><main><section class="hero"><h1>Browse Private Job Categories in India</h1><p>{escape(category_description)}</p><p><a href="../jobs/">Browse all current private jobs in India →</a></p></section><section><h2>Current categories with active vacancies</h2>{category_cards or '<p>New category pages will appear automatically when enough matching active vacancies are available. Browse all current jobs in the meantime.</p>'}</section><section><h2>How to use job categories</h2><p>Choose a category to narrow vacancies by qualification, work preference or location. Open an individual job page to read the complete employer description, required experience, salary information, application deadline and instructions. Category pages are generated from current active vacancies, so the available categories can change as employers publish or close roles.</p><p>If a category has no matching active vacancies yet, use the latest jobs page to browse all currently published opportunities.</p></section><section><h2>Check a vacancy before applying</h2><ul><li>Confirm that the job title, employer and work location match the vacancy you are interested in.</li><li>Review qualification, experience, salary and the last date before submitting an application.</li><li>Use the Apply Now option on the individual job page and never pay a recruiter for a job offer.</li></ul><p>Read our <a href="../job-verification/">Job Verification Policy</a> and <a href="../editorial-policy/">Editorial Policy</a> for how listings are handled.</p></section><section><h2>Explore current opportunities</h2><p>Private Job Alert publishes private-sector opportunities across India for freshers and experienced candidates. Job seekers can browse without treating a listing as a guarantee of selection. Employers and recruiters should provide accurate job details so candidates can make informed decisions.</p><p><a href="../jobs/">Browse latest private jobs</a> · <a href="../contact/">Contact Private Job Alert</a></p></section></main><footer>© 2026 Private Job Alert India</footer></body></html>'''
 hub_path = ROOT / 'categories' / 'index.html'
 hub_path.parent.mkdir(parents=True, exist_ok=True)
 hub_path.write_text(hub_html, encoding='utf-8')
@@ -508,7 +509,8 @@ for legacy_slug in legacy_category_slugs:
 # Add active-state landing pages only where at least three distinct current vacancies exist.
 state_groups = {}
 for job, link in zip(jobs, job_links):
-    state_name = clean_text(job.get('state'), '')
+    _, _, state_name, _ = location_details(job)
+    state_name = normalize_state(state_name)
     if state_name and state_name.lower() not in generic_locations:
         state_groups.setdefault(state_name, []).append(link)
 state_nav = []
