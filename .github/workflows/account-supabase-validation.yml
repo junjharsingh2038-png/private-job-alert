@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'account.html'
+      - 'hr.html'
       - 'supabase/functions/**'
       - 'supabase/migrations/**'
       - '.github/workflows/account-supabase-validation.yml'
