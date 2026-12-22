@@ -34,7 +34,6 @@ STATE_NAMES = {
     "jammu and kashmir": "Jammu and Kashmir",
     "ladakh": "Ladakh",
     "puducherry": "Puducherry",
-    "chandigarh": "Chandigarh",
     "andaman and nicobar islands": "Andaman and Nicobar Islands",
     "dadra and nagar haveli and daman and diu": "Dadra and Nagar Haveli and Daman and Diu",
 }
@@ -69,6 +68,7 @@ STATE_ALIASES = {
 CITY_TO_REGION = {
     "ahmedabad": "Gujarat",
     "barmer": "Rajasthan",
+    "chandigarh": "Chandigarh",
     "bhubaneswar": "Odisha",
     "gurgaon": "Haryana",
     "gurugram": "Haryana",
