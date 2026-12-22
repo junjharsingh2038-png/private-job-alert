@@ -110,7 +110,7 @@ def is_specific_city(value):
         return False
     if re.search(r"[,/;|&]", text):
         return False
-    if re.search(r"\b(nearby|near|multiple|various|all india|pan india|anywhere|remote|work from home|wfh)\\b", low):
+    if re.search(r"\b(nearby|near|multiple|various|all india|pan india|anywhere|remote|work from home|wfh)\b", low):
         return False
     return bool(text)
 
@@ -129,7 +129,7 @@ def _city_from_raw(value):
         return text
     # A single city plus a state (for example "Jaipur, Rajasthan") is usable.
     # More than one plausible city, or a nearby/multiple-location label, is not.
-    if re.search(r"\b(nearby|near|multiple|various|all india|pan india|anywhere)\\b", text, flags=re.IGNORECASE):
+    if re.search(r"\b(nearby|near|multiple|various|all india|pan india|anywhere)\b", text, flags=re.IGNORECASE):
         return ""
     parts = [_clean(part) for part in re.split(r"[,/;|]", text)]
     candidates = [part for part in parts if is_specific_city(part)]
