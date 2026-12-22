@@ -77,6 +77,16 @@ for path in sorted(checked_scripts):
     if result.returncode:
         errors.append(f"{path.relative_to(ROOT)}: JavaScript syntax error: {result.stderr.strip()}")
 
+share_source = (ROOT / "job-share.js").read_text(encoding="utf-8")
+if "QRCode.toDataURL" not in share_source or "quickchart.io/qr" in share_source or "text('QR'" in share_source:
+    errors.append("Job poster must generate a real local QR data URL and must not use a placeholder QR")
+if "document.execCommand('copy')===true" not in share_source:
+    errors.append("Copy fallback must report the actual clipboard command result")
+
+apply_modal_source = (ROOT / "apply-modal.js").read_text(encoding="utf-8")
+if "SB.functions.invoke('notify-hr'" in apply_modal_source:
+    errors.append("Apply modal must not invoke a second email function; the database insert trigger sends the notification")
+
 if errors:
     print("\n".join("ERROR: " + e for e in errors), file=sys.stderr)
     raise SystemExit(1)
