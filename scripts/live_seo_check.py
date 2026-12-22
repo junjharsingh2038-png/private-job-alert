@@ -5,6 +5,7 @@ import re
 import sys
 import urllib.request
 import urllib.error
+import time
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 
@@ -47,9 +48,27 @@ class PageParser(HTMLParser):
             self._jsonld, self._buf = False, []
 
 def get(url):
+    """Retry transient CDN/origin failures before flagging a public URL as unavailable."""
     req = urllib.request.Request(url, headers={"User-Agent": "PrivateJobAlert-SEO-Monitor/1.0"})
-    with urllib.request.urlopen(req, timeout=35) as response:
-        return response.status, response.headers, response.read()
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=35) as response:
+                return response.status, response.headers, response.read()
+        except urllib.error.HTTPError as exc:
+            # 429 and 5xx responses may be short-lived edge/origin errors.
+            if exc.code not in (429, 500, 502, 503, 504) or attempt == 2:
+                raise
+            retry_after = exc.headers.get("Retry-After")
+            try:
+                delay = min(max(float(retry_after), 0), 10) if retry_after else 2 ** (attempt + 1)
+            except (TypeError, ValueError):
+                delay = 2 ** (attempt + 1)
+            time.sleep(delay)
+        except (urllib.error.URLError, TimeoutError):
+            if attempt == 2:
+                raise
+            time.sleep(2 ** (attempt + 1))
+    raise RuntimeError(f"Could not fetch {url} after retries")
 
 errors, checked = [], 0
 try:
