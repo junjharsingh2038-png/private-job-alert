@@ -6,6 +6,7 @@ import sys
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from pathlib import Path
+from seo_location import is_specific_city, normalize_state
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "https://privatejobalert.in"
@@ -199,6 +200,21 @@ for page in job_pages:
                 fail(f"{page.relative_to(ROOT)} JobPosting is missing {field}")
         if posting["url"] != expected:
             fail(f"{page.relative_to(ROOT)} JobPosting URL does not match its canonical URL")
+        if len(re.findall(r"[A-Za-z0-9]+", str(posting.get("description") or ""))) < 30:
+            fail(f"{page.relative_to(ROOT)} JobPosting description is too short")
+        if posting.get("jobLocationType") == "TELECOMMUTE":
+            if not posting.get("applicantLocationRequirements"):
+                fail(f"{page.relative_to(ROOT)} remote JobPosting is missing applicantLocationRequirements")
+        else:
+            address = (posting.get("jobLocation") or {}).get("address") or {}
+            locality = address.get("addressLocality")
+            if not is_specific_city(locality):
+                fail(f"{page.relative_to(ROOT)} JobPosting must use one specific city, not a state or multi-location label")
+            if not address.get("addressCountry"):
+                fail(f"{page.relative_to(ROOT)} JobPosting is missing addressCountry")
+            region = address.get("addressRegion")
+            if region and normalize_state(region) != region:
+                fail(f"{page.relative_to(ROOT)} JobPosting addressRegion must be normalized: {region}")
 
 # Legacy category aliases must never advertise the obsolete github.io host.
 legacy_category_slugs = (
@@ -230,6 +246,14 @@ if hub.canonicals != [f"{BASE}/categories/"]:
     fail("categories/index.html must have one canonical pointing to the primary domain")
 if len(getattr(hub, "robots", [])) != 1 or "noindex" in hub.robots[0].lower():
     fail("categories/index.html must remain indexable")
+hub_html = (ROOT / "categories" / "index.html").read_text(encoding="utf-8")
+hub_text = re.sub(r"<[^>]+>", " ", hub_html)
+if len(re.findall(r"[A-Za-z0-9]+", hub_text)) < 150:
+    fail("categories/index.html must provide at least 150 words of useful category guidance")
+
+editorial_policy_page = ROOT / "editorial-policy" / "index.html"
+if editorial_policy_page.is_file() and f"{BASE}/editorial-policy/" not in locations:
+    fail("editorial-policy/index.html must be included in sitemap.xml")
 
 post_pages = sorted((ROOT / "posts").glob("*/index.html")) if (ROOT / "posts").exists() else []
 post_urls = {f"{BASE}/posts/{page.parent.name}/" for page in post_pages}
