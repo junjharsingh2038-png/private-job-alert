@@ -1,0 +1,67 @@
+name: Account and Supabase Function Validation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'account.html'
+      - 'supabase/functions/**'
+      - 'supabase/migrations/**'
+      - '.github/workflows/account-supabase-validation.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Check inline JavaScript in account page
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          class Scripts(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.inline = False
+                  self.current = []
+                  self.scripts = []
+              def handle_starttag(self, tag, attrs):
+                  if tag == "script" and not dict(attrs).get("src"):
+                      self.inline = True
+                      self.current = []
+              def handle_data(self, data):
+                  if self.inline:
+                      self.current.append(data)
+              def handle_endtag(self, tag):
+                  if tag == "script" and self.inline:
+                      self.scripts.append("".join(self.current))
+                      self.inline = False
+          parser = Scripts()
+          parser.feed(Path("account.html").read_text(encoding="utf-8"))
+          for i, source in enumerate(parser.scripts):
+              Path(f"/tmp/account-inline-{i}.js").write_text(source, encoding="utf-8")
+          print(f"Extracted {len(parser.scripts)} inline script(s).")
+          PY
+          for file in /tmp/account-inline-*.js; do node --check "$file"; done
+
+      - name: Setup Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Type-check deployed OTP Edge Functions
+        run: |
+          deno check supabase/functions/employee-signup-otp/index.ts
+          deno check supabase/functions/hr-signup-otp/index.ts
+          deno check supabase/functions/password-reset-otp/index.ts
