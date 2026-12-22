@@ -206,15 +206,20 @@ for page in job_pages:
             if not posting.get("applicantLocationRequirements"):
                 fail(f"{page.relative_to(ROOT)} remote JobPosting is missing applicantLocationRequirements")
         else:
-            address = (posting.get("jobLocation") or {}).get("address") or {}
-            locality = address.get("addressLocality")
-            if not is_specific_city(locality):
-                fail(f"{page.relative_to(ROOT)} JobPosting must use one specific city, not a state or multi-location label")
-            if not address.get("addressCountry"):
-                fail(f"{page.relative_to(ROOT)} JobPosting is missing addressCountry")
-            region = address.get("addressRegion")
-            if region and normalize_state(region) != region:
-                fail(f"{page.relative_to(ROOT)} JobPosting addressRegion must be normalized: {region}")
+            raw_locations = posting.get("jobLocation") or []
+            job_locations = raw_locations if isinstance(raw_locations, list) else [raw_locations]
+            if not job_locations:
+                fail(f"{page.relative_to(ROOT)} JobPosting is missing jobLocation")
+            for job_location in job_locations:
+                address = (job_location or {}).get("address") or {}
+                locality = address.get("addressLocality")
+                if not is_specific_city(locality):
+                    fail(f"{page.relative_to(ROOT)} JobPosting must use specific city names, not a state or ambiguous locality")
+                if not address.get("addressCountry"):
+                    fail(f"{page.relative_to(ROOT)} JobPosting is missing addressCountry")
+                region = address.get("addressRegion")
+                if region and normalize_state(region) != region:
+                    fail(f"{page.relative_to(ROOT)} JobPosting addressRegion must be normalized: {region}")
 
 # Legacy category aliases must never advertise the obsolete github.io host.
 legacy_category_slugs = (
