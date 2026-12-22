@@ -1,9 +1,21 @@
 import unittest
 
-from seo_location import is_specific_city, normalize_job_location
+from seo_location import extract_known_cities, is_specific_city, normalize_job_location
 
 
 class JobLocationTests(unittest.TestCase):
+    def test_multi_city_location_extracts_only_explicit_known_cities(self):
+        self.assertEqual(
+            extract_known_cities("Rajasthan / Jaipur / Ajmer / Nearby"),
+            ["Jaipur", "Ajmer"],
+        )
+
+    def test_state_only_location_does_not_create_a_city(self):
+        self.assertEqual(extract_known_cities("Chhattisgarh"), [])
+
+    def test_single_city_and_state_extracts_one_city(self):
+        self.assertEqual(extract_known_cities("Jaipur, Rajasthan"), ["Jaipur"])
+
     def test_state_is_not_a_city(self):
         city, region = normalize_job_location(
             "Chhattisgarh", "Chhattisgarh", "Rajasthan"

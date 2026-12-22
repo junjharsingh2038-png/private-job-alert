@@ -74,6 +74,7 @@ CITY_TO_REGION = {
     "gurugram": "Haryana",
     "hyderabad": "Telangana",
     "jaipur": "Rajasthan",
+    "ajmer": "Rajasthan",
     "jaisalmer": "Rajasthan",
     "jodhpur": "Rajasthan",
     "kochi": "Kerala",
@@ -152,3 +153,19 @@ def normalize_job_location(raw_location, city_value=None, state_value=None,
         # field turn that state into a fake city.
         region = raw_region
     return city, region
+
+def extract_known_cities(value):
+    """Return only explicitly named cities known to the location map.
+
+    This supports genuine multi-city vacancies without collapsing them into one
+    guessed locality. Unrecognized text such as 'nearby' is ignored.
+    """
+    parts = [_clean(part).casefold() for part in re.split(r"[,/;|&]", _clean(value))]
+    canonical = {"gurgaon": "Gurugram", "new delhi": "New Delhi"}
+    result = []
+    for part in parts:
+        if part in CITY_TO_REGION:
+            city = canonical.get(part, part.title())
+            if city not in result:
+                result.append(city)
+    return result
