@@ -28,8 +28,11 @@ jobs:
     if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout latest main state
         uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
 
       - name: Submit JobPosting URLs to Google Indexing API
         env:
@@ -318,16 +321,20 @@ jobs:
             # Other site workflows may update main while this job is running.
             # Rebase the queue-state commit and retry instead of failing on a
             # non-fast-forward push; never force-push shared main.
-            for attempt in 1 2 3; do
-              if git push; then
+            for attempt in 1 2 3 4 5; do
+              if git push origin HEAD:main; then
                 break
               fi
-              if [ "$attempt" -eq 3 ]; then
-                echo "::error::Could not save Google indexing state after 3 push attempts."
+              if [ "$attempt" -eq 5 ]; then
+                echo "::error::Could not save Google indexing state after 5 push attempts."
                 exit 1
               fi
               git fetch origin main
-              git rebase origin/main
+              if ! git rebase origin/main; then
+                git rebase --abort || true
+                echo "::error::Google indexing state conflicted with a newer main commit; refusing to overwrite shared state."
+                exit 1
+              fi
               sleep $((attempt * 2))
             done
           fi
