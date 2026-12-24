@@ -135,7 +135,7 @@ def page(post):
         schema["image"] = image
     schema_json = json.dumps(schema, ensure_ascii=False).replace("</", "<\\/")
     safe_title, safe_desc, safe_url = (escape(x, quote=True) for x in (title, desc, url))
-    safe_image = escape(image or (BASE + "/pja-logo.jpg"), quote=True)
+    safe_image = escape(image or (BASE + "/pja-social-preview-v3.png"), quote=True)
     body = escape(content)
     image_html = f'<img class="post-image" src="{escape(image, quote=True)}" alt="{escape(title, quote=True)}" loading="eager">' if image else ""
     summary_html = ""
