@@ -111,9 +111,13 @@ try{
   }else notificationNote=' Job posted. Email notification was not triggered because the login session was unavailable.';
 }catch(err){notificationNote=' Job posted, but email notification could not be sent: '+(err?.message||'Unknown error');}
 if(typeof window.pjaTrackEvent==='function')window.pjaTrackEvent('job_posted',{user_type:'hr'});
-output.textContent='Job published successfully. SEO page and sitemap will be generated automatically by the scheduled workflow.'+notificationNote;
-output.className='msg';
-form.reset();
+const jobUrl=new URL('jobs/view.html?id='+encodeURIComponent(x.data.id),window.location.href).href;
+output.className='msg success';
+output.innerHTML='<strong>✓ Job Published Successfully!</strong><br>Your job has been saved successfully. SEO page and sitemap will be generated automatically by the scheduled workflow.'+notificationNote+'<br><a href="'+jobUrl+'" target="_blank" rel="noopener">View Job Page →</a> <button type="button" id="copyPostedJobLink">Copy Job Link</button> <button type="button" id="postAnotherJob">Post Another Job</button>';
+form.style.display='none';
+const copyButton=$('copyPostedJobLink');
+copyButton?.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(jobUrl);copyButton.textContent='Copied!';}catch(err){output.insertAdjacentHTML('beforeend','<br>Copy this link: <a href="'+jobUrl+'">'+jobUrl+'</a>');}});
+$('postAnotherJob')?.addEventListener('click',()=>hrPost());
 };
 msg('');
 }
