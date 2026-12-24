@@ -158,7 +158,7 @@ def experience_schema(value):
 
 def education_schema(value):
     """Map only clear qualifications to Google's supported education credential categories."""
-    raw = re.sub(r"\\s+", " ", str(value or "").strip().lower())
+    raw = re.sub(r"\s+", " ", str(value or "").strip().lower())
     if not raw or raw in {"any", "any qualification", "not specified", "as per company", "na", "n/a"}:
         return None
     if any(term in raw for term in ("post graduate", "postgraduate", "master", "m.tech", "mba", "ph.d", "doctorate")):
