@@ -67,6 +67,7 @@ STATE_ALIASES = {
 
 CITY_TO_REGION = {
     "ahmedabad": "Gujarat",
+    "surat": "Gujarat",
     "barmer": "Rajasthan",
     "chandigarh": "Chandigarh",
     "bhubaneswar": "Odisha",

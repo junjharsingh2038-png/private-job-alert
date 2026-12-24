@@ -156,6 +156,23 @@ def experience_schema(value):
         return {'@type': 'OccupationalExperienceRequirements', 'monthsOfExperience': months}
     return None
 
+def education_schema(value):
+    """Map only clear qualifications to Google's supported education credential categories."""
+    raw = re.sub(r"\\s+", " ", str(value or "").strip().lower())
+    if not raw or raw in {"any", "any qualification", "not specified", "as per company", "na", "n/a"}:
+        return None
+    if any(term in raw for term in ("post graduate", "postgraduate", "master", "m.tech", "mba", "ph.d", "doctorate")):
+        category = "postgraduate degree"
+    elif any(term in raw for term in ("graduate", "bachelor", "b.tech", "b.e.", "b.com", "b.sc", "b.a.", "degree")):
+        category = "bachelor degree"
+    elif any(term in raw for term in ("10th", "12th", "high school", "secondary", "senior secondary")):
+        category = "high school"
+    elif "certificate" in raw:
+        category = "professional certificate"
+    else:
+        return None
+    return {"@type": "EducationalOccupationalCredential", "credentialCategory": category}
+
 def clean_description(value):
     # Preserve paragraph and list boundaries from employer-entered HTML or plain text.
     text = str(value or '')
@@ -313,6 +330,12 @@ def page(job, related_links):
     job_schema = {'@context': 'https://schema.org','@type': 'JobPosting','title': raw_title,'description': schema_description,'identifier': {'@type': 'PropertyValue','name': raw_company,'value': jid},'datePosted': date_posted,'hiringOrganization': {'@type': 'Organization','name': raw_company, **({'logo': logo_url} if logo_url else {})},**({'jobLocationType': 'TELECOMMUTE','applicantLocationRequirements': {'@type': 'Country','name': 'India'}} if is_remote else {'jobLocation': job_location_value if job_locations else {'@type': 'Place','address': address}}),**({'employmentType': employment_type(raw_type)} if employment_type(raw_type) else {}),'directApply': True,'url': url}
     if valid_through:
         job_schema['validThrough'] = valid_through
+    experience_data = experience_schema(raw_experience)
+    if experience_data:
+        job_schema['experienceRequirements'] = experience_data
+    education_data = education_schema(job.get('qualification'))
+    if education_data:
+        job_schema['educationRequirements'] = education_data
     # Keep experience requirements in visible job text. The optional beta
     # schema field has generated a Google Rich Results warning on indexed pages.
     salary_data = salary_schema(raw_salary)
