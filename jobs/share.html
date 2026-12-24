@@ -91,12 +91,32 @@
   posting.employmentType=employment.includes("part")?"PART_TIME":employment.includes("contract")?"CONTRACTOR":employment.includes("intern")?"INTERN":"FULL_TIME";
   posting.directApply=true;posting.url=canonicalUrl;
   if(j.lastdate)posting.validThrough=String(j.lastdate).slice(0,10)+"T23:59:59+05:30";
-  if(j.experience)posting.experienceRequirements=String(j.experience);
-  if(j.qualification)posting.educationRequirements=String(j.qualification);
-  const salaryMatch=String(j.salary||"").match(/₹\s*([\d,]+)/);
-  if(salaryMatch)posting.baseSalary={"@type":"MonetaryAmount","currency":"INR","value":{"@type":"QuantitativeValue","value":Number(salaryMatch[1].replace(/,/g,"")),"unitText":"MONTH"}};
+  const expText=String(j.experience||"").trim().toLowerCase().replace(/[–—]/g,"-");
+  const expMatch=expText.match(/(\d+(?:\.\d+)?)\s*(?:-|to)\s*(\d+(?:\.\d+)?)\s*(year|yr|month|mo)/)||expText.match(/(\d+(?:\.\d+)?)\s*\+?\s*(year|yr|month|mo)/);
+  if(/fresher|no experience|entry level|0 year|0-1 year|0-2 year/.test(expText))posting.experienceRequirements={"@type":"OccupationalExperienceRequirements","monthsOfExperience":0};
+  else if(expMatch)posting.experienceRequirements={"@type":"OccupationalExperienceRequirements","monthsOfExperience":Math.round(Number(expMatch[1])*(expMatch[expMatch.length-1].startsWith("y")?12:1))};
+  const eduText=String(j.qualification||"").trim().toLowerCase();
+  let eduCategory="";
+  if(/post.?graduate|master|m\.tech|mba|ph\.d|doctorate/.test(eduText))eduCategory="postgraduate degree";
+  else if(/graduate|bachelor|b\.tech|b\.e\.|b\.com|b\.sc|b\.a\.|degree/.test(eduText))eduCategory="bachelor degree";
+  else if(/10th|12th|high school|secondary/.test(eduText))eduCategory="high school";
+  else if(/certificate/.test(eduText))eduCategory="professional certificate";
+  if(eduCategory)posting.educationRequirements={"@type":"EducationalOccupationalCredential","credentialCategory":eduCategory};
+  const regionByCity={"ahmedabad":"Gujarat","surat":"Gujarat","barmer":"Rajasthan","jaipur":"Rajasthan","ajmer":"Rajasthan","jaisalmer":"Rajasthan","jodhpur":"Rajasthan","hyderabad":"Telangana","tiruppur":"Tamil Nadu","kochi":"Kerala","bhubaneswar":"Odisha","gurugram":"Haryana","gurgaon":"Haryana","new delhi":"Delhi","delhi":"Delhi"};
+  const locationParts=String(loc||"").split(",").map(part=>part.trim()).filter(Boolean);
+  const firstLocationPart=(locationParts[0]||"").toLowerCase();
+  if(country==="IN"&&locationParts.length===2&&regionByCity[firstLocationPart]&&locationParts[1].toLowerCase()===regionByCity[firstLocationPart].toLowerCase()){
+    posting.jobLocation.address.addressLocality=locationParts[0];
+    posting.jobLocation.address.addressRegion=regionByCity[firstLocationPart];
+  }else if(country==="IN"&&locationParts.length===1&&regionByCity[firstLocationPart]){
+    posting.jobLocation.address.addressLocality=locationParts[0];
+    posting.jobLocation.address.addressRegion=regionByCity[firstLocationPart];
+  }
+  const salaryText=String(j.salary||"").trim();
+  const salaryMatch=salaryText.match(/₹\s*([\d,]+(?:\.\d+)?)/);
+  const salaryUnit=/per\s*year|\/year|annum|annual|yearly/i.test(salaryText)?"YEAR":/per\s*month|\/month|monthly/i.test(salaryText)?"MONTH":null;
+  if(salaryMatch&&salaryUnit)posting.baseSalary={"@type":"MonetaryAmount","currency":"INR","value":{"@type":"QuantitativeValue","value":Number(salaryMatch[1].replace(/,/g,"")),"unitText":salaryUnit}};
   if(employment.includes("work from home")){posting.jobLocationType="TELECOMMUTE";posting.applicantLocationRequirements={"@type":"Country","name":"India"};}
-  const schemaNode=document.createElement("script");schemaNode.type="application/ld+json";schemaNode.id="pjaDynamicJobSchema";schemaNode.textContent=JSON.stringify(posting);document.head.appendChild(schemaNode);
   const breadcrumbNode=document.createElement("script");breadcrumbNode.type="application/ld+json";breadcrumbNode.id="pjaDynamicBreadcrumbSchema";breadcrumbNode.textContent=JSON.stringify({"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://privatejobalert.in/"},{"@type":"ListItem","position":2,"name":"Latest Jobs","item":"https://privatejobalert.in/jobs/"},{"@type":"ListItem","position":3,"name":title,"item":canonicalUrl}]});document.head.appendChild(breadcrumbNode);
   root.innerHTML='<span class="badge">JOB DETAILS</span><h1>'+esc(j.title||"Job Vacancy")+'</h1><h3>'+esc(j.company||j.company_name||"")+'</h3><div class="detail-meta"><span>📍 '+esc(loc)+'</span><span>💼 '+esc(j.job_type||j.type||"Full Time")+'</span><span>🎓 '+esc(j.qualification||"Any")+'</span><span>💰 '+esc(j.salary||"As per company")+'</span>'+(j.experience?'<span>Experience: '+esc(j.experience)+'</span>':'')+'</div><hr><h2>Job Description</h2><div class="detail-description">'+esc(j.description||"The employer has not added a detailed description yet. Please contact the employer to confirm the role requirements.")+'</div><div class="detail-actions"><a class="button" href="../apply.html?job='+encodeURIComponent(String(j.id))+'">Apply Now</a><button type="button" id="shareJobPoster" class="pja-detail-share">Share Job Poster ↗</button><a class="button secondary" href="./">All Jobs</a></div>';
   const share=document.getElementById("shareJobPoster");
