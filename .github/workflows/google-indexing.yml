@@ -67,16 +67,19 @@ jobs:
           # Ask Search Console to reprocess the complete sitemap (jobs + public posts).
           # This is separate from Indexing API notifications, which are only for JobPosting pages.
           sitemap_url = 'https://privatejobalert.in/sitemap.xml'
+          job_sitemap_url = 'https://privatejobalert.in/job-sitemap.xml'
           site_property = 'https://privatejobalert.in/'
-          try:
-              sc_url = 'https://www.googleapis.com/webmasters/v3/sites/' + requests.utils.quote(site_property, safe='') + '/sitemaps/' + requests.utils.quote(sitemap_url, safe='')
-              sc_response = session.put(sc_url, timeout=30)
-              if sc_response.ok:
-                  print(f'SEARCH CONSOLE SITEMAP SUBMITTED {sc_response.status_code}: {sitemap_url}')
-              else:
-                  print(f'::warning::SEARCH CONSOLE SITEMAP SUBMISSION NOT CONFIRMED {sc_response.status_code}: {sc_response.text[:1200]}')
-          except Exception as exc:
-              print(f'::warning::SEARCH CONSOLE SITEMAP SUBMISSION ERROR: {exc}')
+          sc_base = 'https://www.googleapis.com/webmasters/v3/sites/' + requests.utils.quote(site_property, safe='') + '/sitemaps/'
+          for submitted_sitemap in (sitemap_url, job_sitemap_url):
+              try:
+                  sc_url = sc_base + requests.utils.quote(submitted_sitemap, safe='')
+                  sc_response = session.put(sc_url, timeout=30)
+                  if sc_response.ok:
+                      print(f'SEARCH CONSOLE SITEMAP SUBMITTED {sc_response.status_code}: {submitted_sitemap}')
+                  else:
+                      print(f'::warning::SEARCH CONSOLE SITEMAP SUBMISSION NOT CONFIRMED {sc_response.status_code}: {sc_response.text[:1200]}')
+              except Exception as exc:
+                  print(f'::warning::SEARCH CONSOLE SITEMAP SUBMISSION ERROR {submitted_sitemap}: {exc}')
 
           # Retry temporary Google API throttling/server errors automatically.
           retry = Retry(total=4, connect=4, read=4, status=4,
@@ -87,26 +90,29 @@ jobs:
 
           # Read back Search Console's sitemap processing report. A successful PUT
           # only confirms submission; it does not prove Google downloaded or indexed it.
-          try:
-              sitemap_status = session.get(sc_url, timeout=30)
-              if sitemap_status.ok:
-                  report = sitemap_status.json()
-                  contents = [
-                      {'type': item.get('type'), 'submitted': item.get('submitted'), 'indexed': item.get('indexed')}
-                      for item in report.get('contents', [])
-                  ]
-                  print('SEARCH CONSOLE SITEMAP STATUS: ' + json.dumps({
-                      'lastSubmitted': report.get('lastSubmitted'),
-                      'lastDownloaded': report.get('lastDownloaded'),
-                      'isPending': report.get('isPending'),
-                      'warnings': report.get('warnings'),
-                      'errors': report.get('errors'),
-                      'contents': contents,
-                  }))
-              else:
-                  print(f'::warning::SEARCH CONSOLE SITEMAP STATUS UNAVAILABLE {sitemap_status.status_code}: {sitemap_status.text[:1000]}')
-          except Exception as exc:
-              print(f'::warning::SEARCH CONSOLE SITEMAP STATUS ERROR: {exc}')
+          for submitted_sitemap in (sitemap_url, job_sitemap_url):
+              try:
+                  status_url = sc_base + requests.utils.quote(submitted_sitemap, safe='')
+                  sitemap_status = session.get(status_url, timeout=30)
+                  if sitemap_status.ok:
+                      report = sitemap_status.json()
+                      contents = [
+                          {'type': item.get('type'), 'submitted': item.get('submitted'), 'indexed': item.get('indexed')}
+                          for item in report.get('contents', [])
+                      ]
+                      print('SEARCH CONSOLE SITEMAP STATUS: ' + json.dumps({
+                          'sitemap': submitted_sitemap,
+                          'lastSubmitted': report.get('lastSubmitted'),
+                          'lastDownloaded': report.get('lastDownloaded'),
+                          'isPending': report.get('isPending'),
+                          'warnings': report.get('warnings'),
+                          'errors': report.get('errors'),
+                          'contents': contents,
+                      }))
+                  else:
+                      print(f'::warning::SEARCH CONSOLE SITEMAP STATUS UNAVAILABLE {sitemap_status.status_code}: {sitemap_status.text[:1000]}')
+              except Exception as exc:
+                  print(f'::warning::SEARCH CONSOLE SITEMAP STATUS ERROR {submitted_sitemap}: {exc}')
 
           base = 'https://privatejobalert.in'
           sitemap = pathlib.Path('sitemap.xml')
@@ -119,12 +125,17 @@ jobs:
           sitemap_urls = []
           for item in root.findall('sm:url', ns):
               loc = item.findtext('sm:loc', default='', namespaces=ns)
-              lastmod = item.findtext('sm:lastmod', default='', namespaces=ns)
               if loc:
                   sitemap_urls.append(loc)
-              # Only individual vacancy pages qualify for JobPosting notifications.
-              # Exclude /jobs/ listing page and all non-job URLs.
-              if re.fullmatch(re.escape(base) + r'/jobs/[a-z0-9-]+/', loc):
+
+          # The dedicated sitemap is generated only from live pages that contain JobPosting JSON-LD.
+          # Fall back to the main sitemap for compatibility if the dedicated file is not deployed yet.
+          job_sitemap = pathlib.Path('job-sitemap.xml')
+          source_root = ET.parse(job_sitemap).getroot() if job_sitemap.is_file() else root
+          for item in source_root.findall('sm:url', ns):
+              loc = item.findtext('sm:loc', default='', namespaces=ns)
+              lastmod = item.findtext('sm:lastmod', default='', namespaces=ns)
+              if loc and re.fullmatch(re.escape(base) + r'/jobs/[a-z0-9-]+/', loc):
                   entries.append((lastmod, loc))
           entries.sort(reverse=True)
           all_urls = [url for _, url in entries]

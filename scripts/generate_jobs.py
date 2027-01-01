@@ -364,8 +364,15 @@ urls.extend(f'{BASE}/{path}/' for path in ('about', 'contact', 'editorial-policy
 active = set(); job_links = []
 for job in jobs:
     name = job_slug(job); active.add(name); url = f'{BASE}/jobs/{name}/'; job_links.append((url, clean_text(job.get('title'), 'Private Job'), clean_text(job.get('company'), 'Employer'), location_details(job)[0], clean_text(job.get('qualification'), 'Any qualification')))
+job_sitemap_urls = []
 for job in jobs:
-    name = job_slug(job); url = f'{BASE}/jobs/{name}/'; folder = JOBS_DIR / name; folder.mkdir(parents=True, exist_ok=True); (folder / 'index.html').write_text(page(job, job_links[:6]), encoding='utf-8'); urls.append(url)
+    name = job_slug(job); url = f'{BASE}/jobs/{name}/'; folder = JOBS_DIR / name; folder.mkdir(parents=True, exist_ok=True)
+    generated_page = page(job, job_links[:6])
+    (folder / 'index.html').write_text(generated_page, encoding='utf-8')
+    urls.append(url)
+    # Only advertise genuine single-vacancy pages with JobPosting JSON-LD in the dedicated job sitemap.
+    if '"@type": "JobPosting"' in generated_page:
+        job_sitemap_urls.append(url)
 for folder in JOBS_DIR.iterdir():
     if folder.is_dir() and folder.name not in active: shutil.rmtree(folder)
 
@@ -597,7 +604,14 @@ for url in urls:
     lines.append(f'<url><loc>{escape(url)}</loc><lastmod>{accurate_lastmod}</lastmod><changefreq>daily</changefreq><priority>{priority}</priority></url>')
 lines.append('</urlset>')
 (ROOT / 'sitemap.xml').write_text('\n'.join(lines) + '\n', encoding='utf-8')
-print(f'Generated {len(jobs)} job pages, latest-jobs index and {len(urls)} sitemap URLs.')
+
+# A dedicated sitemap keeps Google focused on active URLs that actually contain JobPosting markup.
+job_lines = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+for job_url in job_sitemap_urls:
+    job_lines.append(f'<url><loc>{escape(job_url)}</loc><lastmod>{job_lastmods.get(job_url, lastmod)}</lastmod></url>')
+job_lines.append('</urlset>')
+(ROOT / 'job-sitemap.xml').write_text('\n'.join(job_lines) + '\n', encoding='utf-8')
+print(f'Generated {len(jobs)} job pages ({len(job_sitemap_urls)} JobPosting pages), latest-jobs index and {len(urls)} sitemap URLs.')
 
 
 # Also generate crawlable SEO pages for every approved public community post.
