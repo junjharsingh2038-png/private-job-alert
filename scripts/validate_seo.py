@@ -74,24 +74,29 @@ except ET.ParseError as exc:
 locations = [node.text or "" for node in tree.findall(".//sm:loc", NS)]
 
 # Validate the dedicated JobPosting sitemap independently from the full-site sitemap.
+# It is generated from live Supabase data after merge, so PR validation also checks
+# that the canonical generator contains the generation logic when no artifact exists yet.
 job_sitemap_path = ROOT / "job-sitemap.xml"
-if not job_sitemap_path.is_file():
-    fail("job-sitemap.xml is missing")
-try:
-    job_tree = ET.parse(job_sitemap_path)
-except ET.ParseError as exc:
-    fail(f"job-sitemap.xml is invalid XML: {exc}")
-job_locations = [node.text or "" for node in job_tree.findall(".//sm:loc", NS)]
-if len(job_locations) != len(set(job_locations)):
-    fail("job-sitemap.xml contains duplicate URLs")
-for job_url in job_locations:
-    if job_url not in locations:
-        fail(f"JobPosting URL is missing from sitemap.xml: {job_url}")
-    job_path = ROOT / job_url[len(BASE):].lstrip("/") / "index.html"
-    if not job_path.is_file():
-        fail(f"job-sitemap.xml URL has no matching page: {job_url}")
-    if '"@type": "JobPosting"' not in job_path.read_text(encoding="utf-8"):
-        fail(f"job-sitemap.xml URL does not contain JobPosting JSON-LD: {job_url}")
+if job_sitemap_path.is_file():
+    try:
+        job_tree = ET.parse(job_sitemap_path)
+    except ET.ParseError as exc:
+        fail(f"job-sitemap.xml is invalid XML: {exc}")
+    job_locations = [node.text or "" for node in job_tree.findall(".//sm:loc", NS)]
+    if len(job_locations) != len(set(job_locations)):
+        fail("job-sitemap.xml contains duplicate URLs")
+    for job_url in job_locations:
+        if job_url not in locations:
+            fail(f"JobPosting URL is missing from sitemap.xml: {job_url}")
+        job_path = ROOT / job_url[len(BASE):].lstrip("/") / "index.html"
+        if not job_path.is_file():
+            fail(f"job-sitemap.xml URL has no matching page: {job_url}")
+        if '"@type": "JobPosting"' not in job_path.read_text(encoding="utf-8"):
+            fail(f"job-sitemap.xml URL does not contain JobPosting JSON-LD: {job_url}")
+else:
+    generator_source = (ROOT / "scripts" / "generate_jobs.py").read_text(encoding="utf-8")
+    if "job-sitemap.xml" not in generator_source or "job_sitemap_urls" not in generator_source:
+        fail("job-sitemap.xml is missing and the generator has no dedicated sitemap logic")
 if not locations:
     fail("sitemap.xml contains no URLs")
 if len(locations) != len(set(locations)):
