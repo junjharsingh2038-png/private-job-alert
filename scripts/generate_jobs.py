@@ -140,7 +140,9 @@ def experience_schema(value):
     raw = str(value or '').strip().lower().replace('–', '-').replace('—', '-')
     if not raw:
         return None
-    if any(term in raw for term in ('fresher', 'no experience', 'entry level', '0 year', '0-1 year', '0-2 year')):
+    # Match zero-experience phrases as complete numeric expressions. A substring
+    # check for "0 year" incorrectly treats "10 years" as zero experience.
+    if any(term in raw for term in ('fresher', 'no experience', 'entry level')) or re.search(r'\\b0\\s*(?:-|to)?\\s*[12]?\\s*(?:year|yr|month|mo)\\b', raw):
         return {'@type': 'OccupationalExperienceRequirements', 'monthsOfExperience': 0}
     match = re.search(r'(\d+(?:\.\d+)?)\s*(?:-|to)\s*(\d+(?:\.\d+)?)\s*(year|yr|month|mo)', raw)
     if match:
