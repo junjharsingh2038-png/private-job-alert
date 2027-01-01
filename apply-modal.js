@@ -54,7 +54,7 @@ async function open(job){
     message('Submitting application…');
     const ins=await SB.from('applications').insert({job_id:job.id,hr_email:job.hr_email,candidate_user_id:user.id,candidate_name:fd.get('name'),candidate_mobile:fd.get('mobile'),candidate_email:user.email,candidate_location:fd.get('location'),qualification:fd.get('qualification'),experience:fd.get('experience')||'',resume_path:up.path,status:'Received'}).select('id').single();
     if(ins.error){if(ins.error.code==='23505')throw new Error('You have already applied for this job.');throw new Error(ins.error.message);}
-    if(typeof window.pjaTrackEvent==='function')window.pjaTrackEvent('application_submitted');
+    if(typeof window.pjaTrackEvent==='function')window.pjaTrackEvent('application_submitted',{job_id:String(job.id||'').slice(0,80),job_title:String(job.title||'').slice(0,100),application_method:'homepage_modal'});
     // The applications_email_on_insert database trigger sends the email through notify-hr-v2.
     // Do not invoke a second email function here; that would duplicate application notifications.
     message('Application submitted successfully. HR will be notified automatically. You can track it in Applied Jobs.','success');form.reset();
