@@ -247,6 +247,15 @@ for page in job_pages:
             fail(f"{page.relative_to(ROOT)} JobPosting URL does not match its canonical URL")
         if len(re.findall(r"[A-Za-z0-9]+", str(posting.get("description") or ""))) < 30:
             fail(f"{page.relative_to(ROOT)} JobPosting description is too short")
+        experience_requirements = posting.get("experienceRequirements") or {}
+        if experience_requirements.get("monthsOfExperience") == 0:
+            # A zero-month schema is valid only for a genuinely fresher/zero-experience role.
+            # Catch the previous substring bug where "10 years" was misread as "0 year".
+            visible_experience = re.sub(r"<[^>]+>", " ", html).lower()
+            has_positive_experience = re.search(r"\\b[1-9]\\d*(?:\\.\\d+)?\\s*(?:-|to)?\\s*(?:[1-9]\\d*\\s*)?(?:year|yr|month|mo)\\b", visible_experience)
+            is_fresher = re.search(r"\\b(fresher|no experience|entry[- ]level|0\\s*(?:-|to)?\\s*[12]?\\s*(?:year|yr|month|mo))\\b", visible_experience)
+            if has_positive_experience and not is_fresher:
+                fail(f"{page.relative_to(ROOT)} incorrectly marks a positive experience requirement as zero months")
         if posting.get("jobLocationType") == "TELECOMMUTE":
             if not posting.get("applicantLocationRequirements"):
                 fail(f"{page.relative_to(ROOT)} remote JobPosting is missing applicantLocationRequirements")
