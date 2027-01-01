@@ -93,7 +93,7 @@ e.preventDefault();
 const submit=form.querySelector('button[type="submit"],button:not([type])');
 const output=$('formMsg');
 if(form.dataset.submitting==='1')return;
-const f=new FormData(form),description=String(f.get('description')||'').trim(),words=description.split(/\\s+/).filter(Boolean);
+const f=new FormData(form),description=String(f.get('description')||'').trim(),words=description.split(/\s+/).filter(Boolean);
 if(words.length<30){output.textContent='Please write at least 30 words in the job description. Add responsibilities, eligibility and skills.';output.className='msg danger';return;}
 const lastdate=String(f.get('lastdate')||'');
 if(!lastdate||lastdate<today){output.textContent='Please select a valid future last date to apply.';output.className='msg danger';return;}
