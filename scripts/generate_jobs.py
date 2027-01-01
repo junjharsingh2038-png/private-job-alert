@@ -463,6 +463,16 @@ category_rules = [
     ('iti-private-jobs', 'ITI Private Jobs in India', lambda j: 'iti' in str(j.get('qualification') or '').lower()),
     ('fresher-private-jobs', 'Fresher Private Jobs in India', lambda j: any(x in (' '.join(str(j.get(k) or '') for k in ('title','qualification','description','experience'))).lower() for x in ('fresher', 'no experience', '0-1 year', '0-2 year', 'entry level'))),
     ('work-from-home-jobs', 'Work From Home Private Jobs in India', lambda j: any(x in (' '.join(str(j.get(k) or '') for k in ('job_type','type','location','city','state','description'))).lower() for x in ('work from home','work-from-home','remote job','remote position','work remotely','telecommute','wfh'))),
+    # Role categories reflect 2026 hiring/search demand, but are published only
+    # when at least three real, active vacancies match employer-provided fields.
+    ('sales-jobs', 'Sales and Business Development Jobs in India', lambda j: any(x in (' '.join(str(j.get(k) or '') for k in ('title','description','job_type','type'))).lower() for x in ('sales executive','sales officer','business development','bde','b2b sales','b2c sales','field sales'))),
+    ('delivery-logistics-jobs', 'Delivery and Logistics Jobs in India', lambda j: any(x in (' '.join(str(j.get(k) or '') for k in ('title','description','job_type','type'))).lower() for x in ('delivery','logistics','warehouse','supply chain','fleet','dispatch','last mile'))),
+    ('manufacturing-jobs', 'Manufacturing and Production Jobs in India', lambda j: any(x in (' '.join(str(j.get(k) or '') for k in ('title','description','job_type','type'))).lower() for x in ('manufacturing','production','plant operator','assembly','factory','quality control','quality inspector'))),
+    ('operations-jobs', 'Operations and Admin Jobs in India', lambda j: any(x in (' '.join(str(j.get(k) or '') for k in ('title','description','job_type','type'))).lower() for x in ('operations executive','operations','admin executive','administration','office coordinator','process associate'))),
+    ('back-office-jobs', 'Back Office and Data Entry Jobs in India', lambda j: any(x in (' '.join(str(j.get(k) or '') for k in ('title','description','job_type','type'))).lower() for x in ('back office','data entry','computer operator','office assistant','documentation executive'))),
+    ('telecaller-jobs', 'Telecaller and Customer Support Jobs in India', lambda j: any(x in (' '.join(str(j.get(k) or '') for k in ('title','description','job_type','type'))).lower() for x in ('telecaller','tele-caller','tele calling','customer support','customer care','call center','call centre'))),
+    ('accounts-jobs', 'Accounts and Finance Jobs in India', lambda j: any(x in (' '.join(str(j.get(k) or '') for k in ('title','description','job_type','type'))).lower() for x in ('accounts executive','accountant','accounts assistant','gst','tally','finance executive','taxation'))),
+    ('excel-jobs', 'MIS and Advanced Excel Jobs in India', lambda j: any(x in (' '.join(str(j.get(k) or '') for k in ('title','description','job_type','type'))).lower() for x in ('mis executive','mis analyst','advanced excel','power bi','reporting analyst','data analyst'))),
 ]
 category_nav = []
 MIN_CATEGORY_JOBS = 3
@@ -589,6 +599,11 @@ category_links_html = ''.join(f'<li><a href="{escape(url)}">{escape(name)}</a></
 state_links_html = ''.join(f'<li><a href="{escape(url)}">Private Jobs in {escape(name)}</a></li>' for name, url in state_nav)
 extra_nav_sections = (f'<section><h2>Jobs by Qualification and Work Preference</h2><ul>{category_links_html}</ul></section>' if category_links_html else '') + (f'<section><h2>Jobs by State</h2><ul>{state_links_html}</ul></section>' if state_links_html else '')
 popular_searches = list(category_nav)
+# Include evergreen search-intent pages in the jobs index navigation.
+popular_searches.extend(
+    (item["title"], f'{BASE}/{item["slug"]}/')
+    for item in keyword_landing_pages
+)
 if rajasthan_jobs:
     popular_searches.append(('Private Jobs in Rajasthan', f'{BASE}/categories/rajasthan-private-jobs/'))
 popular_searches.extend((f'Jobs in {city_name}', city_url) for city_name, city_url in city_nav)
