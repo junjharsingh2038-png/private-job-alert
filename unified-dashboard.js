@@ -90,34 +90,44 @@ panel('Post New Job',html);
 const form=$('postForm');
 form.onsubmit=async e=>{
 e.preventDefault();
-const f=new FormData(e.target),description=String(f.get('description')||'').trim(),words=description.split(/\s+/).filter(Boolean);
+const submit=form.querySelector('button[type="submit"],button:not([type])');
 const output=$('formMsg');
+if(form.dataset.submitting==='1')return;
+const f=new FormData(form),description=String(f.get('description')||'').trim(),words=description.split(/\\s+/).filter(Boolean);
 if(words.length<30){output.textContent='Please write at least 30 words in the job description. Add responsibilities, eligibility and skills.';output.className='msg danger';return;}
 const lastdate=String(f.get('lastdate')||'');
 if(!lastdate||lastdate<today){output.textContent='Please select a valid future last date to apply.';output.className='msg danger';return;}
-const hrProfileResult=await sb.from('hr_profiles').select('logo_url').eq('id',user.id).maybeSingle();const row={hr_user_id:user.id,user_id:user.id,owner_id:user.id,hr_email:user.email,is_active:true,company_logo:hrProfileResult.data?.logo_url||null};
-new FormData(e.target).forEach((v,k)=>row[k]=String(v).trim());
+form.dataset.submitting='1';
+if(submit){submit.disabled=true;submit.textContent='Publishing…';}
+output.textContent='Publishing your job. Please wait…';output.className='msg';
+try{
+const hrProfileResult=await sb.from('hr_profiles').select('logo_url').eq('id',user.id).maybeSingle();
+if(hrProfileResult.error)throw new Error('Could not verify HR profile: '+hrProfileResult.error.message);
+const row={hr_user_id:user.id,user_id:user.id,owner_id:user.id,hr_email:user.email,is_active:true,company_logo:hrProfileResult.data?.logo_url||null};
+f.forEach((v,k)=>row[k]=String(v).trim());
 row.company_name=row.company;
 row.type=row.job_type;
-const x=await sb.from('jobs').insert(row).select('id').single();
-if(x.error){output.textContent='Could not publish job: '+x.error.message;output.className='msg danger';return;}
-let notificationNote=' Job alert emails are being processed.';
-try{
-  const session=await sb.auth.getSession();
-  const token=session.data.session?.access_token;
-  if(token&&x.data?.id){
-    const n=await sb.functions.invoke('notify-new-job',{body:{job_id:x.data.id},headers:{Authorization:'Bearer '+token}});
-    if(n.error||n.data?.error) notificationNote=' Job posted, but email notification could not be sent: '+(n.data?.error||n.error?.message||'Unknown error');
-  }else notificationNote=' Job posted. Email notification was not triggered because the login session was unavailable.';
-}catch(err){notificationNote=' Job posted, but email notification could not be sent: '+(err?.message||'Unknown error');}
-if(typeof window.pjaTrackEvent==='function')window.pjaTrackEvent('job_posted',{user_type:'hr'});
-const jobUrl=new URL('jobs/view.html?id='+encodeURIComponent(x.data.id),window.location.href).href;
-output.className='msg success';
-output.innerHTML='<strong>✓ Job Published Successfully!</strong><br>Your job has been saved successfully. SEO page and sitemap will be generated automatically by the scheduled workflow.'+notificationNote+'<br><a href="'+jobUrl+'" target="_blank" rel="noopener">View Job Page →</a> <button type="button" id="copyPostedJobLink">Copy Job Link</button> <button type="button" id="postAnotherJob">Post Another Job</button>';
-form.style.display='none';
-const copyButton=$('copyPostedJobLink');
-copyButton?.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(jobUrl);copyButton.textContent='Copied!';}catch(err){output.insertAdjacentHTML('beforeend','<br>Copy this link: <a href="'+jobUrl+'">'+jobUrl+'</a>');}});
-$('postAnotherJob')?.addEventListener('click',()=>hrPost());
+const saved=await sb.from('jobs').insert(row).select('id,title,company,company_name,location,created_at').single();
+if(saved.error)throw new Error('Could not publish job: '+saved.error.message);
+const posted=saved.data;
+msg('✓ Job published successfully: '+posted.title);
+await hrPosted();
+const panelEl=$('content')?.querySelector('.panel');
+if(panelEl){
+const banner=document.createElement('div');
+banner.className='status success';
+banner.setAttribute('role','status');
+banner.setAttribute('aria-live','polite');
+banner.style.cssText='margin:0 0 16px;padding:14px 16px;border:1px solid #9bd7b0;border-radius:12px;background:#effbf3;color:#145c2c;font-weight:750;line-height:1.6';
+banner.innerHTML='✓ Job Published Successfully!<br><span style="font-weight:500">'+esc(posted.title)+' — '+esc(posted.company||posted.company_name||'')+'</span><br><span style="font-weight:500">Your new vacancy is now listed below under My Posted Jobs.</span>';
+panelEl.insertBefore(banner,panelEl.children[1]||null);
+}
+}catch(err){
+output.textContent=err?.message||'Job could not be published. Please try again.';
+output.className='msg danger';
+form.dataset.submitting='';
+if(submit){submit.disabled=false;submit.textContent='Publish Job';}
+}
 };
 msg('');
 }
