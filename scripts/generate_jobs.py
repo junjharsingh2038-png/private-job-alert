@@ -610,7 +610,7 @@ job_lines = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://ww
 for job_url in job_sitemap_urls:
     job_lines.append(f'<url><loc>{escape(job_url)}</loc><lastmod>{job_lastmods.get(job_url, lastmod)}</lastmod></url>')
 job_lines.append('</urlset>')
-(ROOT / 'job-sitemap.xml').write_text('\\n'.join(job_lines) + '\\n', encoding='utf-8')
+(ROOT / 'job-sitemap.xml').write_text('\n'.join(job_lines) + '\n', encoding='utf-8')
 print(f'Generated {len(jobs)} job pages ({len(job_sitemap_urls)} JobPosting pages), latest-jobs index and {len(urls)} sitemap URLs.')
 
 
