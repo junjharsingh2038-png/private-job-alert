@@ -46,7 +46,7 @@ jobs:
           curl --fail-with-body --retry 3 --retry-delay 2 \
             -H 'apikey: sb_publishable_ocJhWyfPg9rVhYROn_Vj0Q_DSSgxeuE' \
             -H 'Authorization: Bearer sb_publishable_ocJhWyfPg9rVhYROn_Vj0Q_DSSgxeuE' \
-            'https://rlidcatrwonemshwzafp.supabase.co/rest/v1/jobs?select=id,title,company,location,city,state,qualification,experience,salary,lastdate,job_type,description,hr_email,created_at&is_active=eq.true&order=created_at.desc&limit=1000' \
+            'https://rlidcatrwonemshwzafp.supabase.co/rest/v1/jobs?select=id,title,company,location,city,state,qualification,experience,salary,lastdate,job_type,description,hr_email,created_at,updated_at&is_active=eq.true&order=created_at.desc&limit=1000' \
             -o /tmp/jobs.json
           python - <<'PY'
           import json
@@ -75,7 +75,7 @@ jobs:
             git fetch origin main
             git reset --hard origin/main
             python scripts/generate_jobs.py
-            git add -A jobs/ cities/ categories/ sitemap.xml
+            git add -A jobs/ cities/ categories/ sitemap.xml job-sitemap.xml
           if [ -d states ]; then git add -A states/; fi
             if git diff --cached --quiet; then
               echo 'SEO pages and sitemap are already up to date.'
