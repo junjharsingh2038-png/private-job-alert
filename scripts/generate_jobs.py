@@ -720,12 +720,5 @@ import runpy
 runpy.run_path(str(ROOT / 'scripts' / 'generate_posts.py'), run_name='__main__')
 
 
-# Add these canonical landing pages to the main sitemap without duplicating URLs.
-sitemap_file = ROOT / "sitemap.xml"
-if sitemap_file.is_file():
-    sitemap_text = sitemap_file.read_text(encoding="utf-8")
-    for item in keyword_landing_pages:
-        page_url = f'{BASE}/{item["slug"]}/'
-        if f'<loc>{page_url}</loc>' not in sitemap_text:
-            sitemap_text = sitemap_text.replace('</urlset>', f'<url><loc>{page_url}</loc><lastmod>{lastmod}</lastmod><changefreq>daily</changefreq><priority>0.9</priority></url></urlset>')
-    sitemap_file.write_text(sitemap_text, encoding="utf-8")
+# Include generated evergreen landing pages in the sitemap rebuilt below.
+urls.extend(f'{BASE}/{item["slug"]}/' for item in keyword_landing_pages)
