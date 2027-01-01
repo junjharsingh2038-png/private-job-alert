@@ -387,7 +387,91 @@ for job, link in zip(jobs, job_links):
     if 'rajasthan' in location_text or any(term in location_text for term in rajasthan_terms if term != 'rajasthan'):
         rajasthan_jobs.append(link)
 if len(rajasthan_jobs) >= 3:
-    rajasthan_items = ''.join(
+    rajasthan_# Evergreen search-intent landing pages. These pages target distinct job-search
+# intents while showing only real active vacancies from the same live job feed.
+# They are not doorway pages: each includes unique guidance, live listings,
+# self-canonical metadata, and links to the actual vacancy details.
+keyword_landing_pages = [
+    {
+        "slug": "private-jobs",
+        "title": "Latest Private Jobs in India",
+        "seo_title": "Latest Private Jobs in India | Private Job Alert",
+        "description": "Find the latest private jobs in India. Browse real vacancies by employer, role, location, qualification and experience on Private Job Alert.",
+        "intro": "Private Job Alert helps candidates discover private-sector job openings across India. Browse current employer and recruiter listings, compare the job role and work location, and read the complete vacancy details before applying. New listings are added when employers publish active openings.",
+        "heading": "Find private-sector jobs across India",
+        "guidance": "Use this page to explore private company jobs, office roles, technical vacancies, sales positions, operations work and other employer-posted opportunities. Job availability changes as employers add or close vacancies, so check the individual job page for the latest status.",
+        "tips": ["Check the employer name and actual work location.", "Review qualification, experience, salary and application deadline.", "Apply through the individual vacancy page and verify unclear details with the employer."],
+    },
+    {
+        "slug": "naukri",
+        "title": "Latest Naukri and Job Openings in India",
+        "seo_title": "Latest Naukri and Job Openings in India | PJA",
+        "description": "Search latest naukri and job openings in India. Review current private-sector vacancies, employer details and application steps.",
+        "intro": "Looking for a naukri in a private company? Private Job Alert brings together active job openings shared by employers and recruiters. Browse available roles, check where the work is based, and compare the stated eligibility before you apply.",
+        "heading": "Search current naukri opportunities",
+        "guidance": "A suitable job depends on your skills, education, experience and preferred location. Read the complete vacancy description rather than relying on a short job title. The employer's own requirements take priority over general category labels.",
+        "tips": ["Search for a role that matches your actual skills.", "Confirm whether the job is on-site, remote or location-specific.", "Never pay an unknown person for an interview, registration or job offer."],
+    },
+    {
+        "slug": "free-job-alert",
+        "title": "Free Job Alert – Latest Private Vacancies",
+        "seo_title": "Free Job Alert – Latest Private Vacancies | PJA",
+        "description": "Get a free job alert by browsing the latest private vacancies in India. Check active openings and apply through job details.",
+        "intro": "Use Private Job Alert to browse job vacancy information without paying to view listings on this website. Explore current private-sector openings and open each vacancy to review the employer's description, eligibility and application instructions.",
+        "heading": "Browse free job alerts and vacancies",
+        "guidance": "A free listing does not mean that a recruiter, training provider or third party will never charge separately. Be cautious of anyone asking for money in exchange for an interview, selection or guaranteed employment. Confirm all terms directly with the employer.",
+        "tips": ["Read the complete job description before applying.", "Check the deadline and contact details supplied for the vacancy.", "Do not pay fees to unknown recruiters or share financial credentials."],
+    },
+    {
+        "slug": "latest-vacancies",
+        "title": "Latest Job Vacancies in India",
+        "seo_title": "Latest Job Vacancies in India | Private Job Alert",
+        "description": "Explore the latest job vacancies in India across private employers. Check role, company, location and eligibility before applying.",
+        "intro": "Find current job vacancies published by employers and recruiters on Private Job Alert. This page links to individual openings so candidates can review the role, employer, location and qualification information before sending an application.",
+        "heading": "Explore current job vacancies",
+        "guidance": "Vacancy details can change or close when an employer completes recruitment. Always use the individual vacancy page as the source for the latest available information and confirm missing details with the employer.",
+        "tips": ["Compare the job title with the responsibilities in the description.", "Check the location and employment type.", "Submit your application only through the stated application route."],
+    },
+    {
+        "slug": "fresher-jobs",
+        "title": "Fresher Jobs and Entry-Level Vacancies in India",
+        "seo_title": "Fresher Jobs in India | Private Job Alert",
+        "description": "Explore fresher jobs and entry-level private vacancies in India. Check each employer's qualification and experience requirements.",
+        "intro": "Private Job Alert helps fresh graduates and entry-level candidates explore private-sector vacancies. Not every listing is suitable for a fresher, so check the employer's stated experience and qualification requirements on each job page before applying.",
+        "heading": "Find fresher and entry-level job opportunities",
+        "guidance": "Only vacancies whose employer-provided details indicate fresher or entry-level eligibility should be treated as fresher jobs. If a listing asks for prior experience, do not assume that it is open to candidates without experience.",
+        "tips": ["Read the experience requirement carefully.", "Prepare an accurate resume with education and relevant skills.", "Verify the employer and avoid anyone promising guaranteed selection for a fee."],
+    },
+    {
+        "slug": "private-naukri",
+        "title": "Private Naukri and Company Jobs in India",
+        "seo_title": "Private Naukri and Company Jobs in India | PJA",
+        "description": "Find private naukri and company job openings in India. Browse current vacancies and check employer requirements before applying.",
+        "intro": "Explore private naukri opportunities shared by companies and recruiters on Private Job Alert. Browse active vacancies, check the company and work location, and review the eligibility and application process for each role.",
+        "heading": "Explore private company jobs",
+        "guidance": "Private-sector openings may include technical, administration, accounts, operations, sales, engineering and other roles depending on current employer demand. Use the vacancy details to confirm the actual responsibilities and requirements.",
+        "tips": ["Check the company name and job location.", "Review salary and experience details when supplied.", "Use the job page's application option and confirm unclear terms with the employer."],
+    },
+]
+
+# Use real live vacancies as the listing source. The pages remain useful even
+# when a particular search-intent category has no matching role today.
+for item in keyword_landing_pages:
+    page_url = f'{BASE}/{item["slug"]}/'
+    cards = ''.join(
+        f'<article><h2><a href="{escape(url)}">{escape(title)}</a></h2><p><strong>{escape(company)}</strong> · {escape(location)} · {escape(qualification)}</p><p><a href="{escape(url)}">View vacancy details and apply →</a></p></article>'
+        for url, title, company, location, qualification in job_links
+    )
+    if not cards:
+        cards = '<p>There are no active vacancies to display in this category right now. Browse the <a href="/jobs/">latest jobs page</a> and check again as employers publish new openings.</p>'
+    tips_html = ''.join(f'<li>{escape(tip)}</li>' for tip in item["tips"])
+    html = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{escape(item["seo_title"])}</title><meta name="description" content="{escape(item["description"], quote=True)}"><meta name="robots" content="index,follow,max-image-preview:large"><link rel="canonical" href="{page_url}"><meta property="og:type" content="website"><meta property="og:title" content="{escape(item["title"], quote=True)}"><meta property="og:description" content="{escape(item["description"], quote=True)}"><meta property="og:url" content="{page_url}"><link rel="stylesheet" href="../style.css"><script defer src="../analytics.js"></script><script type="application/ld+json">{json.dumps({"@context":"https://schema.org","@type":"CollectionPage","name":item["title"],"url":page_url,"isPartOf":{"@type":"WebSite","name":"Private Job Alert","url":BASE+"/"}})}</script></head><body><header><a href="/">Private Job Alert India</a><nav><a href="/">Home</a><a href="/jobs/">Latest Jobs</a><a href="/categories/">Job Categories</a></nav></header><main><section><h1>{escape(item["title"])}</h1><p>{escape(item["intro"])}</p><h2>{escape(item["heading"])}</h2><p>{escape(item["guidance"])}</p></section><section><h2>Current job listings</h2>{cards}</section><section><h2>How to search and apply safely</h2><ul>{tips_html}</ul><p>Private Job Alert shares vacancy information to help candidates discover opportunities. A listing is not a guarantee of employer verification, interview or selection. Check the employer's details before sharing personal information or making decisions.</p><p><a href="/jobs/">Browse all latest private jobs in India →</a> · <a href="/job-verification/">Read our Job Verification Policy</a> · <a href="/contact/">Contact us</a></p></section></main><footer>© 2027 Private Job Alert India</footer></body></html>'''
+    folder = ROOT / item["slug"]
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "index.html").write_text(html, encoding="utf-8")
+
+
+items = ''.join(
         f'<article><h2><a href="{escape(url)}">{escape(title)}</a></h2><p><strong>{escape(company)}</strong> · {escape(location)} · {escape(qualification)}</p><p><a href="{escape(url)}">View job details and apply →</a></p></article>'
         for url, title, company, location, qualification in rajasthan_jobs
     )
@@ -635,89 +719,6 @@ print(f'Generated {len(jobs)} job pages ({len(job_sitemap_urls)} JobPosting page
 import runpy
 runpy.run_path(str(ROOT / 'scripts' / 'generate_posts.py'), run_name='__main__')
 
-
-# Evergreen search-intent landing pages. These pages target distinct job-search
-# intents while showing only real active vacancies from the same live job feed.
-# They are not doorway pages: each includes unique guidance, live listings,
-# self-canonical metadata, and links to the actual vacancy details.
-keyword_landing_pages = [
-    {
-        "slug": "private-jobs",
-        "title": "Latest Private Jobs in India",
-        "seo_title": "Latest Private Jobs in India | Private Job Alert",
-        "description": "Find the latest private jobs in India. Browse real vacancies by employer, role, location, qualification and experience on Private Job Alert.",
-        "intro": "Private Job Alert helps candidates discover private-sector job openings across India. Browse current employer and recruiter listings, compare the job role and work location, and read the complete vacancy details before applying. New listings are added when employers publish active openings.",
-        "heading": "Find private-sector jobs across India",
-        "guidance": "Use this page to explore private company jobs, office roles, technical vacancies, sales positions, operations work and other employer-posted opportunities. Job availability changes as employers add or close vacancies, so check the individual job page for the latest status.",
-        "tips": ["Check the employer name and actual work location.", "Review qualification, experience, salary and application deadline.", "Apply through the individual vacancy page and verify unclear details with the employer."],
-    },
-    {
-        "slug": "naukri",
-        "title": "Latest Naukri and Job Openings in India",
-        "seo_title": "Latest Naukri and Job Openings in India | PJA",
-        "description": "Search latest naukri and job openings in India. Review current private-sector vacancies, employer details and application steps.",
-        "intro": "Looking for a naukri in a private company? Private Job Alert brings together active job openings shared by employers and recruiters. Browse available roles, check where the work is based, and compare the stated eligibility before you apply.",
-        "heading": "Search current naukri opportunities",
-        "guidance": "A suitable job depends on your skills, education, experience and preferred location. Read the complete vacancy description rather than relying on a short job title. The employer's own requirements take priority over general category labels.",
-        "tips": ["Search for a role that matches your actual skills.", "Confirm whether the job is on-site, remote or location-specific.", "Never pay an unknown person for an interview, registration or job offer."],
-    },
-    {
-        "slug": "free-job-alert",
-        "title": "Free Job Alert – Latest Private Vacancies",
-        "seo_title": "Free Job Alert – Latest Private Vacancies | PJA",
-        "description": "Get a free job alert by browsing the latest private vacancies in India. Check active openings and apply through job details.",
-        "intro": "Use Private Job Alert to browse job vacancy information without paying to view listings on this website. Explore current private-sector openings and open each vacancy to review the employer's description, eligibility and application instructions.",
-        "heading": "Browse free job alerts and vacancies",
-        "guidance": "A free listing does not mean that a recruiter, training provider or third party will never charge separately. Be cautious of anyone asking for money in exchange for an interview, selection or guaranteed employment. Confirm all terms directly with the employer.",
-        "tips": ["Read the complete job description before applying.", "Check the deadline and contact details supplied for the vacancy.", "Do not pay fees to unknown recruiters or share financial credentials."],
-    },
-    {
-        "slug": "latest-vacancies",
-        "title": "Latest Job Vacancies in India",
-        "seo_title": "Latest Job Vacancies in India | Private Job Alert",
-        "description": "Explore the latest job vacancies in India across private employers. Check role, company, location and eligibility before applying.",
-        "intro": "Find current job vacancies published by employers and recruiters on Private Job Alert. This page links to individual openings so candidates can review the role, employer, location and qualification information before sending an application.",
-        "heading": "Explore current job vacancies",
-        "guidance": "Vacancy details can change or close when an employer completes recruitment. Always use the individual vacancy page as the source for the latest available information and confirm missing details with the employer.",
-        "tips": ["Compare the job title with the responsibilities in the description.", "Check the location and employment type.", "Submit your application only through the stated application route."],
-    },
-    {
-        "slug": "fresher-jobs",
-        "title": "Fresher Jobs and Entry-Level Vacancies in India",
-        "seo_title": "Fresher Jobs in India | Private Job Alert",
-        "description": "Explore fresher jobs and entry-level private vacancies in India. Check each employer's qualification and experience requirements.",
-        "intro": "Private Job Alert helps fresh graduates and entry-level candidates explore private-sector vacancies. Not every listing is suitable for a fresher, so check the employer's stated experience and qualification requirements on each job page before applying.",
-        "heading": "Find fresher and entry-level job opportunities",
-        "guidance": "Only vacancies whose employer-provided details indicate fresher or entry-level eligibility should be treated as fresher jobs. If a listing asks for prior experience, do not assume that it is open to candidates without experience.",
-        "tips": ["Read the experience requirement carefully.", "Prepare an accurate resume with education and relevant skills.", "Verify the employer and avoid anyone promising guaranteed selection for a fee."],
-    },
-    {
-        "slug": "private-naukri",
-        "title": "Private Naukri and Company Jobs in India",
-        "seo_title": "Private Naukri and Company Jobs in India | PJA",
-        "description": "Find private naukri and company job openings in India. Browse current vacancies and check employer requirements before applying.",
-        "intro": "Explore private naukri opportunities shared by companies and recruiters on Private Job Alert. Browse active vacancies, check the company and work location, and review the eligibility and application process for each role.",
-        "heading": "Explore private company jobs",
-        "guidance": "Private-sector openings may include technical, administration, accounts, operations, sales, engineering and other roles depending on current employer demand. Use the vacancy details to confirm the actual responsibilities and requirements.",
-        "tips": ["Check the company name and job location.", "Review salary and experience details when supplied.", "Use the job page's application option and confirm unclear terms with the employer."],
-    },
-]
-
-# Use real live vacancies as the listing source. The pages remain useful even
-# when a particular search-intent category has no matching role today.
-for item in keyword_landing_pages:
-    page_url = f'{BASE}/{item["slug"]}/'
-    cards = ''.join(
-        f'<article><h2><a href="{escape(url)}">{escape(title)}</a></h2><p><strong>{escape(company)}</strong> · {escape(location)} · {escape(qualification)}</p><p><a href="{escape(url)}">View vacancy details and apply →</a></p></article>'
-        for url, title, company, location, qualification in job_links
-    )
-    if not cards:
-        cards = '<p>There are no active vacancies to display in this category right now. Browse the <a href="/jobs/">latest jobs page</a> and check again as employers publish new openings.</p>'
-    tips_html = ''.join(f'<li>{escape(tip)}</li>' for tip in item["tips"])
-    html = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{escape(item["seo_title"])}</title><meta name="description" content="{escape(item["description"], quote=True)}"><meta name="robots" content="index,follow,max-image-preview:large"><link rel="canonical" href="{page_url}"><meta property="og:type" content="website"><meta property="og:title" content="{escape(item["title"], quote=True)}"><meta property="og:description" content="{escape(item["description"], quote=True)}"><meta property="og:url" content="{page_url}"><link rel="stylesheet" href="../style.css"><script defer src="../analytics.js"></script><script type="application/ld+json">{json.dumps({"@context":"https://schema.org","@type":"CollectionPage","name":item["title"],"url":page_url,"isPartOf":{"@type":"WebSite","name":"Private Job Alert","url":BASE+"/"}})}</script></head><body><header><a href="/">Private Job Alert India</a><nav><a href="/">Home</a><a href="/jobs/">Latest Jobs</a><a href="/categories/">Job Categories</a></nav></header><main><section><h1>{escape(item["title"])}</h1><p>{escape(item["intro"])}</p><h2>{escape(item["heading"])}</h2><p>{escape(item["guidance"])}</p></section><section><h2>Current job listings</h2>{cards}</section><section><h2>How to search and apply safely</h2><ul>{tips_html}</ul><p>Private Job Alert shares vacancy information to help candidates discover opportunities. A listing is not a guarantee of employer verification, interview or selection. Check the employer's details before sharing personal information or making decisions.</p><p><a href="/jobs/">Browse all latest private jobs in India →</a> · <a href="/job-verification/">Read our Job Verification Policy</a> · <a href="/contact/">Contact us</a></p></section></main><footer>© 2027 Private Job Alert India</footer></body></html>'''
-    folder = ROOT / item["slug"]
-    folder.mkdir(parents=True, exist_ok=True)
-    (folder / "index.html").write_text(html, encoding="utf-8")
 
 # Add these canonical landing pages to the main sitemap without duplicating URLs.
 sitemap_file = ROOT / "sitemap.xml"
