@@ -15,6 +15,9 @@ on:
       - 'terms/**'
       - 'index.html'
       - 'sitemap.xml'
+      - 'job-sitemap.xml'
+      - 'robots.txt'
+      - '.github/workflows/google-indexing.yml'
       - '.github/workflows/seo-validation.yml'
       - '.github/workflows/update-seo-job-pages.yml'
 
