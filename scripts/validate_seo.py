@@ -169,6 +169,26 @@ if city_root.exists():
         if len(re.findall(r"<article\b", city_html, flags=re.IGNORECASE)) < 3:
             fail(f"{city_page.relative_to(ROOT)} is a thin city page (minimum 3 active vacancies)")
 
+# State landing pages must contain real listings and enough useful, state-specific guidance.
+state_root = ROOT / "states"
+if state_root.exists():
+    for state_page in state_root.glob("*/index.html"):
+        state_html = state_page.read_text(encoding="utf-8")
+        state_parser = HeadParser()
+        state_parser.feed(state_html)
+        state_text = re.sub(r"<[^>]+>", " ", state_html)
+        state_words = re.findall(r"[A-Za-z0-9]+", state_text)
+        if len(re.findall(r"<article\\b", state_html, flags=re.IGNORECASE)) < 3:
+            fail(f"{state_page.relative_to(ROOT)} is a thin state page (minimum 3 active vacancies)")
+        if len(state_words) < 150:
+            fail(f"{state_page.relative_to(ROOT)} needs at least 150 words of useful state-specific content")
+        if state_parser.h1_count != 1:
+            fail(f"{state_page.relative_to(ROOT)} must contain exactly one H1 heading")
+        if len(state_parser.canonicals) != 1 or not state_parser.canonicals[0].startswith(f"{BASE}/states/"):
+            fail(f"{state_page.relative_to(ROOT)} must have one canonical on the primary domain")
+        if len(state_parser.descriptions) != 1 or not 70 <= len(state_parser.descriptions[0]) <= 160:
+            fail(f"{state_page.relative_to(ROOT)} must contain one meta description between 70 and 160 characters")
+
 for page in job_pages:
     html = page.read_text(encoding="utf-8")
     parser = HeadParser()
