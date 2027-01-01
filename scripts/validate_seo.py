@@ -178,7 +178,7 @@ if state_root.exists():
         state_parser.feed(state_html)
         state_text = re.sub(r"<[^>]+>", " ", state_html)
         state_words = re.findall(r"[A-Za-z0-9]+", state_text)
-        if len(re.findall(r"<article\\b", state_html, flags=re.IGNORECASE)) < 3:
+        if len(re.findall(r"<article\b", state_html, flags=re.IGNORECASE)) < 3:
             fail(f"{state_page.relative_to(ROOT)} is a thin state page (minimum 3 active vacancies)")
         if len(state_words) < 150:
             fail(f"{state_page.relative_to(ROOT)} needs at least 150 words of useful state-specific content")
