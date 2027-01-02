@@ -15,9 +15,20 @@
 <section class="panel"><h2>Issues & checks</h2><p class="muted">हर issue के साथ affected URL और कारण दिखेगा। “Recheck” सुरक्षित जाँच दोबारा चलाता है; यह database या user records को नहीं बदलता।</p><div class="filters"><button class="alt" data-filter="all">All</button><button class="alt" data-filter="error">Errors</button><button class="alt" data-filter="warning">Warnings</button><button class="alt" data-filter="ok">Healthy</button></div><div class="tablewrap"><table><thead><tr><th>Area</th><th>URL / Component</th><th>Status</th><th>Details</th><th>Action</th></tr></thead><tbody id="rows"><tr><td colspan="5">Run Full Check दबाएँ।</td></tr></tbody></table></div></section>
 <section class="panel"><h3>Important limits</h3><div class="note">यह browser-based monitor सार्वजनिक pages और browser से जाँचे जा सकने वाले endpoints जाँचता है। Google में वास्तविक indexing/traffic के लिए Search Console access चाहिए; email OTP delivery, logged-in apply flows और private database permissions के लिए अलग सुरक्षित test accounts / server-side monitoring चाहिए। कोई destructive “one-click fix” नहीं चलाया जाता।</div></section>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
-const URL='https://rlidcatrwonemshwzafp.supabase.co',KEY='sb_publishable_ocJhWyfPg9rVhYROn_Vj0Q_DSSgxeuE',ADMIN='junjharsingh740@gmail.com',sb=window.supabase.createClient(URL,KEY),$=id=>document.getElementById(id);let items=[],filter='all',ready=false;
-(async()=>{try{const {data:{session}}=await sb.auth.getSession();if(!session||String(session.user.email||'').toLowerCase()!==ADMIN){document.body.innerHTML='<main class="wrap"><section class="panel"><h2>Admin login required</h2><p>पहले owner admin panel में login करें।</p><a class="btn" href="admin.html">Open Admin Login</a></section></main>';return}ready=true;$('status').textContent='Admin session verified · Scan के लिए तैयार।'}catch(e){$('status').textContent='Session check failed: '+e.message}})();
+<script>
+window.__pjaSupabaseReady = new Promise((resolve,reject)=>{
+  const providers=['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2','https://unpkg.com/@supabase/supabase-js@2'];
+  let index=0;
+  const load=()=>{
+    if(index>=providers.length){reject(new Error('Supabase library could not load from either CDN. Check internet/ad-blocker and reload.'));return;}
+    const s=document.createElement('script');s.src=providers[index++];s.onload=()=>window.supabase?resolve():load();s.onerror=load;document.head.appendChild(s);
+  };
+  load();
+  setTimeout(()=>reject(new Error('Supabase library load timed out. Check internet connection and reload.')),20000);
+});
+</script><script>
+const URL='https://rlidcatrwonemshwzafp.supabase.co',KEY='sb_publishable_ocJhWyfPg9rVhYROn_Vj0Q_DSSgxeuE',ADMIN='junjharsingh740@gmail.com',$=id=>document.getElementById(id);let sb,items=[],filter='all',ready=false;
+(async()=>{try{$('status').textContent='Supabase security library load हो रही है…';await window.__pjaSupabaseReady;sb=window.supabase.createClient(URL,KEY);$('status').textContent='Admin session verify हो रहा है…';const {data:{session}}=await sb.auth.getSession();if(!session||String(session.user.email||'').toLowerCase()!==ADMIN){document.body.innerHTML='<main class="wrap"><section class="panel"><h2>Admin login required</h2><p>पहले owner admin panel में login करें।</p><a class="btn" href="admin.html">Open Admin Login</a></section></main>';return}ready=true;$('status').textContent='Admin session verified · Scan के लिए तैयार।'}catch(e){$('status').textContent='System check शुरू नहीं हुआ: '+(e?.message||String(e));$('systems').innerHTML='<div class="note">'+(e?.message||String(e))+' कृपया पेज reload करें।</div>';}})();
 function add(area,url,level,details,actionUrl){items.push({area,url,level,details,actionUrl:actionUrl||url})}
 function render(){const a=items.filter(x=>filter==='all'||x.level===filter);$('rows').innerHTML=a.map((x,i)=>'<tr><td>'+x.area+'</td><td style="max-width:280px;word-break:break-all">'+x.url+'</td><td><span class="pill '+(x.level==='error'?'bad':x.level==='warning'?'warn':'')+'">'+x.level.toUpperCase()+'</span></td><td>'+x.details+'</td><td>'+(x.actionUrl&&x.actionUrl.startsWith('http')?'<a href="'+x.actionUrl+'" target="_blank" rel="noopener">Open</a> ':'')+'<button class="alt" data-recheck="'+i+'">Recheck</button></td></tr>').join('')||'<tr><td colspan="5">No results</td></tr>';document.querySelectorAll('[data-recheck]').forEach(b=>b.onclick=()=>recheck(a[Number(b.dataset.recheck)]))}
 document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;render()});
