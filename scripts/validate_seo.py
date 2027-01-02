@@ -120,7 +120,7 @@ for url in locations:
         landing_block = generator_source.split("keyword_landing_pages =", 1)[-1].split(
             "# Use real live vacancies", 1
         )[0]
-        generated_landing_slugs = set(re.findall(r'"slug"\\s*:\\s*"([^"]+)"', landing_block))
+        generated_landing_slugs = set(re.findall(r'"slug"\s*:\s*"([^"]+)"', landing_block))
         if path.rstrip("/") in generated_landing_slugs:
             continue
         fail(f"sitemap URL has no matching published file: {url}")
