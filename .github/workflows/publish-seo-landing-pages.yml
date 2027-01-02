@@ -1,0 +1,65 @@
+name: Publish SEO Landing Pages
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '*/15 * * * *'
+
+permissions:
+  contents: write
+
+# Share the canonical generator lock so this workflow cannot race the existing job-page publisher.
+concurrency:
+  group: seo-job-pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Generate and validate SEO pages
+        run: |
+          set -euo pipefail
+          python -m py_compile scripts/generate_jobs.py scripts/validate_seo.py
+          python scripts/generate_jobs.py
+          python scripts/validate_seo.py
+
+      - name: Commit generated landing pages and sitemap
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git reset --hard origin/main
+            python scripts/generate_jobs.py
+            python scripts/validate_seo.py
+            git add -A jobs/ cities/ categories/ private-jobs/ naukri/ free-job-alert/ latest-vacancies/ fresher-jobs/ private-naukri/ sitemap.xml job-sitemap.xml
+            if [ -d states ]; then git add -A states/; fi
+            if git diff --cached --quiet; then
+              echo 'Generated SEO pages and sitemap are already up to date.'
+              exit 0
+            fi
+            git commit -m 'Publish generated SEO landing pages and sitemap'
+            if git push origin HEAD:main; then
+              echo 'Generated SEO landing pages and sitemap published.'
+              exit 0
+            fi
+            echo "Push attempt $attempt failed; retrying from latest main."
+            sleep $((attempt * 3))
+          done
+          echo 'Could not publish SEO pages after retries.'
+          exit 1
