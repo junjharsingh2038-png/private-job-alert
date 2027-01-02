@@ -2,6 +2,12 @@ name: Publish SEO Landing Pages
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/generate_jobs.py'
+      - 'scripts/validate_seo.py'
+      - '.github/workflows/publish-seo-landing-pages.yml'
   schedule:
     - cron: '*/15 * * * *'
 
